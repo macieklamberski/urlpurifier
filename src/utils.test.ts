@@ -1105,6 +1105,13 @@ describe('repairTarget', () => {
     expect(repairTarget(value)).toBe(expected)
   })
 
+  it('should read a title written as a dotted host with a colon as a url', () => {
+    const value = 'P.L.Travers:'
+    const expected = 'https://p.l.travers/'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
   it.each(nonUrlTargets)('should return undefined for %s', (value) => {
     expect(repairTarget(value)).toBeUndefined()
   })

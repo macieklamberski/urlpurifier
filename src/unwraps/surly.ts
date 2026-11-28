@@ -7,7 +7,7 @@ const schemeRegex = /^https?:\/\//i
 
 // Sur.ly link toolbar (sur.ly/o/<target>/<partner id>, also on www.sur.ly), with the target's
 // scheme usually dropped and the rest of it percent-encoded once.
-// Opt-in: unwrapping drops the publisher's commission. Unwrapping removes the partner's toolbar
+// Opt-in: unwrapping drops the publisher's commission. The commission is the partner's toolbar
 // earnings.
 export const unwrapSurly = createUnwrapper({
   hosts: ['sur.ly', 'www.sur.ly'],
