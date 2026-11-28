@@ -179,6 +179,7 @@ import { unwrapGeoriot } from './unwraps/georiot.js'
 import { unwrapGfnLinkProxy } from './unwraps/gfnLinkProxy.js'
 import { unwrapGitee } from './unwraps/gitee.js'
 import { unwrapGlueUp } from './unwraps/glueUp.js'
+import { unwrapGmailImage } from './unwraps/gmailImage.js'
 import { unwrapGodcaster } from './unwraps/godcaster.js'
 import { unwrapGoogle } from './unwraps/google.js'
 import { unwrapGoogleAds } from './unwraps/googleAds.js'
@@ -224,6 +225,7 @@ import { unwrapInsiderAffiliate } from './unwraps/insiderAffiliate.js'
 import { unwrapInstagramShim } from './unwraps/instagram.js'
 import { unwrapInstapaperSave } from './unwraps/instapaperSave.js'
 import { unwrapIntranetQuorum } from './unwraps/intranetQuorum.js'
+import { unwrapInvisionImageProxy } from './unwraps/invisionImageProxy.js'
 import { unwrapInvisionNoExternalLinks } from './unwraps/invisionNoExternalLinks.js'
 import { unwrapInvolveAsia } from './unwraps/involveAsia.js'
 import { unwrapIrs } from './unwraps/irs.js'
@@ -966,8 +968,10 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapCloudinaryFetch,
   unwrapDevToImage,
   unwrapDuckduckgoImage,
+  unwrapGmailImage,
   unwrapHatenaImage,
   unwrapImagekit,
+  unwrapInvisionImageProxy,
   unwrapJetpack,
   unwrapNextImage,
   unwrapPodigee,
