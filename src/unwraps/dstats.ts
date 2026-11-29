@@ -1,7 +1,7 @@
 import { readPathTarget } from '../pathTarget.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const hosts = ['dstats.net']
+const hosts = 'dstats.net'
 
 // The target keeps its scheme, as in /download/http://example.com/file.pdf.
 const downloadPrefixRegex = /^\/download\/(?=https?(?::|%(?:25)?3a))/i

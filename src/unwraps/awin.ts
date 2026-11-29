@@ -1,6 +1,6 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const hosts = ['awin1.com']
+const hosts = 'awin1.com'
 
 const extractAwinCread = createQueryUnwrapper({
   hosts,
