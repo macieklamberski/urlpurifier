@@ -2,7 +2,7 @@ import {
   archiveExtensions,
   audioExtensions,
   codeExtensions,
-  decodePercent,
+  decodeFormPart,
   documentExtensions,
   feedExtensions,
   flashExtensions,
@@ -171,7 +171,7 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
   const name = separator === -1 ? pair : pair.slice(0, separator)
   const value = separator === -1 ? '' : pair.slice(separator + 1)
 
-  return [decodePercent(name.replaceAll('+', ' ')), decodePercent(value.replaceAll('+', ' '))]
+  return [decodeFormPart(name), decodeFormPart(value)]
 }
 
 const isSignaturePair = (pair: QueryPair | undefined): boolean => {
