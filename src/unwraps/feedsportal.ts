@@ -37,6 +37,7 @@ const feedsportalAlphabet: Record<string, string> = {
 // so only archived feeds carry them.
 export const unwrapFeedsportal = createUnwrapper({
   anyHost: true,
+  lastSegment: 'story01.htm',
   unwrap: (url) => {
     const match = feedsportalPathRegex.exec(url.pathname)
     if (!match?.groups) {

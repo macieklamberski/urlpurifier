@@ -8,6 +8,7 @@ const pathRegex = /^(?:\/[^/]+){0,2}\/away\.php$/i
 // own host, so the exact path and an http `s` are the guard, not the host.
 export const unwrapLogicboard = createUnwrapper({
   anyHost: true,
+  lastSegment: 'away.php',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

@@ -6,6 +6,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // clicked action and an http `seed` are the guard. Captures from 2008 show it forwarding.
 export const unwrapMintFeeder = createUnwrapper({
   anyHost: true,
+  lastSegment: 'feeder',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/feeder/') || getQueryParam(url, 'FeederAction') !== 'clicked') {
       return

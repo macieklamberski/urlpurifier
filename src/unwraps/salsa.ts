@@ -8,6 +8,7 @@ const paths = ['/dia/track.jsp', '/salsa/track.jsp']
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapSalsa = createUnwrapper({
   anyHost: true,
+  lastSegment: 'track.jsp',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, paths)) {
       return

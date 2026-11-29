@@ -9,6 +9,7 @@ const ymlinkRegex = /^\d+$/
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapYourMembership = createUnwrapper({
   anyHost: true,
+  lastSegment: 'link.asp',
   unwrap: (url) => {
     if (
       !isAnyOf(url.pathname, '/link.asp') ||

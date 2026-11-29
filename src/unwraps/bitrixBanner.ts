@@ -6,6 +6,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // Opt-in: unwrapping removes the click attribution.
 export const unwrapBitrixBanner = createUnwrapper({
   anyHost: true,
+  lastSegment: 'rk.php',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/bitrix/rk.php')) {
       return

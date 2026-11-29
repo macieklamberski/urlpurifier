@@ -7,6 +7,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapTwoCheckout = createUnwrapper({
   anyHost: true,
+  lastSegment: 'affiliate.php',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/affiliate.php')) {
       return

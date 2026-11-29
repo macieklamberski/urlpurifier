@@ -12,6 +12,7 @@ const owaPathRegex =
 // Opt-in: the shim's page needs a sign-in, which unwrapping skips.
 export const unwrapOutlookWebAccess = createUnwrapper({
   anyHost: true,
+  lastSegment: ['redir.asp', 'redir.aspx'],
   unwrap: (url) => {
     if (!owaPathRegex.test(url.pathname)) {
       return

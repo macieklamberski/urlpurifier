@@ -11,6 +11,7 @@ const pathRegex = /^(?:\/[^/]+)*\/applications\/core\/interface\/imageproxy\/ima
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
 export const unwrapInvisionImageProxy = createUnwrapper({
   anyHost: true,
+  lastSegment: 'imageproxy.php',
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {

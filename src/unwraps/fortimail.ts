@@ -7,6 +7,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // own hosts.
 export const unwrapFortimail = createUnwrapper({
   anyHost: true,
+  lastSegment: 'fmlurlsvc',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/fmlurlsvc/') || !hasQueryParam(url, 'fewReq')) {
       return

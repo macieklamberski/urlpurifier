@@ -8,6 +8,7 @@ const handlerPaths = ['/email_handler.aspx', '/api/email/handler']
 // Opt-in: unwrapping removes the sender's click count. Law firms run it on their own hosts.
 export const unwrapVuture = createUnwrapper({
   anyHost: true,
+  lastSegment: ['email_handler.aspx', 'handler'],
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, handlerPaths)) {
       return

@@ -10,6 +10,7 @@ const pathRegex = /^(?:\/[^/]+)?\/exit\.php$/i
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapSerendipity = createUnwrapper({
   anyHost: true,
+  lastSegment: 'exit.php',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname) || !hasQueryParam(url, 'entry_id')) {
       return
