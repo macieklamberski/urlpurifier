@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // (www.promojukebox.com/nwldel/link/?nlsendlistid=<n>&checkcode=<hex>&urlcc=<hex>&url=<target>).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapPromoJukebox = createQueryUnwrapper({
-  hosts: ['promojukebox.com'],
+  hosts: 'promojukebox.com',
   path: '/nwldel/link/',
   params: ['url'],
 })

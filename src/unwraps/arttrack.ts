@@ -6,6 +6,6 @@ const campaignPrefixRegex = /^\/p\/[A-Z0-9]{5}\//i
 // drops its scheme.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapArttrack = createPathUnwrapper({
-  hosts: ['arttrk.com'],
+  hosts: 'arttrk.com',
   prefix: campaignPrefixRegex,
 })

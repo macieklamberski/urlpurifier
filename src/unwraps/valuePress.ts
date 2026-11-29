@@ -15,7 +15,7 @@ const decodeTwice = (value: string): string | undefined => {
 // The l param is the target url base64-encoded twice.
 // Opt-in: unwrapping removes the issuer's click stats from the wire.
 export const unwrapValuePress = createQueryUnwrapper({
-  hosts: ['value-press.com'],
+  hosts: 'value-press.com',
   path: '/bin/tools/link_counter',
   params: ['l'],
   decode: decodeTwice,

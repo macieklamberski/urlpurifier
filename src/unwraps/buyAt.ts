@@ -5,7 +5,7 @@ const pathRegex = /^\/[a-z0-9]+$/
 // buy.at affiliate redirect on a vanity domain (ticketsus.at/<affiliate>?CTY=<id>&DURL=<target>).
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapBuyAt = createQueryUnwrapper({
-  hosts: ['ticketsus.at'],
+  hosts: 'ticketsus.at',
   path: pathRegex,
   params: ['DURL'],
 })

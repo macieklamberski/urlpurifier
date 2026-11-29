@@ -6,6 +6,6 @@ const prefixRegex = /^\/(?:e\/p?\d+|track)\//i
 // where the target often drops its scheme.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapMagellan = createPathUnwrapper({
-  hosts: ['mgln.ai'],
+  hosts: 'mgln.ai',
   prefix: prefixRegex,
 })

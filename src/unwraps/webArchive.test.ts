@@ -49,6 +49,13 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(value)).toBe(expected)
   })
 
+  it('should extract original URL from snapshot path on the www. host', () => {
+    const value = new URL('https://www.archive.org/web/20240101120000/https://example.com/post')
+    const expected = 'https://example.com/post'
+
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
   it('should keep the query string and fragment of an unencoded target', () => {
     const value = new URL(
       'https://web.archive.org/web/20240101120000/https://example.com/a?id=5#section',

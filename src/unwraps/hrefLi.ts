@@ -4,7 +4,7 @@ import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
 // on its own and nested inside a t.umblr.com redirect. The target is the whole query string
 // rather than a named parameter, written unencoded, so a raw one is taken verbatim.
 export const unwrapHrefLi = createUnwrapper({
-  hosts: ['href.li'],
+  hosts: 'href.li',
   unwrap: (url) => {
     if (url.pathname !== '/') {
       return

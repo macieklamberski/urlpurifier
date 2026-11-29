@@ -26,6 +26,15 @@ describe('unwrapDerefMail', () => {
     expect(unwrapDerefMail(value)).toBe(expected)
   })
 
+  it('should extract target on the www. host', () => {
+    const value = new URL(
+      'https://www.deref-gmx.net/mail/client/dereferrer/?redirectUrl=https%3A%2F%2Fexample.com%2Fpost',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapDerefMail(value)).toBe(expected)
+  })
+
   it('should keep a plus in an unencoded target', () => {
     const value = new URL(
       'https://deref-gmx.net/mail/client/dereferrer/?redirectUrl=https://example.org/search/a+b',

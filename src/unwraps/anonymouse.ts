@@ -7,6 +7,6 @@ const prefixRegex = /^\/cgi-bin\/anon-www(?:_de)?\.cgi\//i
 // Opt-in: unwrapping returns the live page, not the copy. The proxy serves the page anonymously,
 // which a reader may choose on purpose.
 export const unwrapAnonymouse = createPathUnwrapper({
-  hosts: ['anonymouse.org'],
+  hosts: 'anonymouse.org',
   prefix: prefixRegex,
 })

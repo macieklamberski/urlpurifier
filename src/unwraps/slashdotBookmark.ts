@@ -7,7 +7,7 @@ const pathRegex = /^\/(?:bookmark|slashdot-it)\.pl$/i
 // /slashdot-it.pl?url=, on slashdot.org and www.slashdot.org).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapSlashdotBookmark = createUnwrapper({
-  hosts: ['slashdot.org'],
+  hosts: 'slashdot.org',
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, pathRegex)) {

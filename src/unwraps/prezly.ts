@@ -7,7 +7,7 @@ const pathRegex = /^\/c\/[0-9a-f-]{36}\/[0-9a-f]{8}\/(?<target>[^/]+)$/i
 // Prezly email click tracker (prezlymail.com/c/<campaign id>/<link hash>/<encoded target>).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapPrezly = createUnwrapper({
-  hosts: ['prezlymail.com'],
+  hosts: 'prezlymail.com',
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 

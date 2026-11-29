@@ -32,9 +32,9 @@ type HostList = Pattern | ReadonlyArray<Pattern>
 
 // `hosts` matches a host exactly, or by regex, and a plain host also matches its `www.` or bare
 // form. `domains` also matches every subdomain, and `subdomains` matches only the subdomains, never
-// the domain itself. `brands` matches a brand on
-// any tld, as `getBrandLabels` reads it, and with any of the other three also those. `anyHost`
-// matches every host, for a path shape senders run on their own domains, and skips the host index.
+// the domain itself. `brands` matches a brand on any tld, as `getBrandLabels` reads it, and with
+// any of the other three also those. `anyHost` matches every host, for a path shape senders run on
+// their own domains, and skips the host index.
 export type UnwrapperHosts =
   | { hosts: HostList; domains?: never; subdomains?: never; brands?: never; anyHost?: never }
   | { domains: HostList; hosts?: never; subdomains?: never; brands?: never; anyHost?: never }
@@ -289,8 +289,8 @@ export const normalizeHost = (hostname: string): string => {
 
 // The hostnames a factory unwrapper can match, read by `applyUnwrappers` to skip it on any other
 // host. A domain whose subdomains match registers as `.domain`, a brand as `brand.*`. Only
-// lowercase ascii hosts register: the index compares them as written, where `isHostOf` also folds
-// case and punycode.
+// lowercase ascii hosts register, and a folded host is lowercased: the index compares them as
+// written, where `isHostOf` also folds case and punycode.
 export const unwrapperHosts = new WeakMap<UrlUnwrapper, Array<string>>()
 
 const plainHostRegex = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/
@@ -403,11 +403,10 @@ const registerHosts = (
 }
 
 // An unwrapper that runs `unwrap` only on a url on `hosts`, matched exactly with its `www.` or bare
-// form unless `foldWww` is false, or by regex, on
-// `domains` or any of their subdomains, only on `subdomains` of the domains given, or on `brands`
-// on any tld beside any of those, or on every host with `anyHost`, and on a host `match` matches
-// when given. The target takes the link's fragment per `appendLinkFragment`, unless
-// `ignoreLinkFragment` is set.
+// form unless `foldWww` is false, or by regex, on `domains` or any of their subdomains, only on
+// `subdomains` of the domains given, or on `brands` on any tld beside any of those, or on every
+// host with `anyHost`, and on a host `match` matches when given. The target takes the link's
+// fragment per `appendLinkFragment`, unless `ignoreLinkFragment` is set.
 export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
   const hosts =
     config.hosts === undefined || config.foldWww === false

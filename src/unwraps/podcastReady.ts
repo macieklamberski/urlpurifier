@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // service.
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapPodcastReady = createQueryUnwrapper({
-  hosts: ['podcastready.com'],
+  hosts: 'podcastready.com',
   path: '/oneclick_bookmark.php',
   params: ['url'],
   ignoreLinkFragment: true,

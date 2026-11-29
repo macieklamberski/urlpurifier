@@ -10,7 +10,7 @@ const clickPathRegex =
 // /tr/t2/<id>/<id>/<n>/<target>).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapMailstat = createUnwrapper({
-  hosts: ['mailstat.us'],
+  hosts: 'mailstat.us',
   unwrap: (url) => {
     const match = clickPathRegex.exec(url.pathname)
 
