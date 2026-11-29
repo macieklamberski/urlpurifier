@@ -9,7 +9,8 @@ const pathRegex = /^\/(?:proxy|meips)\/[^/]+$/i
 // encodes and Gmail writes that source after the `#`, which the proxy ignores. Not included in
 // defaultUnwrappers: unwrapping swaps the proxied copy for the original image.
 export const unwrapGmailImage: UrlUnwrapper = createUnwrapper({
-  hosts: hostRegex,
+  subdomains: 'googleusercontent.com',
+  match: hostRegex,
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
