@@ -7,7 +7,7 @@ const pathRegex = /^\/(?:remotelink|dodaj(?:\/link|-link)?)\/?$/i
 // /remotelink, on www. and bare wykop.pl).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapWykop = createUnwrapper({
-  hosts: ['wykop.pl'],
+  hosts: 'wykop.pl',
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, pathRegex)) {

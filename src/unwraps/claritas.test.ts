@@ -11,6 +11,13 @@ describe('unwrapClaritas', () => {
     expect(unwrapClaritas(value)).toBe(expected)
   })
 
+  it('should extract a target from the measure prefix on the www. host', () => {
+    const value = new URL('https://www.claritaspod.com/measure/example.com/episode.mp3')
+    const expected = 'example.com/episode.mp3'
+
+    expect(unwrapClaritas(value)).toBe(expected)
+  })
+
   it('should extract a target from the short prefix and keep its query string', () => {
     const value = new URL(
       'https://clrtpod.com/m/example.com/posts/8846823.mp3?modified=1769539012&source=rss',

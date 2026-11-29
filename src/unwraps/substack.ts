@@ -7,7 +7,7 @@ const redirectPathRegex = /^\/redirect\/2\/(?<payload>[A-Za-z0-9_-]+)\.[A-Za-z0-
 // in the JSON's e field.
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapSubstack = createUnwrapper({
-  hosts: ['substack.com'],
+  hosts: 'substack.com',
   unwrap: (url) => {
     const payload = redirectPathRegex.exec(url.pathname)?.groups?.payload
 

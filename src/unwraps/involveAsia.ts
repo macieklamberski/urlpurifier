@@ -8,7 +8,7 @@ const extractDeepLink = createQueryUnwrapper({
 })
 
 const extractAffiliateLink = createQueryUnwrapper({
-  hosts: ['invol.co'],
+  hosts: 'invol.co',
   path: '/aff_m',
   params: ['url'],
 })

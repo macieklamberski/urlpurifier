@@ -7,6 +7,6 @@ const playPrefixRegex = /^\/s\/[^/]+\/podcast\/play\/[^/]+\/(?:sponsor\/[^/]+\/)
 // with sponsor/<ids>/ before the target), where the target is raw or percent-encoded once or twice.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapAnchor = createPathUnwrapper({
-  hosts: ['anchor.fm'],
+  hosts: 'anchor.fm',
   prefix: playPrefixRegex,
 })

@@ -6,7 +6,7 @@ const paths = ['/hello2', '/edit']
 // Instapaper save links (instapaper.com/hello2?url=<target> and the signed-in form at /edit?url=).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapInstapaperSave = createUnwrapper({
-  hosts: ['instapaper.com'],
+  hosts: 'instapaper.com',
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, paths)) {

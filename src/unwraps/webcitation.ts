@@ -7,7 +7,7 @@ const pathRegex = /^\/(?:query|[0-9A-Za-z]{9})$/i
 // www.webcitation.org/<id>?url=<target>).
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapWebcitation = createQueryUnwrapper({
-  hosts: ['webcitation.org'],
+  hosts: 'webcitation.org',
   path: pathRegex,
   params: ['url'],
 })

@@ -6,7 +6,7 @@ const trackPathRegex = /^\/(?:(?:(?:trace\/)?link|l)\/[^/]+)?$/i
 // mailtrack.io/?url=<target>).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapMailtrack = createQueryUnwrapper({
-  hosts: ['mailtrack.io'],
+  hosts: 'mailtrack.io',
   path: trackPathRegex,
   params: ['url'],
 })

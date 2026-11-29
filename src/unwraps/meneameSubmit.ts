@@ -7,7 +7,7 @@ const pathRegex = /^\/submit(?:\.php)?\/?$/i
 // redirects to, each with or without a trailing slash, on meneame.net and www.meneame.net).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapMeneameSubmit = createUnwrapper({
-  hosts: ['meneame.net'],
+  hosts: 'meneame.net',
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, pathRegex)) {

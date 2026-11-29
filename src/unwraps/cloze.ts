@@ -8,7 +8,7 @@ const pathRegex = /^\/r\/[\w-]+\/(?:n\/[\w-]+\/)?(?<target>.+)$/i
 // circulate.it/r/<token>/n/<link text>/<target>), with the target's scheme dropped.
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapCloze = createUnwrapper({
-  hosts: ['circulate.it'],
+  hosts: 'circulate.it',
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 

@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // deeplink=<target>).
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapCommunicationads = createQueryUnwrapper({
-  hosts: ['communicationads.net'],
+  hosts: 'communicationads.net',
   path: '/tc.php',
   params: ['deeplink'],
 })

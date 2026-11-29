@@ -10,7 +10,7 @@ const appPathRegex = /^\/app\/user\/?$/i
 // bare xing.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapXingShare = createUnwrapper({
-  hosts: ['xing.com'],
+  hosts: 'xing.com',
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (isAnyOf(url.pathname, sharePathRegex)) {

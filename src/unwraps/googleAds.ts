@@ -9,12 +9,12 @@ const extractors = [
     params: ['adurl'],
   }),
   createQueryUnwrapper({
-    hosts: ['syndicatedsearch.goog'],
+    hosts: 'syndicatedsearch.goog',
     path: '/aclk',
     params: ['adurl'],
   }),
   createQueryUnwrapper({
-    hosts: ['googleadservices.com'],
+    hosts: 'googleadservices.com',
     path: '/pagead/aclk',
     params: ['adurl'],
   }),
