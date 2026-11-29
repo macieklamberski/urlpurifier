@@ -13,7 +13,7 @@ const targetParams = ['pc', 'url']
 
 // Rakuten Japan affiliate redirect (hb.afl.rakuten.co.jp/{hgc,ichiba}/<ids>/?pc=<target>,
 // {pt.afl.rakuten.co.jp/c,mt.afl.rakuten.co.jp/mc}/<ids>/?url=<target>).
-// Opt-in: unwrapping drops the publisher's affiliate commission.
+// Opt-in: unwrapping drops the publisher's commission.
 export const unwrapRakutenAffiliate = createUnwrapper({
   hosts: linkShapes.map((shape) => shape.host),
   unwrap: (url) => {

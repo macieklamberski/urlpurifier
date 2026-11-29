@@ -100,6 +100,7 @@ describe('defaultUnwrappers', () => {
       'unwrapFeedsportal',
       'unwrapFlipboard',
       'unwrapFtc',
+      'unwrapGateSc',
       'unwrapGfnLinkProxy',
       'unwrapGitee',
       'unwrapGoogle',
