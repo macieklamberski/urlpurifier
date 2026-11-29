@@ -218,6 +218,17 @@ describe('unwrapUrl', () => {
     expect(unwrapUrl(value, unwrappers)).toBe(expected)
   })
 
+  it('should keep list order on a registered domain whose path a path unwrapper claims', () => {
+    const value =
+      'https://news.example.com/go.php?target=https%3A%2F%2Fexample.org%2Fsecond&fallback=https%3A%2F%2Fexample.org%2Ffirst'
+    const unwrappers = [exampleDomainUnwrapper, exampleSegmentUnwrapper]
+    const expected = 'https://example.org/first'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
   it('should run a host unwrapper on the www. form of its host once its list is indexed', () => {
     const value = 'https://www.redirect.example.com/?target=https%3A%2F%2Fexample.org%2Fpost'
     const unwrappers = [exampleDomainUnwrapper, exampleUnwrapper]

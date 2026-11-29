@@ -908,6 +908,14 @@ describe('createUnwrapper', () => {
     expect(unwrap(value)).toBeUndefined()
   })
 
+  it('should run the body on a path ending in a lastSegment written in capitals with anyHost', () => {
+    const unwrap = createUnwrapper({ anyHost: true, lastSegment: 'Go.php', unwrap: getTarget })
+    const value = new URL('https://forum.example.net/go.php?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
   it('should register the lastSegment list in lowercase with anyHost', () => {
     const unwrap = createUnwrapper({
       anyHost: true,
