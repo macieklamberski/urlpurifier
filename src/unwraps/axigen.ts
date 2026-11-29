@@ -7,6 +7,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // Opt-in: the shim's page needs a sign-in, which unwrapping skips.
 export const unwrapAxigen = createUnwrapper({
   anyHost: true,
+  lastSegment: 'redir.hsp',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/redir.hsp')) {
       return

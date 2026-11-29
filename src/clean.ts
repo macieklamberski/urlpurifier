@@ -10,7 +10,15 @@ import {
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import { sessionIdParams } from './tracking/session.js'
 import type { PurifyUrlOptions, TrackingEntry, TrackingParam, UrlUnwrapper } from './types.js'
-import { getBrandLabels, getWwwPair, normalizeHost, repairTarget, unwrapperHosts } from './utils.js'
+import {
+  getBrandLabels,
+  getLastSegment,
+  getWwwPair,
+  normalizeHost,
+  repairTarget,
+  unwrapperHosts,
+  unwrapperSegments,
+} from './utils.js'
 
 type TrackingMatcher = {
   literals: Set<string>
@@ -296,6 +304,7 @@ const addTargetScheme = (target: string | undefined): string | undefined => {
 
 type UnwrapperIndex = {
   byHost: Map<string, Array<UrlUnwrapper>>
+  bySegment: Map<string, Array<UrlUnwrapper>>
   rest: Array<UrlUnwrapper>
   domainLength: number // Longest registered `.domain`, 0 when none
   hasBrands: boolean // Whether any `brand.*` registered
@@ -305,22 +314,45 @@ type UnwrapperIndex = {
 // pays no build. The second arrival of the same array builds it.
 const unwrapperIndexes = new WeakMap<ReadonlyArray<UrlUnwrapper>, UnwrapperIndex | undefined>()
 
-// Each host, and each `.domain` that also matches its subdomains, maps to the unwrappers registered
-// for it plus every unregistered one, in list order, so the first match is the one a full scan
-// finds. Any other host gets only the unregistered ones.
+// Each host, each `.domain` that also matches its subdomains, and each last path segment maps to
+// the unwrappers registered for it plus every unregistered one, in list order, so the first match
+// is the one a full scan finds. Any other host and path gets only the unregistered ones.
 const buildUnwrapperIndex = (unwrappers: ReadonlyArray<UrlUnwrapper>): UnwrapperIndex => {
   const byHost = new Map<string, Array<UrlUnwrapper>>()
+  const bySegment = new Map<string, Array<UrlUnwrapper>>()
   const rest: Array<UrlUnwrapper> = []
   let domainLength = 0
   let hasBrands = false
 
   for (const unwrap of unwrappers) {
     const hosts = unwrapperHosts.get(unwrap)
+    const segments = unwrapperSegments.get(unwrap)
+
+    if (segments) {
+      for (const segment of segments) {
+        const list = bySegment.get(segment)
+
+        if (!list) {
+          bySegment.set(segment, [...rest, unwrap])
+          continue
+        }
+
+        if (list.at(-1) !== unwrap) {
+          list.push(unwrap)
+        }
+      }
+
+      continue
+    }
 
     if (!hosts) {
       rest.push(unwrap)
 
       for (const list of byHost.values()) {
+        list.push(unwrap)
+      }
+
+      for (const list of bySegment.values()) {
         list.push(unwrap)
       }
 
@@ -349,7 +381,7 @@ const buildUnwrapperIndex = (unwrappers: ReadonlyArray<UrlUnwrapper>): Unwrapper
     }
   }
 
-  return { byHost, rest, domainLength, hasBrands }
+  return { byHost, bySegment, rest, domainLength, hasBrands }
 }
 
 const getUnwrapperIndex = (unwrappers: ReadonlyArray<UrlUnwrapper>): UnwrapperIndex | undefined => {
@@ -379,8 +411,11 @@ const getCandidates = (
 
   const host = normalizeHost(url.hostname)
   const exact = index.byHost.get(host)
+  const segment = index.bySegment.size
+    ? index.bySegment.get(getLastSegment(url.pathname))
+    : undefined
 
-  if (!index.domainLength && !index.hasBrands) {
+  if (!index.domainLength && !index.hasBrands && !segment) {
     return exact ?? index.rest
   }
 
@@ -413,6 +448,10 @@ const getCandidates = (
     }
   }
 
+  if (segment) {
+    lists.push(segment)
+  }
+
   if (lists.length === 0) {
     return index.rest
   }
@@ -421,7 +460,8 @@ const getCandidates = (
     return lists[0]
   }
 
-  // A host under several registered domains runs their unwrappers merged back into list order.
+  // A host under several registered domains, or on a registered path, runs their unwrappers merged
+  // back into list order.
   const matched = new Set(lists.flat())
 
   return unwrappers.filter((unwrap) => matched.has(unwrap))

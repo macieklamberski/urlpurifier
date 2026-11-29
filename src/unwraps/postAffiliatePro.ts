@@ -10,6 +10,7 @@ const pathRegex = /^\/(?:[^/]+\/)*scripts\/click\.php$/i
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapPostAffiliatePro = createUnwrapper({
   anyHost: true,
+  lastSegment: 'click.php',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

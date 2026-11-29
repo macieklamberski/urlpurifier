@@ -7,7 +7,12 @@ import { unwrapChartable } from './unwraps/chartable.js'
 import { unwrapGoogle } from './unwraps/google.js'
 import { unwrapOp3 } from './unwraps/op3.js'
 import { unwrapWebArchive } from './unwraps/webArchive.js'
-import { createQueryUnwrapper, createUnwrapper, unwrapperHosts } from './utils.js'
+import {
+  createQueryUnwrapper,
+  createUnwrapper,
+  unwrapperHosts,
+  unwrapperSegments,
+} from './utils.js'
 
 const exampleUnwrapper = createQueryUnwrapper({
   hosts: 'redirect.example.com',
@@ -52,6 +57,14 @@ const exampleSubdomainUnwrapper = createUnwrapper({
   subdomains: 'example.com',
   unwrap: (url) => {
     return getQueryParam(url, 'fallback')
+  },
+})
+
+const exampleSegmentUnwrapper = createUnwrapper({
+  anyHost: true,
+  lastSegment: 'go.php',
+  unwrap: (url) => {
+    return getQueryParam(url, 'target')
   },
 })
 
@@ -147,6 +160,62 @@ describe('unwrapUrl', () => {
     unwrapUrl(value, unwrappers)
 
     expect(unwrap).toHaveBeenCalledTimes(expected)
+  })
+
+  it('should skip a path unwrapper on another path once its list arrives a second time', () => {
+    const value = 'https://forum.example.org/away.php?target=https%3A%2F%2Fexample.com%2Fpost'
+    const unwrap = mock(exampleSegmentUnwrapper)
+    const unwrappers = [unwrap]
+    const expected = 1
+
+    unwrapperSegments.set(unwrap, ['go.php'])
+    unwrapUrl(value, unwrappers)
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrap).toHaveBeenCalledTimes(expected)
+  })
+
+  it('should run an unregistered unwrapper listed before a path unwrapper on its path', () => {
+    const value =
+      'https://redirect.example.com/go.php?target=https%3A%2F%2Fexample.org%2Fsecond&fallback=https%3A%2F%2Fexample.org%2Ffirst'
+    const unwrappers = [handWrittenFallbackUnwrapper, exampleSegmentUnwrapper]
+    const expected = 'https://example.org/first'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
+  it('should run an unregistered unwrapper listed after a path unwrapper on its path', () => {
+    const value = 'https://redirect.example.com/go.php?fallback=https%3A%2F%2Fexample.org%2Fpost'
+    const unwrappers = [exampleSegmentUnwrapper, handWrittenFallbackUnwrapper]
+    const expected = 'https://example.org/post'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
+  it('should keep list order on a registered host whose path a path unwrapper claims', () => {
+    const value =
+      'https://redirect.example.com/go.php?target=https%3A%2F%2Fexample.org%2Ffirst&fallback=https%3A%2F%2Fexample.org%2Fsecond'
+    const unwrappers = [exampleSegmentUnwrapper, exampleFallbackUnwrapper]
+    const expected = 'https://example.org/first'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
+  it('should run a path unwrapper on a session-id path once its list is indexed', () => {
+    const value =
+      'https://forum.example.org/go.php;jsessionid=A1B2C3?target=https%3A%2F%2Fexample.com%2Fpost'
+    const unwrappers = [exampleHostUnwrapper, exampleSegmentUnwrapper]
+    const expected = 'https://example.com/post'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
   })
 
   it('should run a host unwrapper on the www. form of its host once its list is indexed', () => {

@@ -8,6 +8,7 @@ const params = ['url', 'u', 'nonencodedurl']
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapLinktrust = createUnwrapper({
   anyHost: true,
+  lastSegment: 'click.track',
   unwrap: (url) => {
     const isClick = isAnyOf(url.pathname, '/click.track')
 

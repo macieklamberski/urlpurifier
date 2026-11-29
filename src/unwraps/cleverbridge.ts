@@ -8,6 +8,7 @@ const pathRegex = /^\/\d+\/cookie$/i
 // Opt-in: unwrapping drops the publisher's commission. Merchants run it on their own store hosts.
 export const unwrapCleverbridge = createUnwrapper({
   anyHost: true,
+  lastSegment: 'cookie',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname) || !hasQueryParam(url, 'affiliate')) {
       return

@@ -6,6 +6,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapElasticEmail = createUnwrapper({
   anyHost: true,
+  lastSegment: 'click',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/tracking/click') || !hasQueryParam(url, 'msgid')) {
       return

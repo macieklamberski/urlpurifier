@@ -14,6 +14,7 @@ const fallbackMarker = 'dest='
 // Opt-in: unwrapping removes the click attribution.
 export const unwrapReviveAdserver = createUnwrapper({
   anyHost: true,
+  lastSegment: ['adclick.php', 'ck.php', 'cl.php'],
   unwrap: (url) => {
     if (clickPathRegex.test(url.pathname)) {
       // The server reads everything after `oadest=` in the raw query as the target, or after the

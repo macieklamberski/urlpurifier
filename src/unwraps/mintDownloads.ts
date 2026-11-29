@@ -9,6 +9,7 @@ const pathRegex = /^\/[^/]+\/pepper\/orderedlist\/downloads\/download\.php$/i
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapMintDownloads = createUnwrapper({
   anyHost: true,
+  lastSegment: 'download.php',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

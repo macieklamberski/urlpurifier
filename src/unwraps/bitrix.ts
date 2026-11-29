@@ -6,6 +6,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapBitrix = createUnwrapper({
   anyHost: true,
+  lastSegment: 'redirect.php',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/bitrix/redirect.php')) {
       return

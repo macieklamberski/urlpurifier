@@ -9,6 +9,7 @@ const pathRegex = /^(?:\/[^/]+)?\/ct\.ashx$/i
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapDasBlog = createUnwrapper({
   anyHost: true,
+  lastSegment: 'ct.ashx',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

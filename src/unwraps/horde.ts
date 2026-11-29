@@ -8,6 +8,7 @@ const pathRegex = /^(?:\/[a-z0-9]+)?\/(?:services|util)\/go\.php$/i
 // Each mail provider or university runs Horde on its own host.
 export const unwrapHorde = createUnwrapper({
   anyHost: true,
+  lastSegment: 'go.php',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

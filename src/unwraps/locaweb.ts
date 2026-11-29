@@ -10,6 +10,7 @@ const idRegex = /^T?H\|(?:\d+|teste)\|\d+\|\d+$/
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapLocaweb = createUnwrapper({
   anyHost: true,
+  lastSegment: 'registra_clique.php',
   unwrap: (url) => {
     if (
       !isAnyOf(url.pathname, '/registra_clique.php') ||

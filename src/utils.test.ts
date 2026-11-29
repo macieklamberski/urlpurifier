@@ -5,11 +5,13 @@ import {
   createQueryUnwrapper,
   createUnwrapper,
   getBrandLabels,
+  getLastSegment,
   isFoldedHostOf,
   readDecodedParamTarget,
   readParamTarget,
   repairTarget,
   unwrapperHosts,
+  unwrapperSegments,
 } from './utils.js'
 
 const exampleSubdomainRegex = /\.example\.com$/
@@ -883,6 +885,40 @@ describe('createUnwrapper', () => {
     expect(unwrapperHosts.has(unwrap)).toBe(false)
   })
 
+  it('should run the body on a path ending in lastSegment with anyHost', () => {
+    const unwrap = createUnwrapper({ anyHost: true, lastSegment: 'go.php', unwrap: getTarget })
+    const value = new URL('https://forum.example.net/Forum/GO.PHP?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should run the body on a path ending in lastSegment and a slash with anyHost', () => {
+    const unwrap = createUnwrapper({ anyHost: true, lastSegment: 'redirect', unwrap: getTarget })
+    const value = new URL('https://forum.example.net/redirect/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should return undefined on a path ending in another segment with anyHost', () => {
+    const unwrap = createUnwrapper({ anyHost: true, lastSegment: 'go.php', unwrap: getTarget })
+    const value = new URL('https://forum.example.net/go.php/page?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
+  })
+
+  it('should register the lastSegment list in lowercase with anyHost', () => {
+    const unwrap = createUnwrapper({
+      anyHost: true,
+      lastSegment: ['Go.php', 'away.php'],
+      unwrap: getTarget,
+    })
+    const expected = ['go.php', 'away.php']
+
+    expect(unwrapperSegments.get(unwrap)).toEqual(expected)
+  })
+
   it('should run the body on a domain itself', () => {
     const value = new URL('https://example.com/?target=https://example.org/post')
     const expected = 'https://example.org/post'
@@ -1151,6 +1187,43 @@ describe('isFoldedHostOf', () => {
     const value = new URL('https://www.redirect.example.com/')
 
     expect(isFoldedHostOf(value, redirectHostRegex)).toBe(false)
+  })
+})
+
+describe('getLastSegment', () => {
+  it('should return the last segment of a path', () => {
+    const value = '/forum/go.php'
+    const expected = 'go.php'
+
+    expect(getLastSegment(value)).toBe(expected)
+  })
+
+  it('should return the segment before a trailing slash', () => {
+    const value = '/forum/redirect/'
+    const expected = 'redirect'
+
+    expect(getLastSegment(value)).toBe(expected)
+  })
+
+  it('should return an empty segment for the root path', () => {
+    const value = '/'
+    const expected = ''
+
+    expect(getLastSegment(value)).toBe(expected)
+  })
+
+  it('should return an empty segment for a path ending in two slashes', () => {
+    const value = '/redirect//'
+    const expected = ''
+
+    expect(getLastSegment(value)).toBe(expected)
+  })
+
+  it('should return the segment in lowercase', () => {
+    const value = '/Forum/GO.PHP'
+    const expected = 'go.php'
+
+    expect(getLastSegment(value)).toBe(expected)
   })
 })
 

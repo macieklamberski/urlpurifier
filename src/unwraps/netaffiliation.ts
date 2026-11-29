@@ -15,6 +15,7 @@ const extractTracker = createQueryUnwrapper({
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapNetaffiliation = createUnwrapper({
   anyHost: true,
+  lastSegment: ['', 'trk.php'],
   unwrap: (url) => {
     const target = extractTracker(url)
 

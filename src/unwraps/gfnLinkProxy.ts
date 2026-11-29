@@ -9,6 +9,7 @@ const pathRegex = /^(?:\/[^/]+)?\/redirect\/?$/i
 // on its own host, so the exact path and a base64 http `to` are the guard, not the host.
 export const unwrapGfnLinkProxy = createUnwrapper({
   anyHost: true,
+  lastSegment: 'redirect',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return
