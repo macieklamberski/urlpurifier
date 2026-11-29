@@ -1,19 +1,21 @@
-import { isHostOf, isHttpUrl } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
+import { isHostOf } from 'trousse'
+import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
 
 // Legacy replay on wayback.vefsafn.is: a 14-digit timestamp after the wayback prefix.
-const waybackPathRegex = /^\/wayback\/\d{14}\/(.+)$/i
+const waybackPathRegex = /^\/wayback\/\d{14}\/(?<target>.+)$/i
 
 // Current replay on vefsafn.is: a 14-digit timestamp with an optional mp_ modifier after the
 // language prefix.
-const currentPathRegex = /^\/is\/\d{14}(?:mp_)?\/(.+)$/i
+const currentPathRegex = /^\/is\/\d{14}(?:mp_)?\/(?<target>.+)$/i
+
+const currentHosts = ['vefsafn.is', 'www.vefsafn.is']
 
 // Icelandic web archive snapshot, run by the National and University Library of Iceland
 // (wayback.vefsafn.is/wayback/<timestamp>/<target> and vefsafn.is/is/<timestamp>[mp_]/<target>).
-// Opt-in: unwrapping returns the live page, which may have changed or be gone.
-export const unwrapVefsafn: UrlUnwrapper = createUnwrapper({
-  hosts: ['wayback.vefsafn.is', 'vefsafn.is'],
+// Opt-in: unwrapping returns the live page, not the copy.
+export const unwrapVefsafn = createUnwrapper({
+  hosts: ['wayback.vefsafn.is', ...currentHosts],
   unwrap: (url) => {
     let match: RegExpExecArray | null = null
 
@@ -21,19 +23,14 @@ export const unwrapVefsafn: UrlUnwrapper = createUnwrapper({
       match = waybackPathRegex.exec(url.pathname)
     }
 
-    if (isHostOf(url, 'vefsafn.is')) {
+    if (isHostOf(url, currentHosts)) {
       match = currentPathRegex.exec(url.pathname)
     }
 
-    if (!match?.[1]) {
+    if (!match?.groups?.target) {
       return
     }
 
-    // An unencoded target's query lands in the snapshot URL's own `search`.
-    const target = `${match[1]}${url.search}`
-
-    if (isHttpUrl(target)) {
-      return target
-    }
+    return addArchivedScheme(resolvePathTarget(url, match.groups.target))
   },
 })

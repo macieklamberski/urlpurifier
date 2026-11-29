@@ -1,7 +1,9 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
+const hosts = ['archive.wikiwix.com', 'wikiwix.com', 'www.wikiwix.com']
+
 const extractCacheTarget = createQueryUnwrapper({
-  hosts: ['archive.wikiwix.com', 'wikiwix.com'],
+  hosts,
   path: '/cache/',
   params: ['url'],
   ignoreLinkFragment: true,
@@ -16,10 +18,10 @@ const extractIndexTarget = createQueryUnwrapper({
 })
 
 // Wikiwix archive snapshot (archive.wikiwix.com/cache/?url=<target> or /cache/index2.php?url=
-// <target>, and wikiwix.com/cache/?url=<target>). Opt-in: unwrapping returns the live page,
-// which may have changed or be gone.
+// <target>, and wikiwix.com/cache/?url=<target>).
+// Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapWikiwix = createUnwrapper({
-  hosts: ['archive.wikiwix.com', 'wikiwix.com'],
+  hosts,
   ignoreLinkFragment: true,
   unwrap: (url) => {
     return extractCacheTarget(url) ?? extractIndexTarget(url)

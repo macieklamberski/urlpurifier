@@ -1,6 +1,4 @@
-import { isHttpUrl } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, getParamTarget } from '../utils.js'
+import { createUnwrapper, readParamTarget } from '../utils.js'
 
 // linksynergy.jrs5.com and linksynergy.walmart.com sit on a merchant's own domain.
 const hosts = ['click.linksynergy.com', 'linksynergy.jrs5.com', 'linksynergy.walmart.com']
@@ -13,9 +11,9 @@ const carrierParams: Record<string, string> = {
 }
 
 // LinkSynergy (Rakuten) affiliate redirect on click.linksynergy.com and two merchant hosts:
-// /deeplink?murl=<target>, /link?murl=<target> and /fs-bin/{click,stat}?RD_PARM1=<target>. Not in
-// defaultUnwrappers: it is an affiliate link.
-export const unwrapLinksynergy: UrlUnwrapper = createUnwrapper({
+// /deeplink?murl=<target>, /link?murl=<target> and /fs-bin/{click,stat}?RD_PARM1=<target>.
+// Opt-in: unwrapping drops the publisher's commission.
+export const unwrapLinksynergy = createUnwrapper({
   hosts,
   unwrap: (url) => {
     const param = carrierParams[url.pathname.toLowerCase()]
@@ -24,10 +22,6 @@ export const unwrapLinksynergy: UrlUnwrapper = createUnwrapper({
       return
     }
 
-    const target = getParamTarget(url, param)
-
-    if (target && isHttpUrl(target)) {
-      return target
-    }
+    return readParamTarget(url, param)
   },
 })

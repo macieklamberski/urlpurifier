@@ -1,34 +1,20 @@
 import {
-  archiveExtensions,
-  audioExtensions,
-  codeExtensions,
-  decodePercent,
-  documentExtensions,
-  feedExtensions,
-  flashExtensions,
-  fontExtensions,
-  imageExtensions,
-  installerExtensions,
+  decodeFormPart,
   isAnyOf,
-  isHostname,
   isHostOf,
-  isIpAddress,
   isString,
   normalizeUrl,
-  pageExtensions,
   parseUrl,
-  resolveUrl,
   stripWww,
-  subtitleExtensions,
-  videoExtensions,
 } from 'trousse'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
-import { sessionParams } from './tracking/session.js'
+import { sessionIdParams } from './tracking/session.js'
 import type { PurifyUrlOptions, TrackingEntry, TrackingParam, UrlUnwrapper } from './types.js'
-import { unwrapperHosts } from './utils.js'
+import { getBrandLabels, normalizeHost, repairTarget, unwrapperHosts } from './utils.js'
 
 type TrackingMatcher = {
   literals: Set<string>
+  sessionLiterals: Array<string> // The session ids among `literals`
   patterns: Array<RegExp>
   entries: Array<TrackingEntry>
 }
@@ -42,7 +28,8 @@ type PairHost = {
 type QueryPair = [name: string, value: string]
 
 // A signature covers the rest of the query, so dropping any param from it makes the server reject
-// the url, as a CDN answers 401 to a signed file url without its `ts`.
+// the url, as a CDN answers 401 to a signed file url without its `ts`. Matched in any case but
+// never trimmed: a server reads ` sig` as a name of its own.
 const signatureParams = [
   'sig', // Generic CDN and redirect signature
   'signature', // CloudFront, AWS Signature Version 2
@@ -50,13 +37,11 @@ const signatureParams = [
   'x-goog-signature', // Google Cloud Storage V4 signed url
 ]
 
-const pathParamRegex = /;([^;/=]+)=[^;/]*/g
+const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
 
-const sessionLiterals = sessionParams.filter(isString).map((param) => param.toLowerCase())
+const sessionLiterals = sessionIdParams.filter(isString).map((param) => param.toLowerCase())
 
-const trackingMatcherCache = new WeakMap<Array<TrackingParam>, TrackingMatcher>()
-
-const alibabaDirectMailHosts = ['dm-cn.aliyuncs.com', 'www.dm-cn.aliyuncs.com']
+const trackingMatcherCache = new WeakMap<ReadonlyArray<TrackingParam>, TrackingMatcher>()
 
 const getWwwPair = (host: string): Array<string> => {
   const bare = stripWww(host.toLowerCase())
@@ -64,7 +49,9 @@ const getWwwPair = (host: string): Array<string> => {
   return [bare, `www.${bare}`]
 }
 
-const getTrackingMatcher = (params: Array<TrackingParam>): TrackingMatcher => {
+const alibabaDirectMailHosts = getWwwPair('dm-cn.aliyuncs.com')
+
+const getTrackingMatcher = (params: ReadonlyArray<TrackingParam>): TrackingMatcher => {
   let cached = trackingMatcherCache.get(params)
 
   if (!cached) {
@@ -92,7 +79,12 @@ const getTrackingMatcher = (params: Array<TrackingParam>): TrackingMatcher => {
       entries.push(param)
     }
 
-    cached = { literals, patterns, entries }
+    cached = {
+      literals,
+      sessionLiterals: sessionLiterals.filter((name) => literals.has(name)),
+      patterns,
+      entries,
+    }
     trackingMatcherCache.set(params, cached)
   }
 
@@ -125,8 +117,7 @@ const matchesEntry = (
   pairHost: PairHost,
 ): boolean => {
   const isNameMatch = isString(entry.name)
-    ? // biome-ignore lint/plugin/useAnyOfOrSameText: The caller folds the name once per param, and isAnyOf would fold and trim both sides per entry.
-      entry.name.toLowerCase() === name
+    ? isAnyOf(entry.name, name, (value) => value.toLowerCase())
     : matchesPattern(name, entry.name)
 
   if (!isNameMatch) {
@@ -148,14 +139,6 @@ const matchesEntry = (
   return true
 }
 
-// A hostname in lowercase without its trailing dot, as `isHostOf` compares it: `example.com.` names
-// the same host as `example.com`.
-const normalizeHost = (hostname: string): string => {
-  const host = hostname.toLowerCase()
-
-  return host.endsWith('.') ? host.slice(0, -1) : host
-}
-
 const getPairHost = (url: URL): PairHost => {
   return { host: stripWww(normalizeHost(url.hostname)), url }
 }
@@ -171,11 +154,15 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
   const name = separator === -1 ? pair : pair.slice(0, separator)
   const value = separator === -1 ? '' : pair.slice(separator + 1)
 
-  return [decodePercent(name.replaceAll('+', ' ')), decodePercent(value.replaceAll('+', ' '))]
+  return [decodeFormPart(name), decodeFormPart(value)]
 }
 
 const isSignaturePair = (pair: QueryPair | undefined): boolean => {
-  return isAnyOf(pair?.[0], signatureParams)
+  return isAnyOf(pair?.[0], signatureParams, (value) => value.toLowerCase())
+}
+
+const hasSignatureParam = (url: URL): boolean => {
+  return url.search.slice(1).split('&').map(readQueryPair).some(isSignaturePair)
 }
 
 // Takes the lowercased name and the decoded value.
@@ -198,11 +185,9 @@ const isTrackedPair = (
 
 // Java servlet containers write the session id into the path, `/page;jsessionid=<id>`. Other
 // path params, as `;ts=1`, address the resource.
-const deletePathParams = (url: URL, matcher: TrackingMatcher): void => {
+const deletePathParams = (url: URL, names: Array<string>): void => {
   const pathname = url.pathname.replace(pathParamRegex, (param, name: string) => {
-    const lowerName = name.toLowerCase()
-
-    if (sessionLiterals.includes(lowerName) && matcher.literals.has(lowerName)) {
+    if (isAnyOf(name, names)) {
       return ''
     }
 
@@ -215,23 +200,24 @@ const deletePathParams = (url: URL, matcher: TrackingMatcher): void => {
 }
 
 // A wrapper path can carry a session id, as `/external-link.jspa;jsessionid=<id>?url=`, which an
-// unwrapper matching the exact path misses. A signed url keeps its path whole.
-const deleteSessionPathParams = (url: URL, matcher: TrackingMatcher): void => {
+// unwrapper matching the exact path misses, whatever tracking list the caller passes. A signed url
+// keeps its path whole.
+const deleteSessionPathParams = (url: URL): void => {
   if (!url.pathname.includes(';')) {
     return
   }
 
-  if (url.search.slice(1).split('&').map(readQueryPair).some(isSignaturePair)) {
+  if (hasSignatureParam(url)) {
     return
   }
 
-  deletePathParams(url, matcher)
+  deletePathParams(url, sessionLiterals)
 }
 
-// Delete tracking params in place, from the query and from `;name=value` path params. Literal
-// names match case-insensitively, and patterns are tested against the lowercased name. A url
-// whose query carries a signature param is kept whole.
-const deleteTrackingParams = (url: URL, trackingParams: Array<TrackingParam>): void => {
+// Delete tracking params in place, from the query, and the session ids among them from
+// `;name=value` path params. Literal names match case-insensitively, and patterns are tested
+// against the lowercased name. A url whose query carries a signature param is kept whole.
+const deleteTrackingParams = (url: URL, trackingParams: ReadonlyArray<TrackingParam>): void => {
   const pairs = url.search.slice(1).split('&')
   const entries = pairs.map(readQueryPair)
 
@@ -241,7 +227,7 @@ const deleteTrackingParams = (url: URL, trackingParams: Array<TrackingParam>): v
 
   const matcher = getTrackingMatcher(trackingParams)
 
-  deletePathParams(url, matcher)
+  deletePathParams(url, matcher.sessionLiterals)
 
   if (!url.search) {
     return
@@ -280,32 +266,9 @@ const deleteTrackingParams = (url: URL, trackingParams: Array<TrackingParam>): v
 }
 
 const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
-const dottedHostRegex = /[^.]\.[^.]/
 
-// Extensions that are also TLDs, such as `example.zip`, stay valid hosts.
-const tldExtensions = ['mobi', 'mov', 'zip']
-
-const fileExtensions = new Set(
-  [
-    ...archiveExtensions,
-    ...audioExtensions,
-    ...codeExtensions,
-    ...documentExtensions,
-    ...feedExtensions,
-    ...flashExtensions,
-    ...fontExtensions,
-    ...imageExtensions,
-    ...installerExtensions,
-    ...pageExtensions,
-    ...subtitleExtensions,
-    ...videoExtensions,
-  ].filter((extension) => !tldExtensions.includes(extension)),
-)
-
-// Repairs a scheme such as `http:// https://host` and a host such as `example.com)` through
-// `resolveUrl`, then drops a target that is not http, holds a control character, carries userinfo
-// or keeps a junk host: not a hostname such as `,ccam.cc`, no dot between two labels, or a file
-// extension.
+// Drops a target that holds a control character, then repairs a scheme such as
+// `http:// https://host` and a host such as `example.com)` through `repairTarget`.
 const cleanTarget = (target: string | undefined): string | undefined => {
   if (!target) {
     return
@@ -318,34 +281,7 @@ const cleanTarget = (target: string | undefined): string | undefined => {
     return
   }
 
-  const repaired = resolveUrl(trimmed)
-
-  if (!repaired) {
-    return
-  }
-
-  const parsed = parseUrl(repaired)
-
-  // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
-  if (parsed?.username || parsed?.password) {
-    return
-  }
-
-  const hostname = parsed?.hostname ?? ''
-
-  if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
-    return
-  }
-
-  if (!isHostname(hostname)) {
-    return
-  }
-
-  if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
-    return
-  }
-
-  return repaired
+  return repairTarget(trimmed)
 }
 
 const protocolRelativeRegex = /^\/\/[^/]/
@@ -368,19 +304,21 @@ type UnwrapperIndex = {
   byHost: Map<string, Array<UrlUnwrapper>>
   rest: Array<UrlUnwrapper>
   domainLength: number // Longest registered `.domain`, 0 when none
+  hasBrands: boolean // Whether any `brand.*` registered
 }
 
 // A list seen once maps to undefined and gets no index, so a caller passing a new array per call
 // pays no build. The second arrival of the same array builds it.
-const unwrapperIndexes = new WeakMap<Array<UrlUnwrapper>, UnwrapperIndex | undefined>()
+const unwrapperIndexes = new WeakMap<ReadonlyArray<UrlUnwrapper>, UnwrapperIndex | undefined>()
 
 // Each host, and each `.domain` that also matches its subdomains, maps to the unwrappers registered
 // for it plus every unregistered one, in list order, so the first match is the one a full scan
 // finds. Any other host gets only the unregistered ones.
-const buildUnwrapperIndex = (unwrappers: Array<UrlUnwrapper>): UnwrapperIndex => {
+const buildUnwrapperIndex = (unwrappers: ReadonlyArray<UrlUnwrapper>): UnwrapperIndex => {
   const byHost = new Map<string, Array<UrlUnwrapper>>()
   const rest: Array<UrlUnwrapper> = []
   let domainLength = 0
+  let hasBrands = false
 
   for (const unwrap of unwrappers) {
     const hosts = unwrapperHosts.get(unwrap)
@@ -402,6 +340,10 @@ const buildUnwrapperIndex = (unwrappers: Array<UrlUnwrapper>): UnwrapperIndex =>
         domainLength = Math.max(domainLength, host.length)
       }
 
+      if (host.endsWith('.*')) {
+        hasBrands = true
+      }
+
       if (!list) {
         byHost.set(host, [...rest, unwrap])
         continue
@@ -413,10 +355,10 @@ const buildUnwrapperIndex = (unwrappers: Array<UrlUnwrapper>): UnwrapperIndex =>
     }
   }
 
-  return { byHost, rest, domainLength }
+  return { byHost, rest, domainLength, hasBrands }
 }
 
-const getUnwrapperIndex = (unwrappers: Array<UrlUnwrapper>): UnwrapperIndex | undefined => {
+const getUnwrapperIndex = (unwrappers: ReadonlyArray<UrlUnwrapper>): UnwrapperIndex | undefined => {
   if (!unwrapperIndexes.has(unwrappers)) {
     unwrapperIndexes.set(unwrappers, undefined)
     return
@@ -434,9 +376,9 @@ const getUnwrapperIndex = (unwrappers: Array<UrlUnwrapper>): UnwrapperIndex | un
 
 const getCandidates = (
   url: URL,
-  unwrappers: Array<UrlUnwrapper>,
+  unwrappers: ReadonlyArray<UrlUnwrapper>,
   index: UnwrapperIndex | undefined,
-): Array<UrlUnwrapper> => {
+): ReadonlyArray<UrlUnwrapper> => {
   if (!index) {
     return unwrappers
   }
@@ -444,7 +386,7 @@ const getCandidates = (
   const host = normalizeHost(url.hostname)
   const exact = index.byHost.get(host)
 
-  if (!index.domainLength) {
+  if (!index.domainLength && !index.hasBrands) {
     return exact ?? index.rest
   }
 
@@ -467,6 +409,16 @@ const getCandidates = (
 
   lists.push(...suffixLists.reverse())
 
+  if (index.hasBrands) {
+    for (const label of getBrandLabels(host)) {
+      const list = index.byHost.get(`${label}.*`)
+
+      if (list) {
+        lists.push(list)
+      }
+    }
+  }
+
   if (lists.length === 0) {
     return index.rest
   }
@@ -483,9 +435,8 @@ const getCandidates = (
 
 const applyUnwrappers = (
   url: URL,
-  unwrappers: Array<UrlUnwrapper>,
+  unwrappers: ReadonlyArray<UrlUnwrapper>,
   index: UnwrapperIndex | undefined,
-  matcher: TrackingMatcher,
 ): string | undefined => {
   for (const unwrap of getCandidates(url, unwrappers, index)) {
     // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
@@ -498,13 +449,15 @@ const applyUnwrappers = (
 
   // A wrapper written with a doubled slash, `//safety/go`, matches only once collapsed. The url as
   // written goes first, so a target whose own path holds `//` keeps it.
-  const collapsed = parseUrl(normalizeUrl(url.href, { collapseSlashes: true }))
+  if (url.pathname.includes('//')) {
+    const collapsed = parseUrl(normalizeUrl(url.href, { collapseSlashes: true }))
 
-  if (collapsed && collapsed.href !== url.href) {
-    const target = applyUnwrappers(collapsed, unwrappers, index, matcher)
+    if (collapsed && collapsed.href !== url.href) {
+      const target = applyUnwrappers(collapsed, unwrappers, index)
 
-    if (target) {
-      return target
+      if (target) {
+        return target
+      }
     }
   }
 
@@ -517,21 +470,21 @@ const applyUnwrappers = (
   const sessionless = parseUrl(url.href)
 
   if (sessionless) {
-    deleteSessionPathParams(sessionless, matcher)
+    deleteSessionPathParams(sessionless)
   }
 
   if (!sessionless || sessionless.href === url.href) {
     return
   }
 
-  return applyUnwrappers(sessionless, unwrappers, index, matcher)
+  return applyUnwrappers(sessionless, unwrappers, index)
 }
 
 // Apply unwrappers in order and return the first extracted target URL that survives cleaning,
 // serialized as in purifyUrl, or undefined when none match or the input cannot be parsed.
 export const unwrapUrl = (
   url: string,
-  unwrappers: Array<UrlUnwrapper> = defaultUnwrappers,
+  unwrappers: ReadonlyArray<UrlUnwrapper> = defaultUnwrappers,
 ): string | undefined => {
   const parsed = parseUrl(url)
 
@@ -540,8 +493,7 @@ export const unwrapUrl = (
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  const matcher = getTrackingMatcher(defaultTrackingParams)
-  const target = applyUnwrappers(parsed, unwrappers, index, matcher)
+  const target = applyUnwrappers(parsed, unwrappers, index)
 
   if (!target) {
     return
@@ -554,7 +506,7 @@ export const unwrapUrl = (
 // URL Standard serialization. Input that cannot be parsed is returned unchanged.
 export const stripTrackingParams = (
   url: string,
-  trackingParams: Array<TrackingParam> = defaultTrackingParams,
+  trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): string => {
   const parsed = parseUrl(url)
 
@@ -575,7 +527,7 @@ export const isTrackingParam = (
   name: string,
   value: string | undefined,
   hostname: string,
-  trackingParams: Array<TrackingParam> = defaultTrackingParams,
+  trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): boolean => {
   const matcher = getTrackingMatcher(trackingParams)
   const url = parseUrl(`https://${hostname}`)
@@ -600,13 +552,12 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  const matcher = getTrackingMatcher(trackingParams)
   let currentParsed = parsed
 
   // Wrappers can nest (an email gateway wrapping a search redirect), so
   // unwrap repeatedly up to the depth limit.
   for (let depth = 0; depth < maxUnwrapDepth; depth += 1) {
-    const target = applyUnwrappers(currentParsed, unwrappers, index, matcher)
+    const target = applyUnwrappers(currentParsed, unwrappers, index)
 
     if (!target) {
       break
@@ -625,6 +576,3 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
 
   return currentParsed.href
 }
-
-/** @deprecated Use `purifyUrl` instead. */
-export const cleanUrl = purifyUrl

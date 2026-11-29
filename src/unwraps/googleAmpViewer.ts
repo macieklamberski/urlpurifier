@@ -1,26 +1,28 @@
-import { decodePercent, isHostOf } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
+import { decodePercent } from 'trousse'
+import { resolvePathTarget } from '../pathTarget.js'
+import { createUnwrapper } from '../utils.js'
 
 const googleAmpHostRegex = /^(?:www\.)?google\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)$/
-const httpsPathRegex = /^\/amp\/s\/(.+)$/i
-const httpPathRegex = /^\/amp\/(?!s\/)(.+)$/i
+const httpsPathRegex = /^\/amp\/s\/(?<target>.+)$/i
+const httpPathRegex = /^\/amp\/(?!s\/)(?<target>.+)$/i
 
 // Google AMP viewer (www.google.<TLD>/amp/s/<host>/<path> for https, or
 // /amp/<host>/<path> for http). Distinct from the cdn.ampproject.org cache.
-export const unwrapGoogleAmpViewer: UrlUnwrapper = (url) => {
-  if (!isHostOf(url, googleAmpHostRegex)) {
-    return
-  }
+export const unwrapGoogleAmpViewer = createUnwrapper({
+  brands: 'google',
+  match: googleAmpHostRegex,
+  ignoreLinkFragment: true,
+  unwrap: (url) => {
+    const httpsMatch = httpsPathRegex.exec(url.pathname)
+    const match = httpsMatch ?? httpPathRegex.exec(url.pathname)
 
-  const httpsMatch = url.pathname.match(httpsPathRegex)
-  const match = httpsMatch ?? url.pathname.match(httpPathRegex)
+    if (!match?.groups) {
+      return
+    }
 
-  if (!match) {
-    return
-  }
+    // The target's own query can be percent-encoded into the path, as in `%3famp`.
+    const path = decodePercent(match.groups.target)
 
-  // The target's own query can be percent-encoded into the path, as in `%3famp`.
-  const path = decodePercent(match[1])
-
-  return `${httpsMatch ? 'https' : 'http'}://${path}${url.search}`
-}
+    return resolvePathTarget(url, path, httpsMatch ? 'https' : 'http')
+  },
+})

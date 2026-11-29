@@ -1,21 +1,25 @@
-import { getPathTarget } from '../pathTarget.js'
-import type { UrlUnwrapper } from '../types.js'
+import { isAnyOf } from 'trousse'
+import { readPathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
 
-const schemePrefixRegex = /^\/(https?)\/[^/]+\//i
+const schemePrefixRegex = /^\/(?<scheme>https?)\/[^/]+\//i
 
 // Podkite download measurement prefix (growx.podkite.com/<scheme>/<show id>/<target>), where the
 // target drops its scheme and the first segment names it.
-// Not included in defaultUnwrappers: unwrapping removes the podcaster's download counts.
-export const unwrapPodkite: UrlUnwrapper = createUnwrapper({
+// Opt-in: unwrapping removes the publisher's download counts.
+export const unwrapPodkite = createUnwrapper({
   hosts: 'growx.podkite.com',
   unwrap: (url) => {
-    const match = url.pathname.match(schemePrefixRegex)
+    const match = schemePrefixRegex.exec(url.pathname)
 
-    if (!match) {
+    if (!match?.groups) {
       return
     }
 
-    return getPathTarget(url, schemePrefixRegex, `${match[1]}:`)
+    return readPathTarget(
+      url,
+      schemePrefixRegex,
+      isAnyOf(match.groups.scheme, 'http') ? 'http' : 'https',
+    )
   },
 })

@@ -20,11 +20,10 @@ describe('unwrapYandexMailImage', () => {
     expect(unwrapYandexMailImage(value)).toBe(expected)
   })
 
-  it('should return a relative source as written', () => {
+  it('should return undefined for a relative source', () => {
     const value = new URL('https://resize.yandex.net/mailservice?url=%2Fuploads%2Fphoto.jpg')
-    const expected = '/uploads/photo.jpg'
 
-    expect(unwrapYandexMailImage(value)).toBe(expected)
+    expect(unwrapYandexMailImage(value)).toBeUndefined()
   })
 
   it('should return undefined without a source', () => {
@@ -44,6 +43,24 @@ describe('unwrapYandexMailImage', () => {
   it('should extract the source from the orig path', () => {
     const value = new URL(
       'https://resize.yandex.net/orig?url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapYandexMailImage(value)).toBe(expected)
+  })
+
+  it('should decode a twice-encoded source', () => {
+    const value = new URL(
+      'https://resize.yandex.net/mailservice?url=https%253A%252F%252Fcdn.example.com%252Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapYandexMailImage(value)).toBe(expected)
+  })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://resize.yandex.net/mailservice?url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg&proxy=yes&key=fbb6e138eabfa3da556a345b6f3faea8#top',
     )
     const expected = 'https://cdn.example.com/photo.jpg'
 

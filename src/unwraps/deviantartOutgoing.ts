@@ -1,13 +1,12 @@
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
 
 const pathRegex = /^\/[^/]+\/outgoing$/i
 
 // DeviantArt outbound link shim (www.deviantart.com/<user>/outgoing?<target>). Only the www host
 // redirects: every user has a subdomain of deviantart.com. The target is the whole query string,
-// unencoded, so it is taken verbatim.
-export const unwrapDeviantartOutgoing: UrlUnwrapper = createUnwrapper({
-  hosts: ['www.deviantart.com', 'deviantart.com'],
+// written unencoded, so a raw one is taken verbatim.
+export const unwrapDeviantartOutgoing = createUnwrapper({
+  hosts: ['deviantart.com', 'www.deviantart.com'],
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return
@@ -19,6 +18,6 @@ export const unwrapDeviantartOutgoing: UrlUnwrapper = createUnwrapper({
       return
     }
 
-    return target
+    return decodeEncodedScheme(target)
   },
 })

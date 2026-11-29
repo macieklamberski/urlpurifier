@@ -1,22 +1,19 @@
-import type { UrlUnwrapper } from '../types.js'
+import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
 
-const hosts = ['fed.brid.gy', 'bsky.brid.gy', 'web.brid.gy']
-
-const pathRegex = /^\/r\/(https?:\/\/.+)$/i
+const pathRegex = /^\/r\/(?<target>https?(?::|%(?:25)?3a).+)$/i
 
 // Bridgy Fed redirect for a bridged post or profile (fed.brid.gy/r/<target>, also bsky.brid.gy
 // and web.brid.gy). A browser gets a 301 to the target.
-export const unwrapBridgyFed: UrlUnwrapper = createUnwrapper({
-  hosts,
+export const unwrapBridgyFed = createUnwrapper({
+  hosts: ['fed.brid.gy', 'bsky.brid.gy', 'web.brid.gy'],
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 
-    if (!match?.[1]) {
+    if (!match?.groups?.target) {
       return
     }
 
-    // An unencoded target's query lands in the redirect URL's own `search`.
-    return `${match[1]}${url.search}`
+    return resolvePathTarget(url, match.groups.target)
   },
 })

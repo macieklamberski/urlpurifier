@@ -1,36 +1,44 @@
-import { isAnyOf, isHostOf } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { createQueryUnwrapper, getParamTarget } from '../utils.js'
+import { isAnyOf } from 'trousse'
+import { createQueryUnwrapper, createUnwrapper, readParamTarget } from '../utils.js'
 
 const sectionParamRegex = /^index_[a-z]+_cikklink$/
 
-const unwrapCounter = createQueryUnwrapper({
-  hosts: ['dex.hu', 'index.hu', 'vakbarat.index.hu'],
+const counterHosts = ['dex.hu', 'www.dex.hu', 'index.hu', 'www.index.hu', 'vakbarat.index.hu']
+
+const extractCounter = createQueryUnwrapper({
+  hosts: counterHosts,
   path: '/x.php',
   params: ['url'],
 })
 
-const unwrapSectionCounter: UrlUnwrapper = (url) => {
-  if (!isHostOf(url, ['dex.hu', 'index.hu']) || !isAnyOf(url.pathname, '/x')) {
-    return
-  }
-
-  for (const key of url.searchParams.keys()) {
-    if (!sectionParamRegex.test(key)) {
-      continue
+const extractSectionCounter = createUnwrapper({
+  hosts: ['dex.hu', 'www.dex.hu', 'index.hu', 'www.index.hu'],
+  unwrap: (url) => {
+    if (!isAnyOf(url.pathname, '/x')) {
+      return
     }
 
-    const target = getParamTarget(url, key)
+    for (const key of url.searchParams.keys()) {
+      if (!sectionParamRegex.test(key)) {
+        continue
+      }
 
-    if (target) {
-      return target
+      const target = readParamTarget(url, key)
+
+      if (target) {
+        return target
+      }
     }
-  }
-}
+  },
+})
 
 // Index.hu and Dex.hu outbound link counter (index.hu/x.php?id=<id>&url=<target>), on dex.hu,
 // index.hu and vakbarat.index.hu, and the section counter on dex.hu and index.hu that names the
 // param after the section (index.hu/x?index_<section>_cikklink=<target>).
-export const unwrapIndexHu: UrlUnwrapper = (url) => {
-  return unwrapCounter(url) ?? unwrapSectionCounter(url)
-}
+// Opt-in: unwrapping removes the site's count of which links get clicked.
+export const unwrapIndexHu = createUnwrapper({
+  hosts: counterHosts,
+  unwrap: (url) => {
+    return extractCounter(url) ?? extractSectionCounter(url)
+  },
+})

@@ -1,10 +1,24 @@
 import { decodeBase64Url } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, getUtf8ByteLength } from '../utils.js'
+import { createUnwrapper } from '../utils.js'
 
-const v3PathRegex = /^\/v3\/__(.+)__;([^!]*)!/i
+// A service that rewrites the link's query, such as govdelivery adding its own, escapes the `;` and
+// `!` that close the mangled url as `%3B` and `%21`.
+const v3PathRegex = /^\/v3\/__(?<encoded>.+)__(?:;|%3B)(?<replacements>[^!%]*)(?:!|%21)/i
+const escapedMarkerRegex = /%2A/gi
 
-const v3Hosts = ['urldefense.com', 'urldefense.proofpoint.com', 'urldefense.us']
+const v3Hosts = [
+  'urldefense.com',
+  'www.urldefense.com',
+  'urldefense.proofpoint.com',
+  'urldefense.us',
+  'www.urldefense.us',
+]
+
+const utf8Encoder = new TextEncoder()
+
+const getUtf8ByteLength = (value: string): number => {
+  return utf8Encoder.encode(value).length
+}
 
 // `**X` runs replace a fixed byte count: A=2, B=3, ... `_`=65.
 const runLengthAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
@@ -98,15 +112,21 @@ const positionInChars = (source: string, codeUnitIndex: number): number => {
 
 // Proofpoint URLDefense v3 (urldefense.com/v3/__<mangled>__;<b64>!!<sig>$).
 // `*` and `**X` runs in the mangled URL are restored from the base64 segment.
-export const unwrapProofpointV3: UrlUnwrapper = createUnwrapper({
+// Opt-in: unwrapping skips the gateway's click-time check of the target.
+export const unwrapProofpointV3 = createUnwrapper({
   hosts: v3Hosts,
   unwrap: (url) => {
     const match = v3PathRegex.exec(`${url.pathname}${url.search}`)
-    if (!match) {
+    if (!match?.groups) {
       return
     }
 
-    const target = decodeReplacements(match[1], match[2])
+    // A rewritten query escapes the `*` markers along with the delimiters, and a raw `%` never
+    // survives Proofpoint's own encoding, so `%2A` is always a marker.
+    const target = decodeReplacements(
+      match.groups.encoded.replace(escapedMarkerRegex, '*'),
+      match.groups.replacements,
+    )
 
     if (target) {
       return target

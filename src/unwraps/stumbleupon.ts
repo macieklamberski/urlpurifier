@@ -1,13 +1,16 @@
-import type { UrlUnwrapper } from '../types.js'
+import { resolvePathTarget } from '../pathTarget.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+
+const hosts = ['stumbleupon.com', 'www.stumbleupon.com']
 
 // A 6-character url id, an optional token holding a colon, then the target with no scheme. The
 // first segment of the target must be a host: a dot, no colon. A trailing `/r:t` is StumbleUpon's
 // own marker, left off the framed target.
-const pathRegex = /^\/su\/[a-z\d]{6}\/(?:[^/]*:[^/]*\/)?([^/:]*\.[^/:]*(?:\/.*?)?)(?:\/r:t)?$/i
+const pathRegex =
+  /^\/su\/[a-z\d]{6}\/(?:[^/]*:[^/]*\/)?(?<target>[^/:]*\.[^/:]*(?:\/.*?)?)(?:\/r:t)?$/i
 
 const extractRedirect = createQueryUnwrapper({
-  hosts: 'www.stumbleupon.com',
+  hosts,
   path: '/to/event/redir/',
   params: ['url'],
 })
@@ -16,8 +19,8 @@ const extractRedirect = createQueryUnwrapper({
 // http target under StumbleUpon's toolbar, and its app promo redirect
 // (www.stumbleupon.com/to/event/redir/?url=<target>), which answered 302 to the target. The
 // service is gone and both paths answer 404.
-export const unwrapStumbleupon: UrlUnwrapper = createUnwrapper({
-  hosts: 'www.stumbleupon.com',
+export const unwrapStumbleupon = createUnwrapper({
+  hosts,
   unwrap: (url) => {
     const redirectTarget = extractRedirect(url)
 
@@ -27,11 +30,10 @@ export const unwrapStumbleupon: UrlUnwrapper = createUnwrapper({
 
     const match = pathRegex.exec(url.pathname)
 
-    if (!match?.[1]) {
+    if (!match?.groups?.target) {
       return
     }
 
-    // An unencoded target's query lands in the toolbar URL's own `search`.
-    return `http://${match[1]}${url.search}`
+    return resolvePathTarget(url, match.groups.target, 'http')
   },
 })

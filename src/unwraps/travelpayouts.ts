@@ -1,23 +1,24 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const unwrapRedirect = createQueryUnwrapper({
-  hosts: 'tp.media',
+const extractRedirect = createQueryUnwrapper({
+  hosts: ['tp.media', 'www.tp.media'],
   path: '/r',
   params: ['u'],
 })
 
-const unwrapClick = createQueryUnwrapper({
-  hosts: /^c\d+\.travelpayouts\.com$/,
+const extractClick = createQueryUnwrapper({
+  subdomains: 'travelpayouts.com',
+  match: /^c\d+\.travelpayouts\.com$/,
   path: '/click',
   params: ['custom_url'],
 })
 
 // Travelpayouts affiliate redirect (tp.media/r?u=<target>) and its older custom link
 // (c<n>.travelpayouts.com/click?custom_url=<target>).
-// Not included in defaultUnwrappers: unwrapping drops the publisher's affiliate commission.
+// Opt-in: unwrapping drops the publisher's commission.
 export const unwrapTravelpayouts = createUnwrapper({
   domains: ['tp.media', 'travelpayouts.com'],
   unwrap: (url) => {
-    return unwrapRedirect(url) ?? unwrapClick(url)
+    return extractRedirect(url) ?? extractClick(url)
   },
 })

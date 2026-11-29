@@ -1,7 +1,6 @@
-import { decodePercent, isHostOf } from 'trousse'
-import { getPathTarget } from '../pathTarget.js'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, getParamTarget } from '../utils.js'
+import { isHostOf } from 'trousse'
+import { readPathTarget } from '../pathTarget.js'
+import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const trackPrefixRegex = /^\/track\/[^/]+\/[^/]+\//i
 const playPathRegex = /^\/play\.[a-z0-9]+$/i
@@ -14,28 +13,22 @@ const playHosts = [...trackHosts, 'backend.endpoints.firstory-709db.cloud.goog']
 // target percent-encoded, and m.cdn.firstory.me/play.<ext>?url=<target>), also on v1.firstory.me,
 // play.<ext>?url=<target> on backend.endpoints.firstory-709db.cloud.goog, and
 // track.fstry.me/p/<id>/<target>, where the target often drops its scheme.
-// Not included in defaultUnwrappers: unwrapping removes the podcaster's download counts.
-export const unwrapFirstory: UrlUnwrapper = createUnwrapper({
+// Opt-in: unwrapping removes the publisher's download counts.
+export const unwrapFirstory = createUnwrapper({
   hosts: [...playHosts, 'track.fstry.me'],
   unwrap: (url) => {
     if (isHostOf(url, 'track.fstry.me')) {
-      return getPathTarget(url, shortPrefixRegex)
+      return readPathTarget(url, shortPrefixRegex)
     }
 
     if (playPathRegex.test(url.pathname)) {
-      return getParamTarget(url, 'url')
+      return readParamTarget(url, 'url')
     }
 
     if (!isHostOf(url, trackHosts)) {
       return
     }
 
-    const match = url.pathname.match(trackPrefixRegex)
-
-    if (!match) {
-      return
-    }
-
-    return `${decodePercent(url.pathname.slice(match[0].length))}${url.search}`
+    return readPathTarget(url, trackPrefixRegex)
   },
 })

@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'bun:test'
+import { purifyUrl } from '../clean.js'
 import { unwrapperHosts } from '../utils.js'
 import { unwrapBloggerImageProxy } from './bloggerImageProxy.js'
 
 describe('unwrapBloggerImageProxy', () => {
+  it('should give https to a target without a scheme', () => {
+    const value = 'https://x.gmodules.com/gadgets/proxy?url=www.example.com/page'
+    const expected = 'https://www.example.com/page'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapBloggerImageProxy] })).toBe(expected)
+  })
+
   it('should extract an encoded source', () => {
     const value = new URL(
       'https://images-blogger-opensocial.googleusercontent.com/gadgets/proxy?container=blogger&gadget=a&rewriteMime=image%2F*&url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg',
@@ -21,12 +29,11 @@ describe('unwrapBloggerImageProxy', () => {
     expect(unwrapBloggerImageProxy(value)).toBe(expected)
   })
 
-  it('should return undefined for a source that is not an http url', () => {
-    const value = new URL(
-      'https://images-blogger-opensocial.googleusercontent.com/gadgets/proxy?url=%2Fuploads%2Fphoto.jpg',
-    )
+  it('should keep the wrapper for a source that is not an http url', () => {
+    const value =
+      'https://images-blogger-opensocial.googleusercontent.com/gadgets/proxy?url=%2Fuploads%2Fphoto.jpg'
 
-    expect(unwrapBloggerImageProxy(value)).toBeUndefined()
+    expect(purifyUrl(value, { unwrappers: [unwrapBloggerImageProxy] })).toBe(value)
   })
 
   it('should return undefined without a source', () => {
@@ -90,5 +97,23 @@ describe('unwrapBloggerImageProxy', () => {
 
   it('should register its hosts so the host index skips it on other hosts', () => {
     expect(unwrapperHosts.has(unwrapBloggerImageProxy)).toBe(true)
+  })
+
+  it('should decode a twice-encoded source', () => {
+    const value = new URL(
+      'https://images-blogger-opensocial.googleusercontent.com/gadgets/proxy?url=https%253A%252F%252Fcdn.example.com%252Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapBloggerImageProxy(value)).toBe(expected)
+  })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://images-blogger-opensocial.googleusercontent.com/gadgets/proxy?container=blogger&gadget=a&rewriteMime=image%2F*&url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg#top',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapBloggerImageProxy(value)).toBe(expected)
   })
 })

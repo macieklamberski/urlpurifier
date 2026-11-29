@@ -1,8 +1,11 @@
 import { describe, expect, it, mock } from 'bun:test'
 import { decodeBase64, getQueryParam } from 'trousse'
-import { cleanUrl, isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
+import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
 import type { TrackingParam, TrackingValueTest, UrlUnwrapper } from './types.js'
+import { unwrapChartable } from './unwraps/chartable.js'
+import { unwrapGoogle } from './unwraps/google.js'
+import { unwrapOp3 } from './unwraps/op3.js'
 import { unwrapWebArchive } from './unwraps/webArchive.js'
 import { createQueryUnwrapper, createUnwrapper, unwrapperHosts } from './utils.js'
 
@@ -15,6 +18,14 @@ const exampleFallbackUnwrapper = createQueryUnwrapper({
   hosts: 'redirect.example.com',
   params: ['fallback'],
 })
+
+const junkHostLinks = [
+  'https://chtbl.com/track/ABC123/%20www.example.com/ep.mp3',
+  'https://chtbl.com/track/ABC123/.www.example.com/ep.mp3',
+  'https://op3.dev/e/%20www.example.com/ep.mp3',
+  'https://op3.dev/e/www.example.com:/ep.mp3',
+  'https://redirect.example.com/?target=www.example.com%3A%2Fep.mp3',
+]
 
 const nestedUnwrapper = createQueryUnwrapper({
   hosts: 'outer.example.com',
@@ -65,7 +76,7 @@ const emptyRegex = /^$/
 const longHexRegex = /^[0-9a-f]{32}$/
 const everyNameRegex = /^/
 const exceptIdRegex = /^(?!id$)/
-const shopHostRegex = /(^|\.)shop\.example$/
+const shopHostRegex = /(?:^|\.)shop\.example$/
 const wwwShopHostRegex = /^www\.shop\.example$/
 const legacyFromRegex = /^b%FCcher\.example$/
 const spacedFromRegex = /^a b$/
@@ -187,6 +198,61 @@ describe('unwrapUrl', () => {
     unwrapUrl(value, unwrappers)
 
     expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
+  it('should run a brand unwrapper on the brand under a two-label tld once its list is indexed', () => {
+    const value = 'https://www.google.co.uk/url?q=https%3A%2F%2Fexample.com%2Fpost'
+    const unwrappers = [exampleHostUnwrapper, unwrapGoogle]
+    const expected = 'https://example.com/post'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
+  it('should run a brand unwrapper on the brand under a one-label tld once its list is indexed', () => {
+    const value = 'https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fpost'
+    const unwrappers = [exampleHostUnwrapper, unwrapGoogle]
+    const expected = 'https://example.com/post'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
+  it('should skip a brand unwrapper on another host once its list arrives a second time', () => {
+    const value = 'https://example.org/url?q=https%3A%2F%2Fexample.com%2Fpost'
+    const unwrap = mock(unwrapGoogle)
+    const unwrappers = [unwrap]
+    const expected = 1
+
+    unwrapperHosts.set(unwrap, ['google.*'])
+    unwrapUrl(value, unwrappers)
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrap).toHaveBeenCalledTimes(expected)
+  })
+
+  it('should skip a brand unwrapper on a host whose label only ends in the brand', () => {
+    const value = 'https://notgoogle.com/url?q=https%3A%2F%2Fexample.com%2Fpost'
+    const unwrap = mock(unwrapGoogle)
+    const unwrappers = [unwrap]
+    const expected = 1
+
+    unwrapperHosts.set(unwrap, ['google.*'])
+    unwrapUrl(value, unwrappers)
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrap).toHaveBeenCalledTimes(expected)
+  })
+
+  it('should leave a url on the brand under another site once its list is indexed', () => {
+    const value = 'https://google.evil.example/url?q=https%3A%2F%2Fexample.com%2Fpost'
+    const unwrappers = [exampleHostUnwrapper, unwrapGoogle]
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBeUndefined()
   })
 
   it('should unwrap with default unwrappers when none are given', () => {
@@ -608,14 +674,6 @@ describe('stripTrackingParams', () => {
   })
 })
 
-describe('cleanUrl', () => {
-  it('should be the same function as purifyUrl', () => {
-    const expected = purifyUrl
-
-    expect(cleanUrl).toBe(expected)
-  })
-})
-
 describe('purifyUrl', () => {
   it('should unwrap and strip tracking params with defaults', () => {
     const value = 'https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fpost%3Ffbclid%3Dabc'
@@ -636,6 +694,13 @@ describe('purifyUrl', () => {
     const value = `https://redirect.example.com/?target=${encodeURIComponent(target)}`
     const options = { unwrappers: [exampleUnwrapper] }
     const expected = 'https://example.com/post?id=42'
+
+    expect(purifyUrl(value, options)).toBe(expected)
+  })
+
+  it.each(junkHostLinks)('should repair the target of %s behind https', (value) => {
+    const options = { unwrappers: [unwrapChartable, unwrapOp3, exampleUnwrapper] }
+    const expected = 'https://www.example.com/ep.mp3'
 
     expect(purifyUrl(value, options)).toBe(expected)
   })
@@ -1369,6 +1434,13 @@ describe('signed query', () => {
     expect(stripTrackingParams(value)).toBe(value)
   })
 
+  it('should strip tracking beside a param whose name is sig after a space', () => {
+    const value = 'https://example.com/?fbclid=1&+sig=x'
+    const expected = 'https://example.com/?+sig=x'
+
+    expect(stripTrackingParams(value)).toBe(expected)
+  })
+
   it('should strip ts from a url without a signature', () => {
     const value = 'https://cdn.example.com/file.mp4?id=4A665C2C&ts=1822903430'
     const expected = 'https://cdn.example.com/file.mp4?id=4A665C2C'
@@ -1824,6 +1896,40 @@ describe('cache busters', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should strip a fractional timestamp _', () => {
+    const value = 'https://example.com/enclosure/episode.mp3?_=1782597425.17810722'
+    const expected = 'https://example.com/enclosure/episode.mp3'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip a random fraction cb', () => {
+    const value = 'https://example.com/data.js.php?d=2012-8-27&cb=0.15384303485766682'
+    const expected = 'https://example.com/data.js.php?d=2012-8-27'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip an empty ts', () => {
+    const value = 'https://example.com/feed?id=7&ts='
+    const expected = 'https://example.com/feed?id=7'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip a cb without a value', () => {
+    const value = 'https://example.com/profile/page.html?cb'
+    const expected = 'https://example.com/profile/page.html'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep a ts with two decimal parts', () => {
+    const value = 'https://example.com/feed?id=7&ts=1.2.3'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should keep a ts selecting the content type', () => {
     const value = 'https://example.com/rss/feed/comments?tc=content&ts=posts&ti=5124'
 
@@ -1845,6 +1951,12 @@ describe('cache busters', () => {
 
   it('should keep a word preview', () => {
     const value = 'https://example.com/kp/card?asin=B0C1234567&preview=inline'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep an empty preview', () => {
+    const value = 'https://example.com/post?p=42&preview='
 
     expect(purifyUrl(value)).toBe(value)
   })
@@ -1922,6 +2034,22 @@ describe('path params', () => {
     const expected = 'https://example.org/page'
 
     expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should unwrap a wrapper whose path carries a jsessionid with no tracking params', () => {
+    const value =
+      'https://community.example.com/external-link.jspa;jsessionid=ABC123?url=https%3A%2F%2Fexample.org%2Fpage'
+    const expected = 'https://example.org/page'
+
+    expect(purifyUrl(value, { trackingParams: [] })).toBe(expected)
+  })
+
+  it('should keep a jsessionid on the target with no tracking params', () => {
+    const value =
+      'https://community.example.com/external-link.jspa;jsessionid=ABC123?url=https%3A%2F%2Fexample.org%2Fpage%3Bjsessionid%3DDEF456'
+    const expected = 'https://example.org/page;jsessionid=DEF456'
+
+    expect(purifyUrl(value, { trackingParams: [] })).toBe(expected)
   })
 
   it('should unwrap a nested wrapper whose path carries a jsessionid', () => {

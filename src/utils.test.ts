@@ -1,18 +1,78 @@
 import { describe, expect, it } from 'bun:test'
-import { getQueryParam } from 'trousse'
+import { decodeBase64, getQueryParam } from 'trousse'
 import type { UrlUnwrapper } from './types.js'
 import {
   createQueryUnwrapper,
   createUnwrapper,
-  getParamTarget,
-  getUtf8ByteLength,
+  getBrandLabels,
+  readDecodedParamTarget,
   readParamTarget,
+  repairTarget,
   unwrapperHosts,
 } from './utils.js'
 
 const exampleSubdomainRegex = /\.example\.com$/
+const clickPathRegex = /^\/click\/\d+$/
+const clickHostRegex = /^click\d+\.example\.com$/
+const lowercasePathRegex = /^\/[a-z]+$/
+
+const junkHostTargets = [
+  '%20www.example.com/ep.mp3',
+  '.www.example.com/ep.mp3',
+  'www.example.com:/ep.mp3',
+]
+
+const nonUrlTargets = [
+  '/local/page',
+  'Example News Today',
+  'mailto:jobs@example.com',
+  'myapp://open',
+  'com.example.app://open/post',
+  '2024/https://example.com/page',
+  '05.10.2025:',
+  'D:\\zyfiles\\x\\2000C0JK.txt',
+  '.l.WwRzQ--~D',
+  'https://example.com@example.net/',
+]
 
 describe('createQueryUnwrapper', () => {
+  it('should match a global path regex on every call', () => {
+    const extract = createQueryUnwrapper({
+      hosts: 'redirect.example.com',
+      path: /^\/out$/g,
+      params: 'url',
+    })
+    const value = new URL('https://redirect.example.com/out?url=https%3A%2F%2Fexample.com%2Fpost')
+    const expected = 'https://example.com/post'
+
+    extract(value)
+
+    expect(extract(value)).toBe(expected)
+  })
+
+  it('should keep a raw plus in an encoded target with plus set to keep', () => {
+    const extract = createQueryUnwrapper({
+      hosts: 'images.example.com',
+      params: ['url'],
+      plus: 'keep',
+    })
+    const value = new URL('https://images.example.com/?url=https%3A%2F%2Fexample.com%2FC++.png')
+    const expected = 'https://example.com/C++.png'
+
+    expect(extract(value)).toBe(expected)
+  })
+
+  it('should extract the target of a param given as one name', () => {
+    const extract = createQueryUnwrapper({
+      hosts: 'redirect.example.com',
+      params: 'url',
+    })
+    const value = new URL('https://redirect.example.com/?url=https%3A%2F%2Fexample.com')
+    const expected = 'https://example.com'
+
+    expect(extract(value)).toBe(expected)
+  })
+
   it('should extract the first present param for a matching host', () => {
     const extract = createQueryUnwrapper({
       hosts: 'redirect.example.com',
@@ -35,6 +95,91 @@ describe('createQueryUnwrapper', () => {
     const expected = 'https://example.com/first'
 
     expect(extract(value)).toBe(expected)
+  })
+
+  describe('scheme of the value', () => {
+    const extract = createQueryUnwrapper({
+      hosts: 'redirect.example.com',
+      params: ['url', 'fallback'],
+    })
+
+    it('should skip a value in an app scheme for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=myapp://open&fallback=https://example.com/app',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should skip a mailto value for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=mailto:jobs@example.com&fallback=https://example.com/app',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should skip a relative path for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=/local/page&fallback=https://example.com/app',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should skip a title for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=Example+News+Today&fallback=https://example.com/app',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should skip a value whose host is a file name for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=D:%5Czyfiles%5Cx%5C2000C0JK.txt&fallback=https://example.com/app',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return a value without a scheme over the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=www.example.com/page&fallback=https://example.com/app',
+      )
+      const expected = 'www.example.com/page'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return a host with a port over the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=www.example.com:8080/page&fallback=https://example.com/app',
+      )
+      const expected = 'www.example.com:8080/page'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return a feed scheme value over the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=feed:https://example.com/feed&fallback=https://example.com/app',
+      )
+      const expected = 'feed:https://example.com/feed'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return undefined when every value is in an app scheme', () => {
+      const value = new URL('https://redirect.example.com/?url=myapp://open&fallback=myapp://home')
+
+      expect(extract(value)).toBeUndefined()
+    })
   })
 
   it('should match hosts given as an array', () => {
@@ -230,10 +375,214 @@ describe('createQueryUnwrapper', () => {
     expect(extract(value)).toBe(expected)
   })
 
+  describe('path', () => {
+    it('should match any path of a list', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        path: ['/out', '/out/'],
+        params: ['url'],
+      })
+      const value = new URL('https://redirect.example.com/out/?url=https%3A%2F%2Fexample.com')
+      const expected = 'https://example.com'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return undefined for a path outside the list', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        path: ['/out', '/out/'],
+        params: ['url'],
+      })
+      const value = new URL('https://redirect.example.com/in?url=https%3A%2F%2Fexample.com')
+
+      expect(extract(value)).toBeUndefined()
+    })
+
+    it('should match a path regex', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        path: clickPathRegex,
+        params: ['url'],
+      })
+      const value = new URL('https://redirect.example.com/click/42?url=https%3A%2F%2Fexample.com')
+      const expected = 'https://example.com'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return undefined for a path the regex does not match', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        path: clickPathRegex,
+        params: ['url'],
+      })
+      const value = new URL('https://redirect.example.com/click/abc?url=https%3A%2F%2Fexample.com')
+
+      expect(extract(value)).toBeUndefined()
+    })
+
+    it('should match a path regex in the case it is written', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        path: lowercasePathRegex,
+        params: ['url'],
+      })
+      const value = new URL('https://redirect.example.com/OUT?url=https%3A%2F%2Fexample.com')
+
+      expect(extract(value)).toBeUndefined()
+    })
+  })
+
+  describe('index', () => {
+    it('should read the value at the index', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['url'],
+        index: -1,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?url=https://redirect.example.com/?id=1&url=https%3A%2F%2Fexample.com%2Fpost',
+      )
+      const expected = 'https://example.com/post'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return undefined when the value at the index is empty', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['url'],
+        index: -1,
+      })
+      const value = new URL('https://redirect.example.com/?url=https%3A%2F%2Fexample.com&url=')
+
+      expect(extract(value)).toBeUndefined()
+    })
+  })
+
+  describe('decode', () => {
+    it('should decode the target', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['enc'],
+        decode: decodeBase64,
+      })
+      const value = new URL('https://redirect.example.com/?enc=aHR0cHM6Ly9leGFtcGxlLmNvbS9wb3N0')
+      const expected = 'https://example.com/post'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should read a raw plus of the base64 alphabet as a plus', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['to'],
+        decode: decodeBase64,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?to=aHR0cHM6Ly93d3cuZXhhbXBsZS5vcmcvIzp+OnRleHQ9VGhl',
+      )
+      const expected = 'https://www.example.org/#:~:text=The'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return undefined for a decoded target that is not http', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['enc'],
+        decode: decodeBase64,
+      })
+      const value = new URL('https://redirect.example.com/?enc=bWFpbHRvOmpvYnNAZXhhbXBsZS5jb20=')
+
+      expect(extract(value)).toBeUndefined()
+    })
+
+    it('should decode a target whose decoded value holds an encoded scheme', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['enc'],
+        decode: decodeBase64,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?enc=aHR0cHMlM0ElMkYlMkZleGFtcGxlLmNvbSUyRnBvc3QlM0ZhJTNEMQ==',
+      )
+      const expected = 'https://example.com/post?a=1'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should keep the escapes of a decoded target with a raw scheme', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['enc'],
+        decode: decodeBase64,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?enc=aHR0cHM6Ly9leGFtcGxlLmNvbS9zZWFyY2g/cT1hJTI2Yg==',
+      )
+      const expected = 'https://example.com/search?q=a%26b'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should try the next param when a value does not decode', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['enc', 'enc2'],
+        decode: decodeBase64,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?enc=%25%25%25&enc2=aHR0cHM6Ly9leGFtcGxlLmNvbS9wb3N0',
+      )
+      const expected = 'https://example.com/post'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should decode the value at the index', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['enc'],
+        index: -1,
+        decode: decodeBase64,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?enc=aHR0cHM6Ly9leGFtcGxlLm9yZy8=&enc=aHR0cHM6Ly9leGFtcGxlLmNvbS9wb3N0',
+      )
+      const expected = 'https://example.com/post'
+
+      expect(extract(value)).toBe(expected)
+    })
+    it('should reject plus beside decode in the config type', () => {
+      const extract = createQueryUnwrapper({
+        hosts: 'redirect.example.com',
+        params: ['enc'],
+        decode: decodeBase64,
+        // @ts-expect-error A decoded target has no raw plus to read.
+        plus: 'space',
+      })
+      const value = new URL('https://redirect.example.com/?enc=aHR0cHM6Ly9leGFtcGxlLmNvbS9hK2I=')
+      const expected = 'https://example.com/a+b'
+
+      expect(extract(value)).toBe(expected)
+    })
+  })
+
   describe('twice-encoded target', () => {
     const extract = createQueryUnwrapper({
       hosts: 'redirect.example.com',
       params: ['url'],
+    })
+
+    it('should decode a twice-encoded target whose colon was left raw', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=https:%252F%252Fexample.com%252Fnews',
+      )
+      const expected = 'https://example.com/news'
+
+      expect(extract(value)).toBe(expected)
     })
 
     it('should decode a twice-encoded http target', () => {
@@ -278,8 +627,10 @@ describe('createQueryUnwrapper', () => {
     })
 
     it('should not decode a value that only holds an encoded scheme later on', () => {
-      const value = new URL('https://redirect.example.com/?url=go-https%253A%252F%252Fexample.com')
-      const expected = 'go-https%3A%2F%2Fexample.com'
+      const value = new URL(
+        'https://redirect.example.com/?url=example.com/go-https%253A%252F%252Fexample.org',
+      )
+      const expected = 'example.com/go-https%3A%2F%2Fexample.org'
 
       expect(extract(value)).toBe(expected)
     })
@@ -457,6 +808,20 @@ describe('createUnwrapper', () => {
     expect(unwrapHost(value)).toBeUndefined()
   })
 
+  it('should run the body on any host with anyHost', () => {
+    const unwrap = createUnwrapper({ anyHost: true, unwrap: getTarget })
+    const value = new URL('https://click.example.net/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should register no host with anyHost', () => {
+    const unwrap = createUnwrapper({ anyHost: true, unwrap: getTarget })
+
+    expect(unwrapperHosts.has(unwrap)).toBe(false)
+  })
+
   it('should run the body on a domain itself', () => {
     const value = new URL('https://example.com/?target=https://example.org/post')
     const expected = 'https://example.org/post'
@@ -513,7 +878,279 @@ describe('createUnwrapper', () => {
   })
 })
 
+describe('match', () => {
+  const getTarget: UrlUnwrapper = (url) => {
+    return getQueryParam(url, 'target')
+  }
+  const unwrapMatched = createUnwrapper({
+    subdomains: 'example.com',
+    match: clickHostRegex,
+    unwrap: getTarget,
+  })
+
+  it('should run the body on a host the regex matches', () => {
+    const value = new URL('https://click7.example.com/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrapMatched(value)).toBe(expected)
+  })
+
+  it('should return undefined on a listed host the regex does not match', () => {
+    const value = new URL('https://www.example.com/?target=https://example.org/post')
+
+    expect(unwrapMatched(value)).toBeUndefined()
+  })
+
+  it('should return undefined on a host the regex matches outside the listed hosts', () => {
+    const unwrap = createUnwrapper({
+      subdomains: 'example.net',
+      match: clickHostRegex,
+      unwrap: getTarget,
+    })
+    const value = new URL('https://click7.example.com/?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
+  })
+
+  it('should register the listed hosts in the host index', () => {
+    const expected = ['.example.com']
+
+    expect(unwrapperHosts.get(unwrapMatched)).toEqual(expected)
+  })
+
+  it('should narrow the hosts of a query unwrapper', () => {
+    const unwrap = createQueryUnwrapper({
+      subdomains: 'example.com',
+      match: clickHostRegex,
+      params: ['target'],
+    })
+    const value = new URL('https://www.example.com/?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
+  })
+})
+
+describe('createUnwrapper with brands', () => {
+  const getTarget: UrlUnwrapper = (url) => {
+    return getQueryParam(url, 'target')
+  }
+  const unwrapBrand = createUnwrapper({ brands: ['example'], unwrap: getTarget })
+
+  it('should run the body on the brand under a one-label tld', () => {
+    const value = new URL('https://www.example.com/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrapBrand(value)).toBe(expected)
+  })
+
+  it('should run the body on the brand under a two-label tld', () => {
+    const value = new URL('https://www.example.co.uk/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrapBrand(value)).toBe(expected)
+  })
+
+  it('should return undefined on the brand deeper than a two-label tld', () => {
+    const value = new URL('https://example.cdn.images.test/?target=https://example.org/post')
+
+    expect(unwrapBrand(value)).toBeUndefined()
+  })
+
+  it('should return undefined on a label that only ends in the brand', () => {
+    const value = new URL('https://notexample.com/?target=https://example.org/post')
+
+    expect(unwrapBrand(value)).toBeUndefined()
+  })
+
+  it('should run the body on a brand given as one name', () => {
+    const unwrapOneBrand = createUnwrapper({ brands: 'example', unwrap: getTarget })
+    const value = new URL('https://www.example.de/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrapOneBrand(value)).toBe(expected)
+  })
+
+  it('should run the body on a domain given beside the brands', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      domains: 'images.test',
+      unwrap: getTarget,
+    })
+    const value = new URL('https://site.images.test/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should run the body on a host given beside the brands', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      hosts: 'click.images.test',
+      unwrap: getTarget,
+    })
+    const value = new URL('https://click.images.test/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should run the body on a subdomain given beside the brands', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      subdomains: 'images.test',
+      unwrap: getTarget,
+    })
+    const value = new URL('https://site.images.test/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should return undefined on the domain itself given as subdomains beside the brands', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      subdomains: 'images.test',
+      unwrap: getTarget,
+    })
+    const value = new URL('https://images.test/?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
+  })
+
+  it('should register the brands and the hosts in the host index', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      hosts: 'click.images.test',
+      unwrap: getTarget,
+    })
+    const expected = ['click.images.test', 'example.*']
+
+    expect(unwrapperHosts.get(unwrap)).toEqual(expected)
+  })
+
+  it('should register the brands and the domains in the host index', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      domains: 'images.test',
+      unwrap: getTarget,
+    })
+    const expected = ['.images.test', 'example.*']
+
+    expect(unwrapperHosts.get(unwrap)).toEqual(expected)
+  })
+
+  it('should register nothing when a domain beside the brands is a regex', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      domains: exampleSubdomainRegex,
+      unwrap: getTarget,
+    })
+
+    expect(unwrapperHosts.has(unwrap)).toBe(false)
+  })
+
+  it('should narrow the brand with match', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      match: clickHostRegex,
+      unwrap: getTarget,
+    })
+    const value = new URL('https://www.example.com/?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
+  })
+})
+
+describe('getBrandLabels', () => {
+  it('should return the host itself for a host of one label', () => {
+    const value = 'localhost'
+    const expected = ['localhost']
+
+    expect(getBrandLabels(value)).toEqual(expected)
+  })
+
+  it('should return the label before the tld for a host of two labels', () => {
+    const value = 'example.com'
+    const expected = ['example']
+
+    expect(getBrandLabels(value)).toEqual(expected)
+  })
+
+  it('should return the labels before a tld of one or two labels for a longer host', () => {
+    const value = 'www.example.co.uk'
+    const expected = ['co', 'example']
+
+    expect(getBrandLabels(value)).toEqual(expected)
+  })
+
+  it('should return both labels of a host of three labels', () => {
+    const value = 'example.co.uk'
+    const expected = ['co', 'example']
+
+    expect(getBrandLabels(value)).toEqual(expected)
+  })
+
+  it('should drop a trailing dot', () => {
+    const value = 'www.example.com.'
+    const expected = ['example', 'www']
+
+    expect(getBrandLabels(value)).toEqual(expected)
+  })
+})
+
+describe('repairTarget', () => {
+  it.each(junkHostTargets)('should repair %s behind https', (value) => {
+    const expected = 'https://www.example.com/ep.mp3'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
+  it('should read a title written as a dotted host with a colon as a url', () => {
+    const value = 'P.L.Travers:'
+    const expected = 'https://p.l.travers/'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
+  it.each(nonUrlTargets)('should return undefined for %s', (value) => {
+    expect(repairTarget(value)).toBeUndefined()
+  })
+})
+
 describe('readParamTarget', () => {
+  it('should read a raw plus in an encoded target as a space by default', () => {
+    const value = new URL('https://share.example.com/?url=https%3A%2F%2Fwww.example.com%2Fa+b')
+    const expected = 'https://www.example.com/a b'
+
+    expect(readParamTarget(value, 'url')).toBe(expected)
+  })
+
+  it('should keep a raw plus in an encoded target with plus set to keep', () => {
+    const value = new URL('https://share.example.com/?url=https%3A%2F%2Fwww.example.com%2Fa+b')
+    const expected = 'https://www.example.com/a+b'
+
+    expect(readParamTarget(value, 'url', { plus: 'keep' })).toBe(expected)
+  })
+
+  it('should read a raw plus in an unencoded target as a space with plus set to space', () => {
+    const value = new URL('https://share.example.com/?url=https://www.example.com/a+b')
+    const expected = 'https://www.example.com/a b'
+
+    expect(readParamTarget(value, 'url', { plus: 'space' })).toBe(expected)
+  })
+
+  it('should return undefined for a relative value', () => {
+    const value = new URL('https://share.example.com/?url=/local/page')
+
+    expect(readParamTarget(value, 'url')).toBeUndefined()
+  })
+
+  it('should return undefined for a value in another scheme', () => {
+    const value = new URL('https://share.example.com/?url=myapp://open')
+
+    expect(readParamTarget(value, 'url')).toBeUndefined()
+  })
+
   it('should drop the link fragment', () => {
     const value = new URL('https://share.example.com/?url=https://www.example.com/episode&t=#195')
     const expected = 'https://www.example.com/episode'
@@ -522,37 +1159,17 @@ describe('readParamTarget', () => {
   })
 })
 
-describe('getParamTarget', () => {
-  it('should keep the link fragment on an unencoded target', () => {
-    const value = new URL('https://redirect.example.com/?url=https://www.example.com/guide#install')
-    const expected = 'https://www.example.com/guide#install'
+describe('readDecodedParamTarget', () => {
+  it('should return the target a base64 value holds', () => {
+    const value = new URL('https://click.example.com/?u=aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcG9zdA')
+    const expected = 'https://www.example.com/post'
 
-    expect(getParamTarget(value, 'url')).toBe(expected)
+    expect(readDecodedParamTarget(value, 'u', decodeBase64)).toBe(expected)
   })
 
-  it('should prefer the encoded fragment of the target over the link fragment', () => {
-    const value = new URL(
-      'https://redirect.example.com/?url=https%3A%2F%2Fwww.example.com%2Fguide%23setup#install',
-    )
-    const expected = 'https://www.example.com/guide#setup'
+  it('should return undefined for a relative value that decodes to junk', () => {
+    const value = new URL('https://click.example.com/?u=/local/page')
 
-    expect(getParamTarget(value, 'url')).toBe(expected)
-  })
-})
-
-describe('getUtf8ByteLength', () => {
-  it('should count ASCII characters as one byte', () => {
-    const value = 'hello'
-
-    expect(getUtf8ByteLength(value)).toBe(5)
-  })
-
-  it('should count multi-byte characters by their UTF-8 size', () => {
-    expect(getUtf8ByteLength('ã')).toBe(2)
-    expect(getUtf8ByteLength('€')).toBe(3)
-  })
-
-  it('should return zero for empty strings', () => {
-    expect(getUtf8ByteLength('')).toBe(0)
+    expect(readDecodedParamTarget(value, 'u', decodeBase64)).toBeUndefined()
   })
 })

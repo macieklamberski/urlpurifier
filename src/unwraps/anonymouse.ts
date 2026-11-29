@@ -1,26 +1,12 @@
-import { isHttpUrl } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper } from '../utils.js'
+import { createPathUnwrapper } from '../pathTarget.js'
 
 // The proxy script, also in its German edition, then the target.
-const pathRegex = /^\/cgi-bin\/anon-www(?:_de)?\.cgi\/(.+)$/i
+const prefixRegex = /^\/cgi-bin\/anon-www(?:_de)?\.cgi\//i
 
 // Anonymouse web proxy (anonymouse.org/cgi-bin/anon-www.cgi/<target>, also anon-www_de.cgi).
-// Opt-in: the proxy serves the page anonymously, which a reader may choose on purpose.
-export const unwrapAnonymouse: UrlUnwrapper = createUnwrapper({
-  hosts: 'anonymouse.org',
-  unwrap: (url) => {
-    const match = pathRegex.exec(url.pathname)
-
-    if (!match?.[1]) {
-      return
-    }
-
-    // An unencoded target's query lands in the proxy URL's own `search`.
-    const target = `${match[1]}${url.search}`
-
-    if (isHttpUrl(target)) {
-      return target
-    }
-  },
+// Opt-in: unwrapping returns the live page, not the copy. The proxy serves the page anonymously,
+// which a reader may choose on purpose.
+export const unwrapAnonymouse = createPathUnwrapper({
+  hosts: ['anonymouse.org', 'www.anonymouse.org'],
+  prefix: prefixRegex,
 })

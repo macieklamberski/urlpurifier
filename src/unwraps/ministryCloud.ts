@@ -5,9 +5,9 @@ const mediaPrefixRegex = /^\/r\/[^/]+\//i
 
 // MinistryCloud sermon media download counter (historian.ministrycloud.com/r/<media id>/<target>),
 // where the target mostly keeps its scheme.
-// Not included in defaultUnwrappers: unwrapping removes the church's download counts.
+// Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapMinistryCloud = createPathUnwrapper({
   hosts: 'historian.ministrycloud.com',
   prefix: mediaPrefixRegex,
-  scheme: 'http',
+  scheme: 'http', // The redirect names http for a target with no scheme, probed 2026-11-28
 })

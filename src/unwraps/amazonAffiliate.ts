@@ -1,9 +1,8 @@
-import { isAnyOf, isBrandDomainOf, isHostOf, isHttpUrl, startsWithAnyOf } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { getParamTarget } from '../utils.js'
+import { isAnyOf, startsWithAnyOf } from 'trousse'
+import { resolvePathTarget } from '../pathTarget.js'
+import { createUnwrapper, readParamTarget } from '../utils.js'
 
-const amazonPathRegex = /^\/x\/c\/[^/]+\/(https?:\/\/.+)$/i
-const amazonHostRegex = /^aax(?:-[a-z]+)*\.amazon-adsystem\.com$|^aax-us-iad\.amazon\.com$/
+const amazonPathRegex = /^\/x\/c\/[^/]+\/(?<target>https?:\/\/.+)$/i
 const storeRedirectPathRegex = /^\/gp\/redirect\.html(?:\/ref=.+)?$/i
 const sponsoredRedirectPathRegex = /^\/gp\/slredirect\/picassoRedirect\.html\/ref=.+$/i
 
@@ -14,42 +13,41 @@ const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
 // /x/c/<id>/<URL>) and store redirects on amazon.<tld>:
 // /gp/redirect.html[/ref=<ref>]?location=<URL>, /exec/obidos/redirect?path=<URL>, /gp/r.html and
 // /gp/f.html?U=<URL>, /gp/slredirect/picassoRedirect.html/ref=<ref>?url=<URL>.
-export const unwrapAmazonAffiliate: UrlUnwrapper = (url) => {
-  if (isBrandDomainOf(url, 'amazon') && startsWithAnyOf(url.hostname, storeSubdomains)) {
-    let target: string | undefined
+// Opt-in: unwrapping drops the publisher's commission.
+export const unwrapAmazonAffiliate = createUnwrapper({
+  brands: 'amazon',
+  subdomains: 'amazon-adsystem.com',
+  match:
+    /^(?:(?:www|smile|affiliate-program)\.amazon\.(?:com?\.)?[a-z]{2,3}|aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/,
+  unwrap: (url) => {
+    if (startsWithAnyOf(url.hostname, storeSubdomains)) {
+      let target: string | undefined
 
-    if (storeRedirectPathRegex.test(url.pathname)) {
-      target = getParamTarget(url, 'location')
-    }
+      if (storeRedirectPathRegex.test(url.pathname)) {
+        target = readParamTarget(url, 'location')
+      }
 
-    if (isAnyOf(url.pathname, '/exec/obidos/redirect')) {
-      target = getParamTarget(url, 'path')
-    }
+      if (isAnyOf(url.pathname, '/exec/obidos/redirect')) {
+        target = readParamTarget(url, 'path')
+      }
 
-    if (isAnyOf(url.pathname, emailRedirectPaths)) {
-      target = getParamTarget(url, 'U')
-    }
+      if (isAnyOf(url.pathname, emailRedirectPaths)) {
+        target = readParamTarget(url, 'U')
+      }
 
-    if (sponsoredRedirectPathRegex.test(url.pathname)) {
-      target = getParamTarget(url, 'url')
-    }
+      if (sponsoredRedirectPathRegex.test(url.pathname)) {
+        target = readParamTarget(url, 'url')
+      }
 
-    if (target && isHttpUrl(target)) {
       return target
     }
 
-    return
-  }
+    const match = amazonPathRegex.exec(url.pathname)
 
-  if (!isHostOf(url, amazonHostRegex)) {
-    return
-  }
+    if (!match?.groups) {
+      return
+    }
 
-  const match = url.pathname.match(amazonPathRegex)
-
-  if (!match) {
-    return
-  }
-
-  return `${match[1]}${url.search}${url.hash}`
-}
+    return resolvePathTarget(url, match.groups.target)
+  },
+})

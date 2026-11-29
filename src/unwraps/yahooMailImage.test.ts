@@ -20,11 +20,10 @@ describe('unwrapYahooMailImage', () => {
     expect(unwrapYahooMailImage(value)).toBe(expected)
   })
 
-  it('should return a relative source as written', () => {
+  it('should return undefined for a relative source', () => {
     const value = new URL('https://ecp.yusercontent.com/mail?url=%2Fuploads%2Fphoto.jpg')
-    const expected = '/uploads/photo.jpg'
 
-    expect(unwrapYahooMailImage(value)).toBe(expected)
+    expect(unwrapYahooMailImage(value)).toBeUndefined()
   })
 
   it('should return undefined without a source', () => {
@@ -39,5 +38,23 @@ describe('unwrapYahooMailImage', () => {
     )
 
     expect(unwrapYahooMailImage(value)).toBeUndefined()
+  })
+
+  it('should decode a twice-encoded source', () => {
+    const value = new URL(
+      'https://ecp.yusercontent.com/mail?url=https%253A%252F%252Fcdn.example.com%252Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapYahooMailImage(value)).toBe(expected)
+  })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://ecp.yusercontent.com/mail?url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg&t=1554239749&sig=DzxCZnIn6aGz57UknE9zMw--~C#top',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapYahooMailImage(value)).toBe(expected)
   })
 })

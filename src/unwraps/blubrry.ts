@@ -3,7 +3,7 @@ import { createPathUnwrapper } from '../pathTarget.js'
 // The show slug, an optional one-letter segment, and then the target, which starts with a scheme
 // or a host. A path with no host after the show is a file Blubrry hosts itself.
 const showPrefixRegex =
-  /^\/[^/]+\/(?:[bps]\/)?(?=\/*(?:https?:|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?\/))/i
+  /^\/[^/]+\/(?:[bps]\/)?(?=\/*(?:https?(?::|%(?:25)?3a)|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?\/))/i
 
 const hosts = ['media.blubrry.com', 'media.rawvoice.com', 'media.techpodcasts.com']
 
@@ -11,9 +11,9 @@ const hosts = ['media.blubrry.com', 'media.rawvoice.com', 'media.techpodcasts.co
 // after the show), where the target often drops its scheme. The target is often Blubrry's own
 // content., ins. or mc.blubrry.com. RawVoice's media.rawvoice.com and media.techpodcasts.com run
 // the same redirect.
-// Not included in defaultUnwrappers: unwrapping removes the podcaster's download counts.
+// Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapBlubrry = createPathUnwrapper({
   hosts,
   prefix: showPrefixRegex,
-  scheme: 'link',
+  scheme: 'inherit',
 })

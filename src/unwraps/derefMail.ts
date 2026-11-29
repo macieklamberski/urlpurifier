@@ -1,17 +1,27 @@
-import { isAnyOf, isHostOf, isHttpUrl } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, getParamTarget } from '../utils.js'
+import { isAnyOf, isHostOf } from 'trousse'
+import { createQueryUnwrapper, createUnwrapper, readParamTarget } from '../utils.js'
 
 const hosts = [
   'deref-1und1.de',
+  'www.deref-1und1.de',
   'deref-1und1-02.de',
+  'www.deref-1und1-02.de',
   'deref-gmx.co.uk',
+  'www.deref-gmx.co.uk',
   'deref-gmx.com',
+  'www.deref-gmx.com',
   'deref-gmx.fr',
+  'www.deref-gmx.fr',
   'deref-gmx.net',
+  'www.deref-gmx.net',
   'deref-mail.com',
+  'www.deref-mail.com',
   'deref-mail-02.com',
+  'www.deref-mail-02.com',
   'deref-web.de',
+  'www.deref-web.de',
   'deref-web-02.de',
+  'www.deref-web-02.de',
 ]
 
 const clientHosts = [
@@ -36,23 +46,25 @@ const extractLegacy = createQueryUnwrapper({
   params: ['DEST'],
 })
 
-// The leaving page on mail.com and GMX (service.mail.com/dereferrer/?target=<target>).
+// The leaving page on mail.com and GMX (service.mail.com/dereferrer/?target=<target>, also on
+// [www.]gmx.com and [www.]gmx.es).
 const extractLeaving = createQueryUnwrapper({
-  hosts: ['service.mail.com', 'www.gmx.com', 'www.gmx.es'],
+  hosts: ['service.mail.com', 'gmx.com', 'www.gmx.com', 'gmx.es', 'www.gmx.es'],
   path: '/dereferrer/',
   params: ['target'],
 })
 
-// The United Internet leaving page (www.ui-deref.de/r/?to=<target>).
+// The United Internet leaving page ([www.]ui-deref.de/r/?to=<target>).
 const extractUiDeref = createQueryUnwrapper({
-  hosts: 'www.ui-deref.de',
+  hosts: ['ui-deref.de', 'www.ui-deref.de'],
   path: '/r/',
   params: ['to'],
 })
 
 // The old WEB.DE FreeMail jump (freemailng<n>.web.de/jump.htm?goto=<target>).
 const extractFreemailJump = createQueryUnwrapper({
-  hosts: /^freemailng\d+\.web\.de$/,
+  subdomains: 'web.de',
+  match: /^freemailng\d+\.web\.de$/,
   path: '/jump.htm',
   params: ['goto'],
 })
@@ -75,14 +87,6 @@ export const unwrapDerefMail = createUnwrapper({
       )
     }
 
-    const target = getParamTarget(url, 'redirectUrl')
-
-    if (!target) {
-      return
-    }
-
-    if (isHttpUrl(target)) {
-      return target
-    }
+    return readParamTarget(url, 'redirectUrl')
   },
 })

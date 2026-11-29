@@ -2,6 +2,15 @@ import { describe, expect, it } from 'bun:test'
 import { unwrapCloudflareImages } from './cloudflareImages.js'
 
 describe('unwrapCloudflareImages', () => {
+  it('should keep a literal %25 in the source as written', () => {
+    const value = new URL(
+      'https://example.com/cdn-cgi/image/width=100/https://cdn.example.com/a%2520b.png',
+    )
+    const expected = 'https://cdn.example.com/a%2520b.png'
+
+    expect(unwrapCloudflareImages(value)).toBe(expected)
+  })
+
   it('should extract an absolute source from a resizing url', () => {
     const value = new URL(
       'https://files.example.com/cdn-cgi/image/width=1080,quality=80/https://cdn.example.com/s3fs/photo.jpg',
@@ -21,6 +30,15 @@ describe('unwrapCloudflareImages', () => {
   it('should decode an encoded source', () => {
     const value = new URL(
       'https://example.com/cdn-cgi/image/fit=cover/https%3A%2F%2Fcdn.example.com%2Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapCloudflareImages(value)).toBe(expected)
+  })
+
+  it('should drop the query of the link after an encoded source', () => {
+    const value = new URL(
+      'https://example.com/cdn-cgi/image/fit=cover/https%3A%2F%2Fcdn.example.com%2Fphoto.jpg?resize=640%2C360',
     )
     const expected = 'https://cdn.example.com/photo.jpg'
 
@@ -69,5 +87,14 @@ describe('unwrapCloudflareImages', () => {
     const value = new URL('https://example.com/cdn-cgi/l/email-protection')
 
     expect(unwrapCloudflareImages(value)).toBeUndefined()
+  })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://example.com/cdn-cgi/image/width=100/https://cdn.example.com/photo.jpg#top',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapCloudflareImages(value)).toBe(expected)
   })
 })

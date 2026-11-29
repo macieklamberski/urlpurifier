@@ -1,13 +1,20 @@
-import type { UrlUnwrapper } from '../types.js'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 import { googleHostRegex } from './google.js'
 
 const extractors = [
-  createQueryUnwrapper({ hosts: googleHostRegex, path: '/aclk', params: ['adurl'] }),
-  createQueryUnwrapper({ hosts: googleHostRegex, path: '/pagead/iclk', params: ['adurl'] }),
-  createQueryUnwrapper({ hosts: 'syndicatedsearch.goog', path: '/aclk', params: ['adurl'] }),
   createQueryUnwrapper({
-    hosts: 'www.googleadservices.com',
+    brands: 'google',
+    match: googleHostRegex,
+    path: ['/aclk', '/pagead/iclk'],
+    params: ['adurl'],
+  }),
+  createQueryUnwrapper({
+    hosts: ['syndicatedsearch.goog', 'www.syndicatedsearch.goog'],
+    path: '/aclk',
+    params: ['adurl'],
+  }),
+  createQueryUnwrapper({
+    hosts: ['googleadservices.com', 'www.googleadservices.com'],
     path: '/pagead/aclk',
     params: ['adurl'],
   }),
@@ -35,14 +42,23 @@ const extractors = [
 // www.googleadservices.com/pagead/aclk?adurl=<target>,
 // {adclick,googleads}.g.doubleclick.net/aclk?adurl=<target>,
 // {ad,adclick.g,googleads.g}.doubleclick.net/pcs/click?adurl=<target>).
-// Not included in defaultUnwrappers: an ad click pays the publisher who showed the ad, and
-// unwrapping removes that payment, the same cost as an affiliate wrapper.
-export const unwrapGoogleAds: UrlUnwrapper = (url) => {
-  for (const extract of extractors) {
-    const target = extract(url)
+// Opt-in: unwrapping removes the click attribution.
+export const unwrapGoogleAds = createUnwrapper({
+  // The extractors check the exact hosts, these register them in the host index.
+  brands: 'google',
+  domains: [
+    'doubleclick.net',
+    'googleadservices.com',
+    'googlesyndication.com',
+    'syndicatedsearch.goog',
+  ],
+  unwrap: (url) => {
+    for (const extract of extractors) {
+      const target = extract(url)
 
-    if (target) {
-      return target
+      if (target) {
+        return target
+      }
     }
-  }
-}
+  },
+})

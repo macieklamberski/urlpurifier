@@ -1,19 +1,20 @@
-import type { UrlUnwrapper } from '../types.js'
+import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
 
-const pathRegex = /^\/~\/t\/0\/[0_]\/[^/]+(?:\/full)?\/~(.+)$/i
+const pathRegex = /^\/~\/t\/0\/[0_]\/[^/]+(?:\/full)?\/~(?<target>.+)$/i
 
 // FeedBlitz feed item click tracker (feeds.feedblitz.com/~/t/0/0/<feed>/~<target>, also /0/_/ and
 // /full/). The target runs to the end of the url.
-export const unwrapFeedblitz: UrlUnwrapper = createUnwrapper({
+// Opt-in: unwrapping removes the site's count of which links get clicked.
+export const unwrapFeedblitz = createUnwrapper({
   hosts: 'feeds.feedblitz.com',
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 
-    if (!match?.[1]) {
+    if (!match?.groups?.target) {
       return
     }
 
-    return `${match[1]}${url.search}`
+    return resolvePathTarget(url, match.groups.target)
   },
 })

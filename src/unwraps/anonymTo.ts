@@ -1,22 +1,16 @@
-import { isHostOf } from 'trousse'
-import { getPathTarget } from '../pathTarget.js'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper } from '../utils.js'
+import { readPathTarget } from '../pathTarget.js'
+import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
 
 // anonym.to shows its home page for a path target written `http:/` with one slash.
 const pathTargetRegex = /^\/(?=https?:\/\/)/
 
 // anonym.to referrer anonymizer (anonym.to/?<target> and anonym.to/<target>). The query target
-// is the whole query string, not encoded, so it is taken verbatim.
-export const unwrapAnonymTo: UrlUnwrapper = createUnwrapper({
+// is the whole query string, written unencoded, so a raw one is taken verbatim.
+export const unwrapAnonymTo = createUnwrapper({
   hosts: ['anonym.to', 'www.anonym.to'],
   unwrap: (url) => {
-    if (isHostOf(url, 'anonym.to') && url.pathname !== '/') {
-      return getPathTarget(url, pathTargetRegex)
-    }
-
     if (url.pathname !== '/') {
-      return
+      return readPathTarget(url, pathTargetRegex)
     }
 
     const target = url.search.slice(1)
@@ -25,6 +19,6 @@ export const unwrapAnonymTo: UrlUnwrapper = createUnwrapper({
       return
     }
 
-    return target
+    return decodeEncodedScheme(target)
   },
 })

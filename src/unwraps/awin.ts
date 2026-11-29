@@ -1,23 +1,25 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const unwrapAwinCread = createQueryUnwrapper({
-  hosts: ['www.awin1.com', 'awin1.com'],
+const hosts = ['awin1.com', 'www.awin1.com']
+
+const extractAwinCread = createQueryUnwrapper({
+  hosts,
   path: '/cread.php',
   params: ['ued', 'p'],
 })
 
-const unwrapAwinClick = createQueryUnwrapper({
-  hosts: 'www.awin1.com',
+const extractAwinClick = createQueryUnwrapper({
+  hosts,
   path: '/awclick.php',
   params: ['ued', 'p'],
 })
 
 // Awin affiliate redirect ([www.]awin1.com/cread.php?ued=<target> or ?p=<target>, and
-// www.awin1.com/awclick.php?p=<target> or ?ued=<target>).
-// Not included in defaultUnwrappers: unwrapping removes the writer's commission.
+// [www.]awin1.com/awclick.php?p=<target> or ?ued=<target>).
+// Opt-in: unwrapping drops the publisher's commission.
 export const unwrapAwin = createUnwrapper({
-  hosts: ['www.awin1.com', 'awin1.com'],
+  hosts,
   unwrap: (url) => {
-    return unwrapAwinCread(url) ?? unwrapAwinClick(url)
+    return extractAwinCread(url) ?? extractAwinClick(url)
   },
 })

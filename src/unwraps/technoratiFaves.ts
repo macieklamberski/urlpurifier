@@ -1,15 +1,12 @@
-import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper, readParamTarget } from '../utils.js'
-
-const hosts = ['technorati.com', 'www.technorati.com']
 
 const pathRegex = /^\/faves(?:\/[^/]*)?$/i
 
-// Technorati add-to-faves button (technorati.com/faves?add=<page>, /faves/ and /faves/<user>,
-// with or without sub=addfavbtn, on bare and www.technorati.com). Opt-in: unwrapping returns the
-// faved page, not the form that faves it.
-export const unwrapTechnoratiFaves: UrlUnwrapper = createUnwrapper({
-  hosts,
+// Technorati add-to-faves button (technorati.com/faves?add=<page>, /faves/ and /faves/<user>, with
+// or without sub=addfavbtn, on bare and www.technorati.com).
+// Opt-in: unwrapping returns the shared page, not the form that shares it.
+export const unwrapTechnoratiFaves = createUnwrapper({
+  hosts: ['technorati.com', 'www.technorati.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {

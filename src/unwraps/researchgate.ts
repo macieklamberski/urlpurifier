@@ -1,43 +1,35 @@
-import { decodePercent, isHostOf, isHttpUrl } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { appendLinkFragment, createQueryUnwrapper } from '../utils.js'
+import { resolvePathTarget } from '../pathTarget.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const derefPathRegex = /^\/deref\/(.+)$/i
+const derefPathRegex = /^\/deref\/(?<target>.+)$/i
 
-const unwrapDerefPage = createQueryUnwrapper({
-  hosts: 'www.researchgate.net',
+const hosts = ['researchgate.net', 'www.researchgate.net']
+
+const extractDerefPage = createQueryUnwrapper({
+  hosts,
   path: '/go.Deref.html',
   params: ['url'],
 })
 
 // ResearchGate dereferrer (www.researchgate.net/deref/<target>), the target percent-encoded or
 // plain, and the older page (www.researchgate.net/go.Deref.html?url=<target>).
-export const unwrapResearchgate: UrlUnwrapper = (url) => {
-  const pageTarget = unwrapDerefPage(url)
+export const unwrapResearchgate = createUnwrapper({
+  hosts,
+  unwrap: (url) => {
+    const pageTarget = extractDerefPage(url)
 
-  if (pageTarget) {
-    return pageTarget
-  }
+    if (pageTarget) {
+      return pageTarget
+    }
 
-  if (!isHostOf(url, 'www.researchgate.net')) {
-    return
-  }
+    const match = derefPathRegex.exec(url.pathname)
 
-  const match = derefPathRegex.exec(url.pathname)
+    if (!match?.groups?.target) {
+      return
+    }
 
-  if (!match?.[1]) {
-    return
-  }
-
-  // A plain target leaves its own query and fragment in the outer url. Beside an encoded target,
-  // the outer query is ResearchGate's own `_sg` token.
-  if (isHttpUrl(match[1])) {
-    return `${match[1]}${url.search}${url.hash}`
-  }
-
-  const target = decodePercent(match[1])
-
-  if (isHttpUrl(target)) {
-    return appendLinkFragment(target, url)
-  }
-}
+    // A raw target leaves its own query in the outer url. Beside an encoded target, the outer
+    // query is ResearchGate's own `_sg` token.
+    return resolvePathTarget(url, match.groups.target)
+  },
+})

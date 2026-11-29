@@ -1,23 +1,12 @@
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const trackPathRegex = /^\/(?:(?:(?:trace\/)?link|l)\/[^/]+)?$/i
 
-const hosts = ['mailtrack.io']
-
-const extractTarget = createQueryUnwrapper({
-  hosts,
-  params: ['url'],
-})
-
 // Mailtrack email click tracker (mailtrack.io/{trace/link,link,l}/<id>?url=<target>, also
 // mailtrack.io/?url=<target>).
-export const unwrapMailtrack = createUnwrapper({
-  hosts,
-  unwrap: (url) => {
-    if (!trackPathRegex.test(url.pathname)) {
-      return
-    }
-
-    return extractTarget(url)
-  },
+// Opt-in: unwrapping removes the sender's click count.
+export const unwrapMailtrack = createQueryUnwrapper({
+  hosts: ['mailtrack.io', 'www.mailtrack.io'],
+  path: trackPathRegex,
+  params: ['url'],
 })

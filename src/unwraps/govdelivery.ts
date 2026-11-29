@@ -1,31 +1,26 @@
-import { isAnyOf, isHttpUrl } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper } from '../utils.js'
+import { isAnyOf } from 'trousse'
+import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
 
 // The target is written unencoded after the first marker, so its own query, and any later `&&&`,
 // belong to it. Without type=click the same path serves the open-tracking pixel.
-const clickQueryRegex = /^\?type=click&enid=[^&]+&&&\d+&&&(.+)$/i
+const clickQueryRegex = /^\?type=click&enid=[^&]+&&&\d+&&&(?<target>.+)$/i
 
 // GovDelivery legacy click tracker
 // (links.govdelivery.com/track?type=click&enid=<id>&&&<n>&&&<target>).
 // Opt-in: unwrapping removes the sender's click count.
-export const unwrapGovdelivery: UrlUnwrapper = createUnwrapper({
+export const unwrapGovdelivery = createUnwrapper({
   hosts: 'links.govdelivery.com',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/track')) {
       return
     }
 
-    const match = clickQueryRegex.exec(url.search)
+    const target = clickQueryRegex.exec(url.search)?.groups?.target
 
-    if (!match?.[1]) {
+    if (!target) {
       return
     }
 
-    const target = match[1]
-
-    if (isHttpUrl(target)) {
-      return target
-    }
+    return decodeEncodedScheme(target)
   },
 })

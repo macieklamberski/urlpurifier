@@ -1,20 +1,20 @@
-import { decodePercent } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, matchPathSource } from '../utils.js'
+import { resolvePathTarget } from '../pathTarget.js'
+import { createUnwrapper, readPathSource } from '../utils.js'
 
-const sourcePathRegex = /^\/.*?\/api\/res\/.*?(?<source>https?(?::|%3a).+)$/i
+const sourcePathRegex = /^\/.*?\/api\/res\/.*?(?<source>https?(?::|%(?:25)?3a).+)$/i
 
 // Yahoo image API (s.yimg.com/<namespace>/api/res/<version>/<options>/<source>).
-// Not included in defaultUnwrappers: unwrapping swaps the resized copy for the original image.
-export const unwrapYahooImage: UrlUnwrapper = createUnwrapper({
+// Opt-in: unwrapping swaps the resized or optimized copy for the original image.
+export const unwrapYahooImage = createUnwrapper({
   subdomains: 'yimg.com',
+  ignoreLinkFragment: true,
   unwrap: (url) => {
-    const source = matchPathSource(url.pathname, sourcePathRegex)
+    const source = readPathSource(url.pathname, sourcePathRegex)
 
     if (!source) {
       return
     }
 
-    return decodePercent(`${source}${url.search}`)
+    return resolvePathTarget(url, source)
   },
 })

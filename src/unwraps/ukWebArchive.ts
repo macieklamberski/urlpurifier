@@ -1,26 +1,11 @@
-import { isHttpUrl } from 'trousse'
-import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper } from '../utils.js'
+import { createPathUnwrapper } from '../pathTarget.js'
 
 // The snapshot is a 14-digit timestamp with an optional replay modifier.
-const pathRegex = /^\/wayback\/(?:en\/)?archive\/\d{14}(?:mp_)?\/(.+)$/i
+const prefixRegex = /^\/wayback\/(?:en\/)?archive\/\d{14}(?:mp_)?\//i
 
 // UK Web Archive snapshot (www.webarchive.org.uk/wayback/[en/]archive/<timestamp>[mp_]/<target>).
-// Opt-in: unwrapping returns the live page, which may have changed or be gone.
-export const unwrapUkWebArchive: UrlUnwrapper = createUnwrapper({
-  hosts: 'www.webarchive.org.uk',
-  unwrap: (url) => {
-    const match = pathRegex.exec(url.pathname)
-
-    if (!match?.[1]) {
-      return
-    }
-
-    // An unencoded target's query lands in the snapshot URL's own `search`.
-    const target = `${match[1]}${url.search}`
-
-    if (isHttpUrl(target)) {
-      return target
-    }
-  },
+// Opt-in: unwrapping returns the live page, not the copy.
+export const unwrapUkWebArchive = createPathUnwrapper({
+  hosts: ['webarchive.org.uk', 'www.webarchive.org.uk'],
+  prefix: prefixRegex,
 })

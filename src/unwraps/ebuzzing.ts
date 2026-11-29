@@ -1,33 +1,34 @@
-import type { UrlUnwrapper } from '../types.js'
+import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
-
-const hosts = [
-  'www.ebuzzing.com',
-  'ebuzzing.com',
-  'www.ebuzzing.fr',
-  'social.ebuzzing.fr',
-  'www.ebuzzing.it',
-  'www.ebuzzing.es',
-  'www.ebuzzing.co.uk',
-]
 
 // Campaign and placement ids joined by underscores, then the target with no scheme. The first
 // segment of the target must be a host: a dot, no colon.
-const pathRegex = /^\/rd\/[\d_]+\/([^/:]*\.[^/:]*(?:\/.*)?)$/i
+const pathRegex = /^\/rd\/[\d_]+\/(?<target>[^/:]*\.[^/:]*(?:\/.*)?)$/i
 
 // Ebuzzing sponsored post click tracker (www.ebuzzing.com/rd/<ids>/<target>, also on its French,
-// Italian, Spanish and British domains), which answered 301 to the http target. Not included in
-// defaultUnwrappers: unwrapping removes the advertiser's click count.
-export const unwrapEbuzzing: UrlUnwrapper = createUnwrapper({
-  hosts,
+// Italian, Spanish and British domains), which answered 301 to the http target.
+// Opt-in: unwrapping removes the click attribution.
+export const unwrapEbuzzing = createUnwrapper({
+  hosts: [
+    'ebuzzing.com',
+    'www.ebuzzing.com',
+    'ebuzzing.fr',
+    'www.ebuzzing.fr',
+    'social.ebuzzing.fr',
+    'ebuzzing.it',
+    'www.ebuzzing.it',
+    'ebuzzing.es',
+    'www.ebuzzing.es',
+    'ebuzzing.co.uk',
+    'www.ebuzzing.co.uk',
+  ],
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 
-    if (!match?.[1]) {
+    if (!match?.groups?.target) {
       return
     }
 
-    // An unencoded target's query lands in the tracker URL's own `search`.
-    return `http://${match[1]}${url.search}`
+    return resolvePathTarget(url, match.groups.target, 'http')
   },
 })
