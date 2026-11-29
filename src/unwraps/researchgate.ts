@@ -3,7 +3,7 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
 const derefPathRegex = /^\/deref\/(?<target>.+)$/i
 
-const hosts = ['researchgate.net', 'www.researchgate.net']
+const hosts = ['researchgate.net']
 
 const extractDerefPage = createQueryUnwrapper({
   hosts,

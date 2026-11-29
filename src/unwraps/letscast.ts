@@ -6,6 +6,6 @@ const trackPrefixRegex = /^\/track\//i
 // audio server, such as lc.podcast-hosting.org/<path>, which serves the file itself.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapLetscast = createPathUnwrapper({
-  hosts: ['letscast.fm', 'www.letscast.fm'],
+  hosts: ['letscast.fm'],
   prefix: trackPrefixRegex,
 })

@@ -1,8 +1,7 @@
-import { isHostOf } from 'trousse'
 import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
-const ptsHosts = ['podtrac.com', 'www.podtrac.com', 'podtrac.net', 'www.podtrac.net']
+const ptsHosts = ['podtrac.com', 'podtrac.net']
 
 // Feeds also write a stray dot after the extension, `redirect.mp3./<target>`, or no slash before
 // a target with a scheme, `redirect.mp3https://<target>`. Podtrac forwards both.
@@ -21,20 +20,20 @@ export const unwrapPodtrac = createUnwrapper({
   hosts: ['dts.podtrac.nytimes.com', 'dts.podtrac.com', 'play.podtrac.com', ...ptsHosts],
   unwrap: (url) => {
     // The New York Times host answers 301 to https://dts.podtrac.com, so its targets get https.
-    if (isHostOf(url, 'dts.podtrac.nytimes.com')) {
+    if (isFoldedHostOf(url, 'dts.podtrac.nytimes.com')) {
       return readPathTarget(url, dtsPrefixRegex)
     }
 
-    if (isHostOf(url, 'dts.podtrac.com')) {
+    if (isFoldedHostOf(url, 'dts.podtrac.com')) {
       return readPathTarget(url, dtsPrefixRegex, 'inherit')
     }
 
-    if (isHostOf(url, 'play.podtrac.com')) {
+    if (isFoldedHostOf(url, 'play.podtrac.com')) {
       return readPathTarget(url, playPrefixRegex, 'inherit')
     }
 
     if (
-      isHostOf(url, ptsHosts) &&
+      isFoldedHostOf(url, ptsHosts) &&
       ptsQueryPathRegex.test(url.pathname) &&
       httpQueryRegex.test(url.search)
     ) {

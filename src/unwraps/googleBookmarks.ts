@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // ?op=add).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapGoogleBookmarks = createQueryUnwrapper({
-  hosts: ['google.com', 'www.google.com'],
+  hosts: ['google.com'],
   path: '/bookmarks/mark',
   params: ['bkmk'],
   ignoreLinkFragment: true,

@@ -4,13 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // feedland.org/?feedurl=<feed>).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapFeedland = createQueryUnwrapper({
-  hosts: [
-    'feedland.org',
-    'www.feedland.org',
-    'blue.feedland.org',
-    'feedland.com',
-    'www.feedland.com',
-  ],
+  hosts: ['feedland.org', 'blue.feedland.org', 'feedland.com'],
   path: '/',
   params: ['river', 'feedurl'],
   ignoreLinkFragment: true,

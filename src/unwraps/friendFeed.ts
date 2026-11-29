@@ -5,7 +5,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // /share/bookmarklet/frame#url=, and the root form /?url=). The `title=` beside them is free text.
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapFriendFeed = createUnwrapper({
-  hosts: ['friendfeed.com', 'www.friendfeed.com'],
+  hosts: ['friendfeed.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (isAnyOf(url.pathname, '/share')) {

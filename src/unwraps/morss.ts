@@ -10,7 +10,7 @@ const targetPrefixRegex = /^\/(?::[^/]*\/)?(?!:)/
 // scheme).
 // Opt-in: unwrapping returns the feed the tool was given, not the tool's view of it.
 export const unwrapMorss = createUnwrapper({
-  hosts: ['morss.it', 'www.morss.it'],
+  hosts: ['morss.it'],
   unwrap: (url) => {
     const options = optionsRegex.exec(url.pathname)?.groups?.options ?? ''
 

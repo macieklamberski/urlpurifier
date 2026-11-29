@@ -6,7 +6,7 @@ const pathRegex = /^\/faves(?:\/[^/]*)?$/i
 // or without sub=addfavbtn, on bare and www.technorati.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapTechnoratiFaves = createUnwrapper({
-  hosts: ['technorati.com', 'www.technorati.com'],
+  hosts: ['technorati.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {

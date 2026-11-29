@@ -1,13 +1,13 @@
-import { isAnyOf, isHostOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { isAnyOf } from 'trousse'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
-const bookmarkHosts = ['addthis.com', 'www.addthis.com']
+const bookmarkHosts = ['addthis.com']
 const apiHosts = ['api.addthis.com']
 
 const offerPathRegex = /^\/oexchange\/0\.8\/(?:forward\/[^/]+\/)?offer$/i
 
 const isCarrierPath = (url: URL): boolean => {
-  if (isHostOf(url, bookmarkHosts)) {
+  if (isFoldedHostOf(url, bookmarkHosts)) {
     return isAnyOf(url.pathname, '/bookmark.php')
   }
 

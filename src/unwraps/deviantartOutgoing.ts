@@ -6,7 +6,7 @@ const pathRegex = /^\/[^/]+\/outgoing$/i
 // redirects: every user has a subdomain of deviantart.com. The target is the whole query string,
 // written unencoded, so a raw one is taken verbatim.
 export const unwrapDeviantartOutgoing = createUnwrapper({
-  hosts: ['deviantart.com', 'www.deviantart.com'],
+  hosts: ['deviantart.com'],
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

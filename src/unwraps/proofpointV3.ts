@@ -6,13 +6,7 @@ import { createUnwrapper } from '../utils.js'
 const v3PathRegex = /^\/v3\/__(?<encoded>.+)__(?:;|%3B)(?<replacements>[^!%]*)(?:!|%21)/i
 const escapedMarkerRegex = /%2A/gi
 
-const v3Hosts = [
-  'urldefense.com',
-  'www.urldefense.com',
-  'urldefense.proofpoint.com',
-  'urldefense.us',
-  'www.urldefense.us',
-]
+const v3Hosts = ['urldefense.com', 'urldefense.proofpoint.com', 'urldefense.us']
 
 const utf8Encoder = new TextEncoder()
 

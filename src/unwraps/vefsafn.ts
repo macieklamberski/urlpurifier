@@ -1,6 +1,5 @@
-import { isHostOf } from 'trousse'
 import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 // Legacy replay on wayback.vefsafn.is: a 14-digit timestamp after the wayback prefix.
 const waybackPathRegex = /^\/wayback\/\d{14}\/(?<target>.+)$/i
@@ -9,7 +8,7 @@ const waybackPathRegex = /^\/wayback\/\d{14}\/(?<target>.+)$/i
 // language prefix.
 const currentPathRegex = /^\/is\/\d{14}(?:mp_)?\/(?<target>.+)$/i
 
-const currentHosts = ['vefsafn.is', 'www.vefsafn.is']
+const currentHosts = ['vefsafn.is']
 
 // Icelandic web archive snapshot, run by the National and University Library of Iceland
 // (wayback.vefsafn.is/wayback/<timestamp>/<target> and vefsafn.is/is/<timestamp>[mp_]/<target>).
@@ -19,11 +18,11 @@ export const unwrapVefsafn = createUnwrapper({
   unwrap: (url) => {
     let match: RegExpExecArray | null = null
 
-    if (isHostOf(url, 'wayback.vefsafn.is')) {
+    if (isFoldedHostOf(url, 'wayback.vefsafn.is')) {
       match = waybackPathRegex.exec(url.pathname)
     }
 
-    if (isHostOf(url, currentHosts)) {
+    if (isFoldedHostOf(url, currentHosts)) {
       match = currentPathRegex.exec(url.pathname)
     }
 

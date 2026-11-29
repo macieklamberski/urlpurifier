@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // Opt-in: unwrapping returns the live page, not the copy. The proxy serves a page the reader may
 // not otherwise see.
 export const unwrapSmry = createQueryUnwrapper({
-  hosts: ['smry.ai', 'www.smry.ai'],
+  hosts: ['smry.ai'],
   path: '/proxy',
   params: ['url'],
 })

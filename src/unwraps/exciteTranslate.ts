@@ -6,7 +6,7 @@ const pathRegex = /^\/world\/[a-z]+\/web(?:\/body)?\/?$/i
 // on excite.co.jp and www.excite-webtl.jp).
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapExciteTranslate = createQueryUnwrapper({
-  hosts: ['excite.co.jp', 'www.excite.co.jp', 'excite-webtl.jp', 'www.excite-webtl.jp'],
+  hosts: ['excite.co.jp', 'excite-webtl.jp'],
   path: pathRegex,
   params: ['wb_url'],
 })

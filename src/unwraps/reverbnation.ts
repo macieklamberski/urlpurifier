@@ -7,7 +7,7 @@ const paths = ['/fan_reach/pt', '/c/fan_reach/pt', '/controller/fan_reach/pt']
 // /c/fan_reach/pt and /controller/fan_reach/pt, which forwarded the same way until 2021.
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapReverbnation = createQueryUnwrapper({
-  hosts: ['rvrb.me', 'www.rvrb.me', 'reverbnation.com', 'www.reverbnation.com'],
+  hosts: ['rvrb.me', 'reverbnation.com'],
   path: paths,
   params: ['url', 'rn_url'],
 })

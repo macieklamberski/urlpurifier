@@ -7,7 +7,6 @@ const hosts = [
   'l.facebook.com',
   'lm.facebook.com',
   'facebook.com',
-  'www.facebook.com',
   'upload.facebook.com',
   'm.facebook.com',
   'web.facebook.com',
@@ -32,7 +31,7 @@ const extractShim = createQueryUnwrapper({
 })
 
 const extractLegacy = createUnwrapper({
-  hosts: ['facebook.com', 'www.facebook.com', 'l.facebook.com'],
+  hosts: ['facebook.com', 'l.facebook.com'],
   unwrap: (url) => {
     const match = legacyTargetRegex.exec(url.pathname)
 

@@ -3,14 +3,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const pathRegex = /^\/share(?:\/url|\/link\/add)?\/?$/i
 
-const hosts = [
-  't.me',
-  'www.t.me',
-  'telegram.me',
-  'www.telegram.me',
-  'telegram.dog',
-  'www.telegram.dog',
-]
+const hosts = ['t.me', 'telegram.me', 'telegram.dog']
 
 // Telegram share (t.me/share/url?url=<target>, also /share and /share/link/add, on t.me,
 // telegram.me, telegram.dog and their www. hosts).

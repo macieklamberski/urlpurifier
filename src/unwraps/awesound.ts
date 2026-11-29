@@ -8,6 +8,6 @@ const clickPrefixRegex = /^\/click-auid\/[^/]+\/(?=https?(?::|%(?:25)?3a))/i
 // old.awesound.com instead of forwarding.
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapAwesound = createPathUnwrapper({
-  hosts: ['awesound.com', 'www.awesound.com', 'click.awesound.com'],
+  hosts: ['awesound.com', 'click.awesound.com'],
   prefix: clickPrefixRegex,
 })

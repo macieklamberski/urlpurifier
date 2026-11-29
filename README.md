@@ -218,6 +218,8 @@ const unwrapExample = createUnwrapper({
 
 Pass exactly one of `hosts`, `domains`, `subdomains`, `brands` or `anyHost: true`, or `brands` with any of the other three. Each matches as trousse's `isHostOf`, `isHostOrSubdomainOf` or `isSubdomainOf` does. The unwrapper registers its hosts, so `purifyUrl` skips it on every other host. A host given as a regex registers nothing, so its unwrapper runs on every url, as a plain `UrlUnwrapper` function does.
 
+A host in `hosts` also matches its `www.` form, and a `www.` host its bare form, so `hosts: 'example.com'` takes `www.example.com` too and registers both. A regex is matched as written. `domains` already takes `www.` as a subdomain. Where the `www.` host and the bare one are different services, pass `foldWww: false` and `hosts` match only as listed. All three factories take it.
+
 For a path shape that senders run on their own domains, such as a forum's `/redirect/?to=`, pass `anyHost: true`. It matches every host and registers nothing, so the unwrapper runs on every url and its path and carrier checks are the whole guard.
 
 For a service on many country domains, pass `brands` instead, one brand or a list: `brands: 'example'` matches the brand on any tld of one or two labels, so `example.com`, `www.example.de` and `www.example.co.uk`, and registers it, so `purifyUrl` still skips the unwrapper on every other host. It reads only where the brand sits, so it also takes `example.cdn.com`, the subdomain of another site. Pass `match` with it to name the real hosts: `brands: 'example', match: /^(?:www\.)?example\.(?:com|de|co\.uk)$/`. `hosts`, `domains` or `subdomains` may come beside `brands`, for a service that also lives on a few fixed hosts or domains.

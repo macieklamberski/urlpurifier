@@ -1,6 +1,12 @@
-import { isAnyOf, isHostOf } from 'trousse'
+import { isAnyOf } from 'trousse'
 import { decodePathTarget } from '../pathTarget.js'
-import { appendLinkFragment, createUnwrapper, httpSchemeRegex, readParamTarget } from '../utils.js'
+import {
+  appendLinkFragment,
+  createUnwrapper,
+  httpSchemeRegex,
+  isFoldedHostOf,
+  readParamTarget,
+} from '../utils.js'
 import { googleHostRegex } from './google.js'
 
 const feedPathRegex = /^\/reader\/(?:view|m\/view|lite|preview\/\*)\/feed\/(?<target>.+)$/i
@@ -32,7 +38,8 @@ export const unwrapGoogleReader = createUnwrapper({
     }
 
     const isAddPath =
-      isAnyOf(url.pathname, addPathRegex) || (isHostOf(url, hosts) && isAnyOf(url.pathname, '/add'))
+      isAnyOf(url.pathname, addPathRegex) ||
+      (isFoldedHostOf(url, hosts) && isAnyOf(url.pathname, '/add'))
 
     if (!isAddPath) {
       return

@@ -1,5 +1,5 @@
-import { isAnyOf, isHostOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { isAnyOf } from 'trousse'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 const sharePaths = [
   {
@@ -19,7 +19,7 @@ export const unwrapLineShare = createUnwrapper({
   ignoreLinkFragment: true,
   unwrap: (url) => {
     const isSharePath = sharePaths.some(({ hosts, path }) => {
-      return isHostOf(url, hosts) && isAnyOf(url.pathname, path)
+      return isFoldedHostOf(url, hosts) && isAnyOf(url.pathname, path)
     })
 
     if (!isSharePath) {

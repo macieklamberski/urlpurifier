@@ -1,5 +1,4 @@
-import { isHostOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 const hosts = [
   'avanan.url-protection.com',
@@ -18,7 +17,7 @@ const starEscapeRegex = /\*(?<hex>[0-9a-f]{2})/gi
 export const unwrapCheckPointHarmony = createUnwrapper({
   hosts: [...hosts, 'protect.checkpoint.com'],
   unwrap: (url) => {
-    if (isHostOf(url, 'protect.checkpoint.com')) {
+    if (isFoldedHostOf(url, 'protect.checkpoint.com')) {
       // The v2 format writes a percent escape in the target's path as `*`, such as `*2F` for `%2F`.
       const pathname = url.pathname.replace(starEscapeRegex, '%$<hex>')
       return v2Regex.exec(`${pathname}${url.search}`)?.groups?.target

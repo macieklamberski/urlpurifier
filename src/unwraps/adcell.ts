@@ -7,7 +7,7 @@ const clickPathRegex = /^\/(?:p\/click|click\.php|promotion\/click\/promoId\/\d+
 // www.adcell.de/promotion/click/promoId/<n>/slotId/<n>?param0=<target>, also /click.php).
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapAdcell = createQueryUnwrapper({
-  hosts: ['t.adcell.com', 'adcell.de', 'www.adcell.de'],
+  hosts: ['t.adcell.com', 'adcell.de'],
   path: clickPathRegex,
   params: ['param0'],
 })

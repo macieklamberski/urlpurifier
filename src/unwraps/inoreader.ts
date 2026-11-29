@@ -2,7 +2,7 @@ import { decodePathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const hosts = ['inoreader.com', 'www.inoreader.com', 'jp.inoreader.com']
+const hosts = ['inoreader.com', 'jp.inoreader.com']
 
 const feedPathRegex = /^\/feed\/(?<target>.+)$/i
 const rawFeedPathRegex = /^\/feed\/https?:/i

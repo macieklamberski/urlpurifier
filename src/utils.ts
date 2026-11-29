@@ -22,6 +22,7 @@ import {
   pageExtensions,
   parseUrl,
   resolveUrl,
+  stripWww,
   subtitleExtensions,
   videoExtensions,
 } from 'trousse'
@@ -29,8 +30,9 @@ import type { UrlUnwrapper } from './types.js'
 
 type HostList = Pattern | ReadonlyArray<Pattern>
 
-// `hosts` matches a host exactly, or by regex. `domains` also matches every subdomain, and
-// `subdomains` matches only the subdomains, never the domain itself. `brands` matches a brand on
+// `hosts` matches a host exactly, or by regex, and a plain host also matches its `www.` or bare
+// form. `domains` also matches every subdomain, and `subdomains` matches only the subdomains, never
+// the domain itself. `brands` matches a brand on
 // any tld, as `getBrandLabels` reads it, and with any of the other three also those. `anyHost`
 // matches every host, for a path shape senders run on their own domains, and skips the host index.
 export type UnwrapperHosts =
@@ -48,6 +50,7 @@ export type UnwrapperHosts =
 
 export type UnwrapperBaseConfig = UnwrapperHosts & {
   match?: RegExp // Narrows the hosts above to those it matches, while the hosts feed the host index
+  foldWww?: false // A host and its `www.` form are different services, so `hosts` match as listed
   ignoreLinkFragment?: boolean // The link opens a page or an image, or the page reads the fragment
 }
 
@@ -293,6 +296,39 @@ export const unwrapperHosts = new WeakMap<UrlUnwrapper, Array<string>>()
 const plainHostRegex = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/
 const plainLabelRegex = /^[a-z0-9-]+$/
 
+// A host and its `www.` form, bare first.
+export const getWwwPair = (host: string): Array<string> => {
+  const bare = stripWww(host.toLowerCase())
+
+  return [bare, `www.${bare}`]
+}
+
+// `hosts` with each plain host's `www.` or bare form beside it, so either spelling matches and
+// registers. A regex is kept as written.
+export const foldWwwHosts = (hosts: HostList): Array<Pattern> => {
+  const list = isString(hosts) || hosts instanceof RegExp ? [hosts] : hosts
+  const folded = new Set<Pattern>()
+
+  for (const host of list) {
+    if (!isString(host)) {
+      folded.add(host)
+      continue
+    }
+
+    for (const form of getWwwPair(host)) {
+      folded.add(form)
+    }
+  }
+
+  return [...folded]
+}
+
+// Whether `url` sits on `hosts` as `createUnwrapper` matches them, a plain host with its `www.` or
+// bare form, for a module that tells its shapes apart by host.
+export const isFoldedHostOf = (url: URL, hosts: HostList): boolean => {
+  return isHostOf(url, foldWwwHosts(hosts))
+}
+
 // The labels a brand can take in `host`: the one before a tld of one or two labels, so both
 // `google` in `www.google.co.uk` and `google` in `google.com`, or the host itself when it has one
 // label. Every registrable domain trousse's `isBrandDomainOf` reads ends in one of them. The host
@@ -338,14 +374,18 @@ const getHostKeys = (
 
 // Registers every host form `config` gives, or none when one of them cannot register or `anyHost`
 // is set, so the index never skips the unwrapper on a host it matches.
-const registerHosts = (unwrap: UrlUnwrapper, config: UnwrapperHosts): void => {
+const registerHosts = (
+  unwrap: UrlUnwrapper,
+  config: UnwrapperHosts,
+  hosts: HostList | undefined,
+): void => {
   if (config.anyHost) {
     return
   }
 
   const keys: Array<string> = []
   const forms = [
-    getHostKeys(config.hosts, plainHostRegex, (host) => host),
+    getHostKeys(hosts, plainHostRegex, (host) => host),
     getHostKeys(config.domains, plainHostRegex, (host) => `.${host}`),
     getHostKeys(config.subdomains, plainHostRegex, (host) => `.${host}`),
     getHostKeys(config.brands, plainLabelRegex, (brand) => `${brand}.*`),
@@ -362,12 +402,18 @@ const registerHosts = (unwrap: UrlUnwrapper, config: UnwrapperHosts): void => {
   unwrapperHosts.set(unwrap, keys)
 }
 
-// An unwrapper that runs `unwrap` only on a url on `hosts`, matched exactly or by regex, on
+// An unwrapper that runs `unwrap` only on a url on `hosts`, matched exactly with its `www.` or bare
+// form unless `foldWww` is false, or by regex, on
 // `domains` or any of their subdomains, only on `subdomains` of the domains given, or on `brands`
 // on any tld beside any of those, or on every host with `anyHost`, and on a host `match` matches
 // when given. The target takes the link's fragment per `appendLinkFragment`, unless
 // `ignoreLinkFragment` is set.
 export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
+  const hosts =
+    config.hosts === undefined || config.foldWww === false
+      ? config.hosts
+      : foldWwwHosts(config.hosts)
+
   const isOnHost = (url: URL): boolean => {
     if (config.match && !isHostOf(url, config.match)) {
       return false
@@ -390,7 +436,7 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
         return true
       }
 
-      return config.hosts !== undefined && isHostOf(url, config.hosts)
+      return hosts !== undefined && isHostOf(url, hosts)
     }
 
     if (config.domains !== undefined) {
@@ -401,7 +447,7 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
       return isSubdomainOf(url, config.subdomains)
     }
 
-    return isHostOf(url, config.hosts)
+    return hosts !== undefined && isHostOf(url, hosts)
   }
 
   const unwrap: UrlUnwrapper = (url) => {
@@ -418,7 +464,7 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
     return appendLinkFragment(url, target)
   }
 
-  registerHosts(unwrap, config)
+  registerHosts(unwrap, config, hosts)
 
   return unwrap
 }

@@ -8,6 +8,6 @@ const feedPrefixRegex = /^\/(?=(?:https?:\/*)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+
 // scheme. The page reads the feed as https.
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapSubscribeOnAndroid = createPathUnwrapper({
-  hosts: ['subscribeonandroid.com', 'www.subscribeonandroid.com'],
+  hosts: ['subscribeonandroid.com'],
   prefix: feedPrefixRegex,
 })

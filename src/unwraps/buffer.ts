@@ -1,13 +1,13 @@
-import { isAnyOf, isHostOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { isAnyOf } from 'trousse'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
-const hosts = ['bufferapp.com', 'www.bufferapp.com', 'buffer.com', 'www.buffer.com']
+const hosts = ['bufferapp.com', 'buffer.com']
 const composeHosts = ['publish.buffer.com']
 
 const addPathRegex = /^\/add\/?$/i
 
 const isCarrierPath = (url: URL): boolean => {
-  if (isHostOf(url, hosts)) {
+  if (isFoldedHostOf(url, hosts)) {
     return isAnyOf(url.pathname, addPathRegex)
   }
 

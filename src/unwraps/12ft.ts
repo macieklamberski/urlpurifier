@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // Opt-in: unwrapping returns the live page, not the copy. The proxy serves a page the reader may
 // not otherwise see.
 export const unwrap12ft = createQueryUnwrapper({
-  hosts: ['12ft.io', 'www.12ft.io'],
+  hosts: ['12ft.io'],
   path: '/proxy',
   params: ['q'],
 })

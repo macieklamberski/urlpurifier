@@ -5,7 +5,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // under a locale such as /fr/).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapAntennaPod = createUnwrapper({
-  hosts: ['antennapod.org', 'www.antennapod.org'],
+  hosts: ['antennapod.org'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     const segments = getPathSegments(url)

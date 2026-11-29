@@ -6,18 +6,7 @@ const pathRegex = /^\/redirect\/cpa\/o\/[a-z0-9]{32}\/$/i
 // buyeasy.by, epnclick.ru and gotbest.by).
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapEpn = createQueryUnwrapper({
-  hosts: [
-    'alipromo.com',
-    'www.alipromo.com',
-    'buyeasy.by',
-    'www.buyeasy.by',
-    'epnclick.ru',
-    'www.epnclick.ru',
-    'gotbest.by',
-    'www.gotbest.by',
-    'shopnow.pub',
-    'www.shopnow.pub',
-  ],
+  hosts: ['alipromo.com', 'buyeasy.by', 'epnclick.ru', 'gotbest.by', 'shopnow.pub'],
   path: pathRegex,
   params: ['to'],
 })

@@ -7,7 +7,7 @@ const sharePathRegex = /^\/api\/share\/?$/i
 // share form.
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapShareaholic = createQueryUnwrapper({
-  hosts: ['shareaholic.com', 'www.shareaholic.com'],
+  hosts: ['shareaholic.com'],
   path: sharePathRegex,
   params: ['link'],
   ignoreLinkFragment: true,

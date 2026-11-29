@@ -1,6 +1,5 @@
-import { isHostOf } from 'trousse'
 import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 // A 14-digit timestamp after the web prefix.
 const webPathRegex = /^\/web\/\d{14}\/(?<target>.+)$/i
@@ -15,7 +14,7 @@ export const unwrapNdlWarp = createUnwrapper({
   hosts: ['warp.ndl.go.jp', 'warp.da.ndl.go.jp'],
   unwrap: (url) => {
     const pidMatch = pidPathRegex.exec(url.pathname)
-    const webMatch = isHostOf(url, 'warp.ndl.go.jp') ? webPathRegex.exec(url.pathname) : null
+    const webMatch = isFoldedHostOf(url, 'warp.ndl.go.jp') ? webPathRegex.exec(url.pathname) : null
     const path = pidMatch?.groups?.target ?? webMatch?.groups?.target
 
     if (!path) {

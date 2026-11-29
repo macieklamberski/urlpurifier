@@ -1,6 +1,6 @@
-import { decodePercent, isHostOf } from 'trousse'
+import { decodePercent } from 'trousse'
 import { addArchivedScheme, decodePathTarget, isEncodedPathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 const hosts = [
   'web.archive.org',
@@ -10,9 +10,7 @@ const hosts = [
   'web-old.archive.org',
   'classic-web.archive.org',
   'archive.org',
-  'www.archive.org',
   'waybackmachine.org',
-  'www.waybackmachine.org',
   'webcf.waybackmachine.org',
 ]
 
@@ -49,19 +47,19 @@ export const unwrapWebArchive = createUnwrapper({
   unwrap: (url) => {
     let match: RegExpMatchArray | null = null
 
-    if (isHostOf(url, hosts)) {
+    if (isFoldedHostOf(url, hosts)) {
       match = pathRegex.exec(url.pathname)
     }
 
-    if (!match && isHostOf(url, replayHosts)) {
+    if (!match && isFoldedHostOf(url, replayHosts)) {
       match = replayPathRegex.exec(url.pathname)
     }
 
-    if (isHostOf(url, 'wayback.archive-it.org')) {
+    if (isFoldedHostOf(url, 'wayback.archive-it.org')) {
       match = archiveItPathRegex.exec(url.pathname)
     }
 
-    if (isHostOf(url, 'scholar.archive.org')) {
+    if (isFoldedHostOf(url, 'scholar.archive.org')) {
       match = scholarPathRegex.exec(url.pathname)
     }
 
