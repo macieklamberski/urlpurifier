@@ -1,4 +1,3 @@
-import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper } from '../utils.js'
 
 const hostRegex = /^ci\d+\.googleusercontent\.com$/
@@ -6,9 +5,9 @@ const pathRegex = /^\/(?:proxy|meips)\/[^/]+$/i
 
 // Gmail image proxy (ci<n>.googleusercontent.com/proxy/<id>#<source> and
 // ci<n>.googleusercontent.com/meips/<id>#<source>). The proxy fetches the source its signed id
-// encodes and Gmail writes that source after the `#`, which the proxy ignores. Not included in
-// defaultUnwrappers: unwrapping swaps the proxied copy for the original image.
-export const unwrapGmailImage: UrlUnwrapper = createUnwrapper({
+// encodes and Gmail writes that source after the `#`, which the proxy ignores.
+// Opt-in: unwrapping swaps the resized or optimized copy for the original image.
+export const unwrapGmailImage = createUnwrapper({
   subdomains: 'googleusercontent.com',
   match: hostRegex,
   ignoreLinkFragment: true,
