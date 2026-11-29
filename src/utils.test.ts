@@ -916,6 +916,26 @@ describe('createUnwrapper', () => {
     expect(unwrap(value)).toBe(expected)
   })
 
+  it('should throw on a lastSegment holding a slash with anyHost', () => {
+    const throwing = () => {
+      return createUnwrapper({
+        anyHost: true,
+        lastSegment: 'bitrix/redirect.php',
+        unwrap: getTarget,
+      })
+    }
+
+    expect(throwing).toThrow('lastSegment cannot hold a slash')
+  })
+
+  it('should throw on an empty lastSegment list with anyHost', () => {
+    const throwing = () => {
+      return createUnwrapper({ anyHost: true, lastSegment: [], unwrap: getTarget })
+    }
+
+    expect(throwing).toThrow('lastSegment needs at least one segment')
+  })
+
   it('should register the lastSegment list in lowercase with anyHost', () => {
     const unwrap = createUnwrapper({
       anyHost: true,

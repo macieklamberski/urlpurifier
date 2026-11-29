@@ -495,6 +495,15 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
     ? [config.lastSegment.toLowerCase()]
     : config.lastSegment?.map((segment) => segment.toLowerCase())
 
+  // `getLastSegment` never returns a slash, so a segment holding one, or no segment, never matches.
+  if (segments?.length === 0) {
+    throw new Error('lastSegment needs at least one segment')
+  }
+
+  if (segments?.some((segment) => segment.includes('/'))) {
+    throw new Error('lastSegment cannot hold a slash')
+  }
+
   const unwrap: UrlUnwrapper = (url) => {
     if (!isOnHost(url)) {
       return
