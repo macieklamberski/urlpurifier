@@ -834,7 +834,6 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapTradedoubler,
   unwrapTradetracker,
   unwrapTravelpayouts,
-  unwrapTrxHub,
   unwrapTwoCheckout,
   unwrapUinterbox,
   unwrapValuecommerce,
@@ -868,6 +867,7 @@ export const advertisingUnwrappers: Array<UrlUnwrapper> = [
 
 // Site and feed click counters: unwrapping removes the site's count of which links get clicked.
 export const clickCounterUnwrappers: Array<UrlUnwrapper> = [
+  unwrapAwesound,
   unwrapBitrix,
   unwrapDasBlog,
   unwrapFeedblitz,
@@ -876,6 +876,7 @@ export const clickCounterUnwrappers: Array<UrlUnwrapper> = [
   unwrapIndexHu,
   unwrapSerendipity,
   unwrapTheRegister,
+  unwrapTrxHub,
 ]
 
 // Download measurement: unwrapping removes the count of whoever is measured.
@@ -884,7 +885,6 @@ export const downloadMeasurementUnwrappers: Array<UrlUnwrapper> = [
   unwrapAnchor,
   unwrapArttrack,
   unwrapAusha,
-  unwrapAwesound,
   unwrapBlubrry,
   unwrapCastPlus,
   unwrapChartable,
