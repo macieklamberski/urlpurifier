@@ -6,11 +6,8 @@ import { createQueryUnwrapper } from '../utils.js'
 export const unwrapPinterest = createQueryUnwrapper({
   hosts: [
     'pinterest.com',
-    'www.pinterest.com',
     'pinterest.co.uk',
-    'www.pinterest.co.uk',
     'pinterest.com.au',
-    'www.pinterest.com.au',
     'es.pinterest.com',
     'nl.pinterest.com',
     'pl.pinterest.com',

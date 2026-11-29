@@ -5,7 +5,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // and the provider's page in `url` stands in when the frame names no player.
 // Opt-in: unwrapping swaps the site's frame for the provider's page.
 export const unwrapEmbedly = createQueryUnwrapper({
-  hosts: ['cdn.embedly.com', 'embedly.com', 'www.embedly.com'],
+  hosts: ['cdn.embedly.com', 'embedly.com'],
   path: '/widgets/media.html',
   params: ['src', 'url'],
 })

@@ -1,5 +1,4 @@
-import { isHostOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 // hbb.afl.rakuten.co.jp/hgb/ carries `pc` too, but as an `<img src>` banner whose `pc` is the
 // thumbnail, not a destination.
@@ -18,7 +17,7 @@ export const unwrapRakutenAffiliate = createUnwrapper({
   hosts: linkShapes.map((shape) => shape.host),
   unwrap: (url) => {
     const isLink = linkShapes.some((shape) => {
-      return isHostOf(url, shape.host) && shape.pathRegex.test(url.pathname)
+      return isFoldedHostOf(url, shape.host) && shape.pathRegex.test(url.pathname)
     })
 
     if (!isLink) {

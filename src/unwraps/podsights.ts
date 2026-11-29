@@ -6,7 +6,7 @@ const episodePrefixRegex = /^\/e\//i
 // prfx.byspotify.com/e/<target>), where the target often drops its scheme.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapPodsights = createPathUnwrapper({
-  hosts: ['pdst.fm', 'www.pdst.fm', 'prfx.byspotify.com'],
+  hosts: ['pdst.fm', 'prfx.byspotify.com'],
   prefix: episodePrefixRegex,
   scheme: 'inherit',
 })

@@ -6,6 +6,6 @@ const prefixRegex = /^\/wayback\/(?:en\/)?archive\/\d{14}(?:mp_)?\//i
 // UK Web Archive snapshot (www.webarchive.org.uk/wayback/[en/]archive/<timestamp>[mp_]/<target>).
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapUkWebArchive = createPathUnwrapper({
-  hosts: ['webarchive.org.uk', 'www.webarchive.org.uk'],
+  hosts: ['webarchive.org.uk'],
   prefix: prefixRegex,
 })

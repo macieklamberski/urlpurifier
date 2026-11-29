@@ -4,14 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // orkut.com and orkut.co.in).
 // Opt-in: the shim's page needs a sign-in, which unwrapping skips. The service is closed.
 export const unwrapOrkut = createQueryUnwrapper({
-  hosts: [
-    'orkut.co.in',
-    'www.orkut.co.in',
-    'orkut.com',
-    'www.orkut.com',
-    'orkut.com.br',
-    'www.orkut.com.br',
-  ],
+  hosts: ['orkut.co.in', 'orkut.com', 'orkut.com.br'],
   path: '/Interstitial',
   params: ['u'],
 })

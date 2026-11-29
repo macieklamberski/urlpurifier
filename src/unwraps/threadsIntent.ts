@@ -7,7 +7,7 @@ const pathRegex = /^\/intent\/post\/?$/i
 // threads.com and threads.net).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapThreadsIntent = createUnwrapper({
-  hosts: ['threads.com', 'www.threads.com', 'threads.net', 'www.threads.net'],
+  hosts: ['threads.com', 'threads.net'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, pathRegex)) {

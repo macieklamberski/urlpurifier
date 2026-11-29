@@ -1,8 +1,7 @@
-import { isHostOf } from 'trousse'
 import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
-const measureHosts = ['claritaspod.com', 'www.claritaspod.com']
+const measureHosts = ['claritaspod.com']
 
 const measurePrefixRegex = /^\/measure\//i
 const shortPrefixRegex = /^\/m\//i
@@ -11,9 +10,9 @@ const shortPrefixRegex = /^\/m\//i
 // www.claritaspod.com, and clrtpod.com/m/<target>), where the target drops its scheme.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapClaritas = createUnwrapper({
-  hosts: [...measureHosts, 'clrtpod.com', 'www.clrtpod.com'],
+  hosts: [...measureHosts, 'clrtpod.com'],
   unwrap: (url) => {
-    if (isHostOf(url, measureHosts)) {
+    if (isFoldedHostOf(url, measureHosts)) {
       return readPathTarget(url, measurePrefixRegex)
     }
 

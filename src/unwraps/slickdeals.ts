@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // Opt-in: unwrapping drops the publisher's commission. Slickdeals earns a commission on the
 // outbound click.
 export const unwrapSlickdeals = createQueryUnwrapper({
-  hosts: ['slickdeals.net', 'www.slickdeals.net'],
+  hosts: ['slickdeals.net'],
   path: '/',
   params: ['u2'],
 })

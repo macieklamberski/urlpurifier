@@ -14,7 +14,7 @@ const fragmentPaths = ['/', '/index.html', '/home']
 // /home, the slash after `feed`, and before it in the fragment, also as %2F).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapFeedly = createUnwrapper({
-  hosts: ['feedly.com', 'www.feedly.com', 'cloud.feedly.com'],
+  hosts: ['feedly.com', 'cloud.feedly.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (isAnyOf(url.pathname, paramPath)) {

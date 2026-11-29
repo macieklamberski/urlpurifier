@@ -1,6 +1,5 @@
-import { isHostOf } from 'trousse'
 import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 const hosts = ['webarchive.nla.gov.au', 'web.archive.org.au']
 
@@ -22,11 +21,11 @@ export const unwrapNlaWebarchive = createUnwrapper({
   unwrap: (url) => {
     let match: RegExpExecArray | null = null
 
-    if (isHostOf(url, hosts)) {
+    if (isFoldedHostOf(url, hosts)) {
       match = pathRegex.exec(url.pathname)
     }
 
-    if (isHostOf(url, 'pandora.nla.gov.au')) {
+    if (isFoldedHostOf(url, 'pandora.nla.gov.au')) {
       match = pandoraPathRegex.exec(url.pathname)
 
       if (!match?.groups) {

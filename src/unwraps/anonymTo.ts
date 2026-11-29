@@ -7,7 +7,7 @@ const pathTargetRegex = /^\/(?=https?:\/\/)/
 // anonym.to referrer anonymizer (anonym.to/?<target> and anonym.to/<target>). The query target
 // is the whole query string, written unencoded, so a raw one is taken verbatim.
 export const unwrapAnonymTo = createUnwrapper({
-  hosts: ['anonym.to', 'www.anonym.to'],
+  hosts: ['anonym.to'],
   unwrap: (url) => {
     if (url.pathname !== '/') {
       return readPathTarget(url, pathTargetRegex)

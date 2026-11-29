@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // on the bare host).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapBlinkList = createQueryUnwrapper({
-  hosts: ['blinklist.com', 'www.blinklist.com'],
+  hosts: ['blinklist.com'],
   path: '/index.php',
   params: ['Url'],
   ignoreLinkFragment: true,

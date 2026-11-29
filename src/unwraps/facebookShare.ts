@@ -15,13 +15,7 @@ const stripHrefPrefix = (value: string): string => {
 // bare, m., pt-br. and de.facebook.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapFacebookShare = createUnwrapper({
-  hosts: [
-    'facebook.com',
-    'www.facebook.com',
-    'm.facebook.com',
-    'pt-br.facebook.com',
-    'de.facebook.com',
-  ],
+  hosts: ['facebook.com', 'm.facebook.com', 'pt-br.facebook.com', 'de.facebook.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (sharerPathRegex.test(url.pathname)) {

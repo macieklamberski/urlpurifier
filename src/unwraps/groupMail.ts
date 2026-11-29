@@ -7,7 +7,7 @@ const pathRegex = /^\/[A-Za-z0-9]+\/e=[^/]*\/(?<target>https?:(?:\/|%2f).*)$/i
 // query and fragment are the url's.
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapGroupMail = createUnwrapper({
-  hosts: ['lnk.ie', 'www.lnk.ie'],
+  hosts: ['lnk.ie'],
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 

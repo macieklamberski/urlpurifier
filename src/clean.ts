@@ -10,7 +10,7 @@ import {
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import { sessionIdParams } from './tracking/session.js'
 import type { PurifyUrlOptions, TrackingEntry, TrackingParam, UrlUnwrapper } from './types.js'
-import { getBrandLabels, normalizeHost, repairTarget, unwrapperHosts } from './utils.js'
+import { getBrandLabels, getWwwPair, normalizeHost, repairTarget, unwrapperHosts } from './utils.js'
 
 type TrackingMatcher = {
   literals: Set<string>
@@ -42,12 +42,6 @@ const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
 const sessionLiterals = sessionIdParams.filter(isString).map((param) => param.toLowerCase())
 
 const trackingMatcherCache = new WeakMap<ReadonlyArray<TrackingParam>, TrackingMatcher>()
-
-const getWwwPair = (host: string): Array<string> => {
-  const bare = stripWww(host.toLowerCase())
-
-  return [bare, `www.${bare}`]
-}
 
 const alibabaDirectMailHosts = getWwwPair('dm-cn.aliyuncs.com')
 

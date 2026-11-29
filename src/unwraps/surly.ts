@@ -10,7 +10,7 @@ const schemeRegex = /^https?:\/\//i
 // Opt-in: unwrapping drops the publisher's commission. The commission is the partner's toolbar
 // earnings.
 export const unwrapSurly = createUnwrapper({
-  hosts: ['sur.ly', 'www.sur.ly'],
+  hosts: ['sur.ly'],
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 

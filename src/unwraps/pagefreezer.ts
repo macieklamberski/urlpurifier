@@ -1,6 +1,5 @@
-import { isHostOf } from 'trousse'
 import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 // The collection, then a dd-mm-yyyyTHH:MM capture time.
 const publicPathRegex =
@@ -16,7 +15,7 @@ export const unwrapPagefreezer = createUnwrapper({
   subdomains: 'pagefreezer.com',
   match: /^(?:public\d+|us)\.pagefreezer\.com$/,
   unwrap: (url) => {
-    if (isHostOf(url, 'us.pagefreezer.com')) {
+    if (isFoldedHostOf(url, 'us.pagefreezer.com')) {
       if (!browsePathRegex.test(url.pathname)) {
         return
       }

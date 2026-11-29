@@ -1,7 +1,7 @@
-import { getQueryParam, isAnyOf, isHostOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { getQueryParam, isAnyOf } from 'trousse'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
-const hosts = ['odnoklassniki.ru', 'www.odnoklassniki.ru', 'ok.ru', 'www.ok.ru']
+const hosts = ['odnoklassniki.ru', 'ok.ru']
 const connectHosts = ['connect.ok.ru']
 const widgetCommands = ['WidgetShare', 'WidgetSharePreview']
 
@@ -15,7 +15,7 @@ export const unwrapOkShare = createUnwrapper({
     // `/dk` serves every OK.ru action, such as the `logExternal` link shim, so the command decides.
     const command = getQueryParam(url, 'st.cmd')
 
-    if (isHostOf(url, hosts)) {
+    if (isFoldedHostOf(url, hosts)) {
       if (isAnyOf(url.pathname, '/dk') && isAnyOf(command, 'addShare')) {
         return readParamTarget(url, 'st._surl')
       }

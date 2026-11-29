@@ -7,7 +7,7 @@ const extractAffiliate = createQueryUnwrapper({
 })
 
 const extractReviewsOut = createQueryUnwrapper({
-  hosts: ['businessinsider.com', 'www.businessinsider.com', 'insider.com', 'www.insider.com'],
+  hosts: ['businessinsider.com', 'insider.com'],
   path: '/reviews/out',
   params: ['u'],
 })
@@ -17,13 +17,7 @@ const extractReviewsOut = createQueryUnwrapper({
 // www.insider.com).
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapInsiderAffiliate = createUnwrapper({
-  hosts: [
-    'affiliate.insider.com',
-    'businessinsider.com',
-    'www.businessinsider.com',
-    'insider.com',
-    'www.insider.com',
-  ],
+  hosts: ['affiliate.insider.com', 'businessinsider.com', 'insider.com'],
   unwrap: (url) => {
     return extractAffiliate(url) ?? extractReviewsOut(url)
   },

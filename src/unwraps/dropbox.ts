@@ -1,6 +1,6 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const hosts = ['dropbox.com', 'www.dropbox.com']
+const hosts = ['dropbox.com']
 
 const extractReferrerCleansing = createQueryUnwrapper({
   hosts,

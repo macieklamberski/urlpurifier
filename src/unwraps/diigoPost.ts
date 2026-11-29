@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // secure.diigo.com). The `title=` and `desc=` beside it are free text.
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapDiigoPost = createQueryUnwrapper({
-  hosts: ['diigo.com', 'www.diigo.com', 'secure.diigo.com'],
+  hosts: ['diigo.com', 'secure.diigo.com'],
   path: '/post',
   params: ['url'],
   ignoreLinkFragment: true,

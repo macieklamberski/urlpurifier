@@ -7,7 +7,7 @@ const paths = ['/blog_this.pyra', '/blog-this.g']
 // www2. and draft.blogger.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapBloggerBlogThis = createUnwrapper({
-  hosts: ['blogger.com', 'www.blogger.com', 'www2.blogger.com', 'draft.blogger.com'],
+  hosts: ['blogger.com', 'www2.blogger.com', 'draft.blogger.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, paths)) {

@@ -7,7 +7,7 @@ const pathRegex = /^\/(?:submit|share|tools\/diggthis\/login)\/?$/i
 // /tools/diggthis/login?url=, on digg.com and www.digg.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapDiggSubmit = createUnwrapper({
-  hosts: ['digg.com', 'www.digg.com'],
+  hosts: ['digg.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, pathRegex)) {

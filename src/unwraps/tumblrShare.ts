@@ -8,7 +8,7 @@ const linkPathRegex = /^\/share\/link\/?$/i
 // tumblr.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapTumblrShare = createUnwrapper({
-  hosts: ['tumblr.com', 'www.tumblr.com'],
+  hosts: ['tumblr.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (isAnyOf(url.pathname, '/share')) {

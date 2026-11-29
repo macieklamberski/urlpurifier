@@ -6,18 +6,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // Opt-in: unwrapping returns the live page, not the copy. The mirror serves Wikipedia where the
 // reader may not reach it directly.
 export const unwrapWikizero = createQueryUnwrapper({
-  hosts: [
-    'wikizero.biz',
-    'www.wikizero.biz',
-    'wikizero.net',
-    'www.wikizero.net',
-    'wikizeroo.com',
-    'www.wikizeroo.com',
-    'wikizeroo.net',
-    'www.wikizeroo.net',
-    'wikizeroo.org',
-    'www.wikizeroo.org',
-  ],
+  hosts: ['wikizero.biz', 'wikizero.net', 'wikizeroo.com', 'wikizeroo.net', 'wikizeroo.org'],
   path: '/index.php',
   params: ['q'],
   decode: decodeBase64Url,

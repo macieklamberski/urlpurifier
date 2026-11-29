@@ -6,7 +6,7 @@ const pathRegex = /^\/(?:redir\/clickGate\.php|api_v2\/ClickGate\.php)?$/i
 // /api_v2/ClickGate.php), also on the b.xfreeservice.com click host.
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapSmartredirect = createQueryUnwrapper({
-  hosts: ['smartredirect.de', 'www.smartredirect.de', 'api.smartredirect.de', 'b.xfreeservice.com'],
+  hosts: ['smartredirect.de', 'api.smartredirect.de', 'b.xfreeservice.com'],
   path: pathRegex,
   params: ['url'],
 })

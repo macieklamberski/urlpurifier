@@ -3,7 +3,7 @@ import { createQueryUnwrapper, createUnwrapper, readParamTarget } from '../utils
 
 const sectionParamRegex = /^index_[a-z]+_cikklink$/
 
-const counterHosts = ['dex.hu', 'www.dex.hu', 'index.hu', 'www.index.hu', 'vakbarat.index.hu']
+const counterHosts = ['dex.hu', 'index.hu', 'vakbarat.index.hu']
 
 const extractCounter = createQueryUnwrapper({
   hosts: counterHosts,
@@ -12,7 +12,7 @@ const extractCounter = createQueryUnwrapper({
 })
 
 const extractSectionCounter = createUnwrapper({
-  hosts: ['dex.hu', 'www.dex.hu', 'index.hu', 'www.index.hu'],
+  hosts: ['dex.hu', 'index.hu'],
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/x')) {
       return

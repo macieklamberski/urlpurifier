@@ -7,7 +7,7 @@ const shimPathRegex =
 // /safety/go, /redir/redirect (both also with a trailing slash), /redirect, /nhome/nus-redirect,
 // /nus-trk, /e/v2 and /company/<id>/redirect.
 export const unwrapLinkedin = createUnwrapper({
-  hosts: ['linkedin.com', 'www.linkedin.com'],
+  hosts: ['linkedin.com'],
   unwrap: (url) => {
     if (!shimPathRegex.test(url.pathname)) {
       return

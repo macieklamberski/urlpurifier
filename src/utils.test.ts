@@ -5,6 +5,7 @@ import {
   createQueryUnwrapper,
   createUnwrapper,
   getBrandLabels,
+  isFoldedHostOf,
   readDecodedParamTarget,
   readParamTarget,
   repairTarget,
@@ -15,6 +16,7 @@ const exampleSubdomainRegex = /\.example\.com$/
 const clickPathRegex = /^\/click\/\d+$/
 const clickHostRegex = /^click\d+\.example\.com$/
 const lowercasePathRegex = /^\/[a-z]+$/
+const redirectHostRegex = /^redirect\.example\.com$/
 
 const junkHostTargets = [
   '%20www.example.com/ep.mp3',
@@ -779,6 +781,24 @@ describe('createQueryUnwrapper host index', () => {
     expect(unwrapperHosts.get(unwrap)).toEqual(['.example.com'])
   })
 
+  it('should register a host and its www. form', () => {
+    const unwrap = createQueryUnwrapper({ hosts: 'redirect.example.com', params: ['target'] })
+    const expected = ['redirect.example.com', 'www.redirect.example.com']
+
+    expect(unwrapperHosts.get(unwrap)).toEqual(expected)
+  })
+
+  it('should register only the listed host when foldWww is false', () => {
+    const unwrap = createQueryUnwrapper({
+      hosts: 'redirect.example.com',
+      foldWww: false,
+      params: ['target'],
+    })
+    const expected = ['redirect.example.com']
+
+    expect(unwrapperHosts.get(unwrap)).toEqual(expected)
+  })
+
   it('should return undefined on the domain itself for subdomains', () => {
     const unwrap = createQueryUnwrapper({ subdomains: 'example.com', params: ['target'] })
     const value = new URL('https://example.com/?target=https://example.org/post')
@@ -806,6 +826,47 @@ describe('createUnwrapper', () => {
     const value = new URL('https://example.com/?target=https://example.org/post')
 
     expect(unwrapHost(value)).toBeUndefined()
+  })
+
+  it('should run the body on the www. form of a listed host', () => {
+    const value = new URL('https://www.redirect.example.com/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrapHost(value)).toBe(expected)
+  })
+
+  it('should run the body on the bare form of a listed www. host', () => {
+    const unwrap = createUnwrapper({ hosts: ['www.redirect.example.com'], unwrap: getTarget })
+    const value = new URL('https://redirect.example.com/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should run the body on the www. form of a host listed in any case', () => {
+    const unwrap = createUnwrapper({ hosts: 'Redirect.Example.com', unwrap: getTarget })
+    const value = new URL('https://www.redirect.example.com/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should return undefined on the www. form of a host given as a regex', () => {
+    const unwrap = createUnwrapper({ hosts: redirectHostRegex, unwrap: getTarget })
+    const value = new URL('https://www.redirect.example.com/?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
+  })
+
+  it('should return undefined on the www. form of a listed host when foldWww is false', () => {
+    const unwrap = createUnwrapper({
+      hosts: 'redirect.example.com',
+      foldWww: false,
+      unwrap: getTarget,
+    })
+    const value = new URL('https://www.redirect.example.com/?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
   })
 
   it('should run the body on any host with anyHost', () => {
@@ -1023,7 +1084,7 @@ describe('createUnwrapper with brands', () => {
       hosts: 'click.images.test',
       unwrap: getTarget,
     })
-    const expected = ['click.images.test', 'example.*']
+    const expected = ['click.images.test', 'www.click.images.test', 'example.*']
 
     expect(unwrapperHosts.get(unwrap)).toEqual(expected)
   })
@@ -1058,6 +1119,26 @@ describe('createUnwrapper with brands', () => {
     const value = new URL('https://www.example.com/?target=https://example.org/post')
 
     expect(unwrap(value)).toBeUndefined()
+  })
+})
+
+describe('isFoldedHostOf', () => {
+  it('should match the www. form of a listed host', () => {
+    const value = new URL('https://www.redirect.example.com/')
+
+    expect(isFoldedHostOf(value, ['redirect.example.com'])).toBe(true)
+  })
+
+  it('should match the bare form of a listed www. host', () => {
+    const value = new URL('https://redirect.example.com/')
+
+    expect(isFoldedHostOf(value, 'www.redirect.example.com')).toBe(true)
+  })
+
+  it('should return false on the www. form of a host given as a regex', () => {
+    const value = new URL('https://www.redirect.example.com/')
+
+    expect(isFoldedHostOf(value, redirectHostRegex)).toBe(false)
   })
 })
 

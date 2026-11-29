@@ -14,7 +14,7 @@ const stripSignature = (value: string): string => {
 // Disqus outbound link redirect (disq.us/url?url=<target>:<signature> and
 // disq.us/?url=<target>).
 export const unwrapDisqus = createUnwrapper({
-  hosts: ['disq.us', 'www.disq.us'],
+  hosts: ['disq.us'],
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, paths)) {
       return

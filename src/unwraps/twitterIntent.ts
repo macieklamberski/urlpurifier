@@ -7,7 +7,7 @@ const pathRegex = /^\/(?:intent\/(?:tweet|post)|share)\/?$/i
 // twitter.com and x.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapTwitterIntent = createUnwrapper({
-  hosts: ['twitter.com', 'www.twitter.com', 'mobile.twitter.com', 'x.com', 'www.x.com'],
+  hosts: ['twitter.com', 'mobile.twitter.com', 'x.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, pathRegex)) {

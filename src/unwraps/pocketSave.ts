@@ -6,7 +6,7 @@ const paths = ['/save', '/edit', '/edit.php']
 // Pocket save links (getpocket.com/save?url=<page>, /edit?url= and /edit.php?url=).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapPocketSave = createUnwrapper({
-  hosts: ['getpocket.com', 'www.getpocket.com'],
+  hosts: ['getpocket.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, paths)) {

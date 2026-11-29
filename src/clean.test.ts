@@ -149,6 +149,16 @@ describe('unwrapUrl', () => {
     expect(unwrap).toHaveBeenCalledTimes(expected)
   })
 
+  it('should run a host unwrapper on the www. form of its host once its list is indexed', () => {
+    const value = 'https://www.redirect.example.com/?target=https%3A%2F%2Fexample.org%2Fpost'
+    const unwrappers = [exampleDomainUnwrapper, exampleUnwrapper]
+    const expected = 'https://example.org/post'
+
+    unwrapUrl(value, unwrappers)
+
+    expect(unwrapUrl(value, unwrappers)).toBe(expected)
+  })
+
   it('should run a domain unwrapper on its subdomain once its list arrives a second time', () => {
     const value = 'https://go.example.com/?fallback=https%3A%2F%2Fexample.org%2Fpost'
     const unwrappers = [exampleHostUnwrapper, exampleSubdomainUnwrapper]

@@ -1,27 +1,17 @@
-import { isAnyOf, isHostOf } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, readParamTarget } from '../utils.js'
+import { isAnyOf } from 'trousse'
+import { createQueryUnwrapper, createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 const hosts = [
   'deref-1und1.de',
-  'www.deref-1und1.de',
   'deref-1und1-02.de',
-  'www.deref-1und1-02.de',
   'deref-gmx.co.uk',
-  'www.deref-gmx.co.uk',
   'deref-gmx.com',
-  'www.deref-gmx.com',
   'deref-gmx.fr',
-  'www.deref-gmx.fr',
   'deref-gmx.net',
-  'www.deref-gmx.net',
   'deref-mail.com',
-  'www.deref-mail.com',
   'deref-mail-02.com',
-  'www.deref-mail-02.com',
   'deref-web.de',
-  'www.deref-web.de',
   'deref-web-02.de',
-  'www.deref-web-02.de',
 ]
 
 const clientHosts = [
@@ -49,14 +39,14 @@ const extractLegacy = createQueryUnwrapper({
 // The leaving page on mail.com and GMX (service.mail.com/dereferrer/?target=<target>, also on
 // [www.]gmx.com and [www.]gmx.es).
 const extractLeaving = createQueryUnwrapper({
-  hosts: ['service.mail.com', 'gmx.com', 'www.gmx.com', 'gmx.es', 'www.gmx.es'],
+  hosts: ['service.mail.com', 'gmx.com', 'gmx.es'],
   path: '/dereferrer/',
   params: ['target'],
 })
 
 // The United Internet leaving page ([www.]ui-deref.de/r/?to=<target>).
 const extractUiDeref = createQueryUnwrapper({
-  hosts: ['ui-deref.de', 'www.ui-deref.de'],
+  hosts: ['ui-deref.de'],
   path: '/r/',
   params: ['to'],
 })
@@ -75,11 +65,11 @@ const extractFreemailJump = createQueryUnwrapper({
 export const unwrapDerefMail = createUnwrapper({
   domains: [...hosts, 'gmx.com', 'gmx.es', 'gmx.net', 'mail.com', 'ui-deref.de', 'web.de'],
   unwrap: (url) => {
-    const isDerefHost = isHostOf(url, hosts) && pathRegex.test(url.pathname)
+    const isDerefHost = isFoldedHostOf(url, hosts) && pathRegex.test(url.pathname)
     const isClientHost =
-      isHostOf(url, clientHosts) && isAnyOf(url.pathname, '/mail/client/dereferrer')
+      isFoldedHostOf(url, clientHosts) && isAnyOf(url.pathname, '/mail/client/dereferrer')
     const isLightmailerHost =
-      isHostOf(url, lightmailerHosts) && lightmailerPathRegex.test(url.pathname)
+      isFoldedHostOf(url, lightmailerHosts) && lightmailerPathRegex.test(url.pathname)
 
     if (!isDerefHost && !isClientHost && !isLightmailerHost) {
       return (
