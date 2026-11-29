@@ -55,6 +55,7 @@ export const housekeepingParams: Array<TrackingParam> = [
   'timestamp', // Generic timestamp.
   { name: 'ts', value: cacheBusterValueRegex }, // Timestamp shorthand.
   { name: 'cb', value: cacheBusterValueRegex }, // Cache buster shorthand.
+  { name: 'cb', hosts: ['prod.cdn.everyaction.com'] }, // EveryAction email archive, base64 epoch ms.
   'cachebuster', // Generic cache buster.
   // 'cHash', // TYPO3 security hash. Required for TYPO3 pages to render.
   'nocache', // Force bypass cache.

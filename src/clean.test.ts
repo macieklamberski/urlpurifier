@@ -1959,6 +1959,20 @@ describe('cache busters', () => {
     expect(purifyUrl(value)).toBe(value)
   })
 
+  it('should strip the base64 cb of an EveryAction email archive', () => {
+    const value =
+      'https://prod.cdn.everyaction.com/emails/van/EA/1/2/abc_archive?cb=MTc5MDY5MzA5NDAzMg=='
+    const expected = 'https://prod.cdn.everyaction.com/emails/van/EA/1/2/abc_archive'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep a base64 cb on another host', () => {
+    const value = 'https://example.com/emails/abc_archive?cb=MTc5MDY5MzA5NDAzMg=='
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should keep a JSONP callback cb', () => {
     const value = 'https://example.com/translate_a/element.js?cb=googleTranslateElementInit'
 
