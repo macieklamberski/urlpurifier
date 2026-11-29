@@ -155,8 +155,16 @@ const isSignaturePair = (pair: QueryPair | undefined): boolean => {
   return isAnyOf(pair?.[0], signatureParams, (value) => value.toLowerCase())
 }
 
+// The query's pairs as URLSearchParams splits them: one leading `?` after the url's own is dropped,
+// so `page??utm_source=` reads `utm_source` as its first name.
+const getQueryPairs = (url: URL): Array<string> => {
+  const query = url.search.slice(1)
+
+  return (query.startsWith('?') ? query.slice(1) : query).split('&')
+}
+
 const hasSignatureParam = (url: URL): boolean => {
-  return url.search.slice(1).split('&').map(readQueryPair).some(isSignaturePair)
+  return getQueryPairs(url).map(readQueryPair).some(isSignaturePair)
 }
 
 // Takes the lowercased name and the decoded value.
@@ -212,7 +220,7 @@ const deleteSessionPathParams = (url: URL): void => {
 // `;name=value` path params. Literal names match case-insensitively, and patterns are tested
 // against the lowercased name. A url whose query carries a signature param is kept whole.
 const deleteTrackingParams = (url: URL, trackingParams: ReadonlyArray<TrackingParam>): void => {
-  const pairs = url.search.slice(1).split('&')
+  const pairs = getQueryPairs(url)
   const entries = pairs.map(readQueryPair)
 
   if (entries.some(isSignaturePair)) {
