@@ -6,6 +6,7 @@ import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
 // base64 http `url` are the guard, not the host.
 export const unwrapDatalifeEngine = createUnwrapper({
   anyHost: true,
+  lastSegment: ['go.php', 'index.php'],
   unwrap: (url) => {
     const isEngineGo = isAnyOf(url.pathname, '/engine/go.php')
     const isIndexGo = isAnyOf(url.pathname, '/index.php') && getQueryParam(url, 'do') === 'go'

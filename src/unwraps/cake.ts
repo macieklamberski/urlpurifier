@@ -6,6 +6,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // hosts.
 export const unwrapCake = createUnwrapper({
   anyHost: true,
+  lastSegment: '',
   unwrap: (url) => {
     if (url.pathname !== '/' || !hasQueryParam(url, 'a') || !hasQueryParam(url, 'c')) {
       return

@@ -5,6 +5,7 @@ import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
 // (<host>/yonlendirme?to=<base64>). The to param is a base64-encoded target URL.
 export const unwrapXengentr = createUnwrapper({
   anyHost: true,
+  lastSegment: 'yonlendirme',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/yonlendirme')) {
       return

@@ -8,6 +8,7 @@ const pathRegex = /^(?:\/[^/]+){0,2}\/home\/leaving$/i
 // own host, so the exact path and an http `target` are the guard, not the host.
 export const unwrapVanilla = createUnwrapper({
   anyHost: true,
+  lastSegment: 'leaving',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

@@ -9,6 +9,7 @@ const pathRegex = /^(?:\/[^/]+)?\/redirect\/$/i
 // http `to` are the guard, not the host.
 export const unwrapInvisionNoExternalLinks = createUnwrapper({
   anyHost: true,
+  lastSegment: 'redirect',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

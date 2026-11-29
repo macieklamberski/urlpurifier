@@ -17,6 +17,7 @@ const decodeKey = (key: string): string | undefined => {
 // Opt-in: unwrapping skips the gateway's click-time check of the target.
 export const unwrapMailinblack = createUnwrapper({
   anyHost: true,
+  lastSegment: 'securelink',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/securelink/')) {
       return

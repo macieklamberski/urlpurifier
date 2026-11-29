@@ -9,6 +9,7 @@ const pathRegex = /^(?:\/[^/]+)?\/redirect-to\/$/i
 // path and an http `redirect` are the guard, not the host.
 export const unwrapVbulletin = createUnwrapper({
   anyHost: true,
+  lastSegment: 'redirect-to',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

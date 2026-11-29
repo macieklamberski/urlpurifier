@@ -7,6 +7,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapQualityClick = createUnwrapper({
   anyHost: true,
+  lastSegment: 'go.cgi',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/go.cgi')) {
       return

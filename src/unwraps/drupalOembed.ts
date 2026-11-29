@@ -10,6 +10,7 @@ const pathRegex = /^(?:\/[^/]+)*\/media\/oembed$/i
 // Opt-in: unwrapping swaps the site's frame for the provider's page.
 export const unwrapDrupalOembed = createUnwrapper({
   anyHost: true,
+  lastSegment: 'oembed',
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return

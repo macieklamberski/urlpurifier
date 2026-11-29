@@ -36,17 +36,46 @@ type HostList = Pattern | ReadonlyArray<Pattern>
 // any of the other three also those. `anyHost` matches every host, for a path shape senders run on
 // their own domains, and skips the host index.
 export type UnwrapperHosts =
-  | { hosts: HostList; domains?: never; subdomains?: never; brands?: never; anyHost?: never }
-  | { domains: HostList; hosts?: never; subdomains?: never; brands?: never; anyHost?: never }
-  | { subdomains: HostList; hosts?: never; domains?: never; brands?: never; anyHost?: never }
+  | {
+      hosts: HostList
+      domains?: never
+      subdomains?: never
+      brands?: never
+      anyHost?: never
+      lastSegment?: never
+    }
+  | {
+      domains: HostList
+      hosts?: never
+      subdomains?: never
+      brands?: never
+      anyHost?: never
+      lastSegment?: never
+    }
+  | {
+      subdomains: HostList
+      hosts?: never
+      domains?: never
+      brands?: never
+      anyHost?: never
+      lastSegment?: never
+    }
   | {
       brands: string | ReadonlyArray<string>
       hosts?: HostList
       domains?: HostList
       subdomains?: HostList
       anyHost?: never
+      lastSegment?: never
     }
-  | { anyHost: true; hosts?: never; domains?: never; subdomains?: never; brands?: never }
+  | {
+      anyHost: true
+      lastSegment?: string | ReadonlyArray<string> // Each one a matching path can end in
+      hosts?: never
+      domains?: never
+      subdomains?: never
+      brands?: never
+    }
 
 export type UnwrapperBaseConfig = UnwrapperHosts & {
   match?: RegExp // Narrows the hosts above to those it matches, while the hosts feed the host index
@@ -293,6 +322,18 @@ export const normalizeHost = (hostname: string): string => {
 // written, where `isHostOf` also folds case and punycode.
 export const unwrapperHosts = new WeakMap<UrlUnwrapper, Array<string>>()
 
+// The last path segments an `anyHost` unwrapper can match, lowercased, read by `applyUnwrappers` to
+// skip it on any other path.
+export const unwrapperSegments = new WeakMap<UrlUnwrapper, Array<string>>()
+
+// The last segment of `pathname` in lowercase, with one trailing slash ignored, so `/a/go.php` and
+// `/a/go.php/` both give `go.php`, and `/` gives an empty segment.
+export const getLastSegment = (pathname: string): string => {
+  const end = pathname.length > 1 && pathname.endsWith('/') ? pathname.length - 1 : pathname.length
+
+  return pathname.slice(pathname.lastIndexOf('/', end - 1) + 1, end).toLowerCase()
+}
+
 const plainHostRegex = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/
 const plainLabelRegex = /^[a-z0-9-]+$/
 
@@ -405,8 +446,9 @@ const registerHosts = (
 // An unwrapper that runs `unwrap` only on a url on `hosts`, matched exactly with its `www.` or bare
 // form unless `foldWww` is false, or by regex, on `domains` or any of their subdomains, only on
 // `subdomains` of the domains given, or on `brands` on any tld beside any of those, or on every
-// host with `anyHost`, and on a host `match` matches when given. The target takes the link's
-// fragment per `appendLinkFragment`, unless `ignoreLinkFragment` is set.
+// host with `anyHost`, on a path ending in `lastSegment` when given, and on a host `match` matches
+// when given. The target takes the link's fragment per `appendLinkFragment`, unless
+// `ignoreLinkFragment` is set.
 export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
   const hosts =
     config.hosts === undefined || config.foldWww === false
@@ -449,8 +491,25 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
     return hosts !== undefined && isHostOf(url, hosts)
   }
 
+  const segments = isString(config.lastSegment)
+    ? [config.lastSegment.toLowerCase()]
+    : config.lastSegment?.map((segment) => segment.toLowerCase())
+
+  // `getLastSegment` never returns a slash, so a segment holding one, or no segment, never matches.
+  if (segments?.length === 0) {
+    throw new Error('lastSegment needs at least one segment')
+  }
+
+  if (segments?.some((segment) => segment.includes('/'))) {
+    throw new Error('lastSegment cannot hold a slash')
+  }
+
   const unwrap: UrlUnwrapper = (url) => {
     if (!isOnHost(url)) {
+      return
+    }
+
+    if (segments && !segments.includes(getLastSegment(url.pathname))) {
       return
     }
 
@@ -464,6 +523,10 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
   }
 
   registerHosts(unwrap, config, hosts)
+
+  if (segments) {
+    unwrapperSegments.set(unwrap, segments)
+  }
 
   return unwrap
 }

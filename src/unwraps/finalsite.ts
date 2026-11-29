@@ -9,6 +9,7 @@ const paths = ['/forward.cfm', '/cf_news/forward.cfm']
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapFinalsite = createUnwrapper({
   anyHost: true,
+  lastSegment: 'forward.cfm',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, paths) || !hasQueryParam(url, 'destkey')) {
       return

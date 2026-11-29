@@ -6,6 +6,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // Opt-in: unwrapping drops the publisher's commission. Networks run it on their own hosts.
 export const unwrapHasoffers = createUnwrapper({
   anyHost: true,
+  lastSegment: 'aff_c',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/aff_c') || !hasQueryParam(url, 'offer_id')) {
       return

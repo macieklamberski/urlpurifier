@@ -9,6 +9,7 @@ const imagePathRegex = /^(?:\/[^/]+)*\/_next\/image$/i
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
 export const unwrapNextImage = createUnwrapper({
   anyHost: true,
+  lastSegment: 'image',
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!imagePathRegex.test(url.pathname)) {

@@ -5,6 +5,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 // community runs on its own host, so the exact path and an http `url` are the guard, not the host.
 export const unwrapJive = createUnwrapper({
   anyHost: true,
+  lastSegment: 'external-link.jspa',
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/external-link.jspa')) {
       return
