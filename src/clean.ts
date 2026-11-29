@@ -28,18 +28,14 @@ type PairHost = {
 type QueryPair = [name: string, value: string]
 
 // A signature covers the rest of the query, so dropping any param from it makes the server reject
-// the url, as a CDN answers 401 to a signed file url without its `ts`. Lowercase, matched against
-// the lowercased name as written: a server reads ` sig` as a name of its own.
+// the url, as a CDN answers 401 to a signed file url without its `ts`. Matched in any case but
+// never trimmed: a server reads ` sig` as a name of its own.
 const signatureParams = [
   'sig', // Generic CDN and redirect signature
   'signature', // CloudFront, AWS Signature Version 2
   'x-amz-signature', // AWS Signature Version 4 presigned url
   'x-goog-signature', // Google Cloud Storage V4 signed url
 ]
-
-const foldName = (name: string): string => {
-  return name.toLowerCase()
-}
 
 const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
 
@@ -121,7 +117,7 @@ const matchesEntry = (
   pairHost: PairHost,
 ): boolean => {
   const isNameMatch = isString(entry.name)
-    ? isAnyOf(entry.name, name, foldName)
+    ? isAnyOf(entry.name, name, (value) => value.toLowerCase())
     : matchesPattern(name, entry.name)
 
   if (!isNameMatch) {
@@ -162,7 +158,7 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
 }
 
 const isSignaturePair = (pair: QueryPair | undefined): boolean => {
-  return isAnyOf(pair?.[0], signatureParams, foldName)
+  return isAnyOf(pair?.[0], signatureParams, (value) => value.toLowerCase())
 }
 
 const hasSignatureParam = (url: URL): boolean => {
