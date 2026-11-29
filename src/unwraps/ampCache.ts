@@ -6,7 +6,7 @@ const pathRegex = /^\/[cv]\/(?<secure>s\/)?(?<target>.+)$/i
 
 const viewerParams = ['amp_gsa', 'amp_js_v', 'usqp']
 
-const domains = ['cdn.ampproject.org']
+const domains = 'cdn.ampproject.org'
 
 const readTarget: UrlUnwrapper = (url) => {
   const match = pathRegex.exec(url.pathname)

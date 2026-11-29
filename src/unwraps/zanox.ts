@@ -5,7 +5,7 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 // outer query and only the raw query holds the whole target.
 const bracketRegex = /[?&]ulp=(?:\[\[|%5B%5B)(?<target>.+?)(?:\]\]|%5D%5D)/i
 
-const hosts = ['ad.zanox.com']
+const hosts = 'ad.zanox.com'
 
 const extractUlp = createQueryUnwrapper({
   hosts,

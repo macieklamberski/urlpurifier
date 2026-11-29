@@ -4,9 +4,9 @@ import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 const googleTranslatePaths = ['/translate', '/website']
 
-const proxyDomains = ['translate.goog']
+const proxyDomains = 'translate.goog'
 // googleusercontent.com gives third parties subdomains, such as Apps Script web apps.
-const frameHosts = ['translate.googleusercontent.com']
+const frameHosts = 'translate.googleusercontent.com'
 const proxyParamPrefix = '_x_tr_'
 
 const proxyLabelRegex = /^[a-z0-9-]+$/
