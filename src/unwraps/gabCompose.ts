@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // Opt-in: unwrapping returns the shared page, not the form that shares it. The `text=` beside it is
 // the post's message, even when it holds only a url.
 export const unwrapGabCompose = createQueryUnwrapper({
-  hosts: ['gab.com', 'www.gab.com'],
+  hosts: ['gab.com'],
   path: '/compose',
   params: ['url'],
   ignoreLinkFragment: true,

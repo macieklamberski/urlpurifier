@@ -11,19 +11,12 @@ const selectionHashRegex = /^#selection-\d+\.\d+-\d+\.\d+$/i
 export const unwrapArchiveToday = createUnwrapper({
   hosts: [
     'archive.is',
-    'www.archive.is',
     'archive.ph',
-    'www.archive.ph',
     'archive.today',
-    'www.archive.today',
     'archive.md',
-    'www.archive.md',
     'archive.fo',
-    'www.archive.fo',
     'archive.vn',
-    'www.archive.vn',
     'archive.li',
-    'www.archive.li',
   ],
   ignoreLinkFragment: true, // archive.today's own `#selection-` highlight points into the snapshot
   unwrap: (url) => {

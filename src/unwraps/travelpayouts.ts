@@ -1,7 +1,7 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
 const extractRedirect = createQueryUnwrapper({
-  hosts: ['tp.media', 'www.tp.media'],
+  hosts: ['tp.media'],
   path: '/r',
   params: ['u'],
 })

@@ -7,7 +7,7 @@ const pathRegex = /^\/bookmarklet\/popout\/?$/i
 // without a trailing slash, also on flipboard.com and www.flipboard.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapFlipboardShare = createUnwrapper({
-  hosts: ['share.flipboard.com', 'flipboard.com', 'www.flipboard.com'],
+  hosts: ['share.flipboard.com', 'flipboard.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, pathRegex)) {

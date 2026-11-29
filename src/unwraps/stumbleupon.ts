@@ -1,7 +1,7 @@
 import { resolvePathTarget } from '../pathTarget.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const hosts = ['stumbleupon.com', 'www.stumbleupon.com']
+const hosts = ['stumbleupon.com']
 
 // A 6-character url id, an optional token holding a colon, then the target with no scheme. The
 // first segment of the target must be a host: a dot, no colon. A trailing `/r:t` is StumbleUpon's

@@ -1,6 +1,5 @@
-import { isHostOf } from 'trousse'
 import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 const trackPrefixRegex = /^\/track\/[^/]+\/[^/]+\//i
 const playPathRegex = /^\/play\.[a-z0-9]+$/i
@@ -17,7 +16,7 @@ const playHosts = [...trackHosts, 'backend.endpoints.firstory-709db.cloud.goog']
 export const unwrapFirstory = createUnwrapper({
   hosts: [...playHosts, 'track.fstry.me'],
   unwrap: (url) => {
-    if (isHostOf(url, 'track.fstry.me')) {
+    if (isFoldedHostOf(url, 'track.fstry.me')) {
       return readPathTarget(url, shortPrefixRegex)
     }
 
@@ -25,7 +24,7 @@ export const unwrapFirstory = createUnwrapper({
       return readParamTarget(url, 'url')
     }
 
-    if (!isHostOf(url, trackHosts)) {
+    if (!isFoldedHostOf(url, trackHosts)) {
       return
     }
 

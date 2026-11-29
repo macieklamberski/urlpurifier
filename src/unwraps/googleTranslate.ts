@@ -1,13 +1,6 @@
-import {
-  getQueryParam,
-  getSubdomain,
-  isAnyOf,
-  isBrandDomainOf,
-  isHostOf,
-  startsWithAnyOf,
-} from 'trousse'
+import { getQueryParam, getSubdomain, isAnyOf, isBrandDomainOf, startsWithAnyOf } from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 const googleTranslatePaths = ['/translate', '/website']
 
@@ -78,7 +71,8 @@ export const unwrapGoogleTranslate = createUnwrapper({
 
     const isTranslatePage =
       isBrandDomainOf(url, 'google') && isAnyOf(url.pathname, googleTranslatePaths)
-    const isTranslateFrame = isHostOf(url, frameHosts) && isAnyOf(url.pathname, '/translate_c')
+    const isTranslateFrame =
+      isFoldedHostOf(url, frameHosts) && isAnyOf(url.pathname, '/translate_c')
 
     if (!isTranslatePage && !isTranslateFrame) {
       return

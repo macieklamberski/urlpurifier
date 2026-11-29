@@ -11,7 +11,7 @@ const hostRegex = /^[\da-z-]+(?:\.[\da-z-]+)+(?:[/:]|$)/i
 // Opt-in: unwrapping drops the publisher's commission. The commission is the link owner's ad
 // earnings.
 export const unwrapAdfly = createUnwrapper({
-  hosts: ['adf.ly', 'www.adf.ly', 'q.gs', 'www.q.gs'],
+  hosts: ['adf.ly', 'q.gs'],
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 

@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // Opt-in: unwrapping returns the live page, not the copy. Opt in by passing a custom unwrappers
 // array.
 export const unwrapTelegramIv = createQueryUnwrapper({
-  hosts: ['t.me', 'www.t.me'],
+  hosts: ['t.me'],
   path: '/iv',
   params: ['url'],
 })

@@ -1,7 +1,7 @@
 import { decodeBase64Url, isString, parseJson } from 'trousse'
 import { createQueryUnwrapper, createUnwrapper, readDecodedParamTarget } from '../utils.js'
 
-const hosts = ['go.mnsvc.com', 'mandrillapp.com', 'www.mandrillapp.com']
+const hosts = ['go.mnsvc.com', 'mandrillapp.com']
 
 const clickPathRegex = /^\/track\/click\/\d+\/[^/]+$/i
 

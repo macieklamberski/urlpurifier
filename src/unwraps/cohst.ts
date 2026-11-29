@@ -6,6 +6,6 @@ const prefixRegex = /^\/pdcst\/[A-Za-z0-9]+\//i
 // scheme.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapCohst = createPathUnwrapper({
-  hosts: ['cohst.app', 'www.cohst.app'],
+  hosts: ['cohst.app'],
   prefix: prefixRegex,
 })

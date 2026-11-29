@@ -3,13 +3,11 @@ import { createUnwrapper, readDecodedParamTarget, readParamTarget } from '../uti
 
 export const hosts = [
   'bing.com',
-  'www.bing.com',
   'www4.bing.com',
   'cn.bing.com',
   'ssl.bing.com',
   'global.bing.com',
   'bing.de',
-  'www.bing.de',
 ]
 
 const bingPrefixRegex = /^a\d/

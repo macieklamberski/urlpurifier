@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // The short-id frame, cdn.iframe.ly/<id>, holds no target and stays wrapped.
 // Opt-in: unwrapping swaps the site's frame for the provider's page.
 export const unwrapIframely = createQueryUnwrapper({
-  hosts: ['cdn.iframe.ly', 'iframely.net', 'www.iframely.net'],
+  hosts: ['cdn.iframe.ly', 'iframely.net'],
   path: '/api/iframe',
   params: ['url'],
 })

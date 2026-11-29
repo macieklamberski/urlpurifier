@@ -1,6 +1,6 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const hosts = ['archive.wikiwix.com', 'wikiwix.com', 'www.wikiwix.com']
+const hosts = ['archive.wikiwix.com', 'wikiwix.com']
 
 const extractCacheTarget = createQueryUnwrapper({
   hosts,

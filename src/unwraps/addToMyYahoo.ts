@@ -1,5 +1,5 @@
-import { isAnyOf, isHostOf } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, readParamTarget } from '../utils.js'
+import { isAnyOf } from 'trousse'
+import { createQueryUnwrapper, createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 const hosts = ['add.my.yahoo.com', 'add.my.yahoo.co.jp']
 
@@ -30,7 +30,7 @@ export const unwrapAddToMyYahoo = createUnwrapper({
   hosts: [...hosts, 'us.rd.yahoo.com', 'rd.yahoo.co.jp'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
-    if (isHostOf(url, 'us.rd.yahoo.com')) {
+    if (isFoldedHostOf(url, 'us.rd.yahoo.com')) {
       if (!isAnyOf(url.pathname, usRedirectPathRegex)) {
         return
       }
@@ -38,7 +38,7 @@ export const unwrapAddToMyYahoo = createUnwrapper({
       return readParamTarget(url, 'url')
     }
 
-    if (isHostOf(url, 'rd.yahoo.co.jp')) {
+    if (isFoldedHostOf(url, 'rd.yahoo.co.jp')) {
       if (!isAnyOf(url.pathname, jpRedirectPathRegex)) {
         return
       }

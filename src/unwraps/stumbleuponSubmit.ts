@@ -7,7 +7,7 @@ const pathRegex = /^\/(?:submit(?:\.php)?|refer\.php|badge\/?)$/i
 // same url=.
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapStumbleuponSubmit = createUnwrapper({
-  hosts: ['stumbleupon.com', 'www.stumbleupon.com', 'badge.stumbleupon.com'],
+  hosts: ['stumbleupon.com', 'badge.stumbleupon.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {

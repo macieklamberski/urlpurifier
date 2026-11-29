@@ -8,7 +8,7 @@ const carrierRegex = /[?&]cm_destination=/i
 // also tk.cmnky.co).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapContactMonkey = createUnwrapper({
-  hosts: ['contactmonkey.com', 'www.contactmonkey.com', 'tk.cmnky.co'],
+  hosts: ['contactmonkey.com', 'tk.cmnky.co'],
   unwrap: (url) => {
     if (!isAnyOf(url.pathname, '/api/v1/tracker')) {
       return

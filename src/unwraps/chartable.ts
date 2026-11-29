@@ -11,7 +11,7 @@ const noIdPrefixRegex = /^\/track\/(?=https?:\/)/i
 // answer 404, so a wrapped enclosure no longer plays.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapChartable = createUnwrapper({
-  hosts: ['chtbl.com', 'www.chtbl.com', 'chrt.fm', 'www.chrt.fm'],
+  hosts: ['chtbl.com', 'chrt.fm'],
   unwrap: (url) => {
     return readPathTarget(url, trackPrefixRegex) ?? readPathTarget(url, noIdPrefixRegex)
   },

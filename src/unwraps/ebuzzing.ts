@@ -11,16 +11,11 @@ const pathRegex = /^\/rd\/[\d_]+\/(?<target>[^/:]*\.[^/:]*(?:\/.*)?)$/i
 export const unwrapEbuzzing = createUnwrapper({
   hosts: [
     'ebuzzing.com',
-    'www.ebuzzing.com',
     'ebuzzing.fr',
-    'www.ebuzzing.fr',
     'social.ebuzzing.fr',
     'ebuzzing.it',
-    'www.ebuzzing.it',
     'ebuzzing.es',
-    'www.ebuzzing.es',
     'ebuzzing.co.uk',
-    'www.ebuzzing.co.uk',
   ],
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)

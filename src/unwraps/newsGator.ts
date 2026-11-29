@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // /ngs/subscriber/subfext.aspx?url=).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapNewsGator = createQueryUnwrapper({
-  hosts: ['newsgator.com', 'www.newsgator.com'],
+  hosts: ['newsgator.com'],
   path: ['/ngs/subscriber/subext.aspx', '/ngs/subscriber/subfext.aspx'],
   params: ['url'],
   ignoreLinkFragment: true,

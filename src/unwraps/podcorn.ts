@@ -6,6 +6,6 @@ const episodePrefixRegex = /^\/e\//i
 // target often drops its scheme.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapPodcorn = createPathUnwrapper({
-  hosts: ['pdcn.co', 'www.pdcn.co'],
+  hosts: ['pdcn.co'],
   prefix: episodePrefixRegex,
 })

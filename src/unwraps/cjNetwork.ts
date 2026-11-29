@@ -4,29 +4,17 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
 const hosts = [
   'dpbolvw.net',
-  'www.dpbolvw.net',
   'tkqlhce.com',
-  'www.tkqlhce.com',
   'anrdoezrs.net',
-  'www.anrdoezrs.net',
   'jdoqocy.com',
-  'www.jdoqocy.com',
   'kqzyfj.com',
-  'www.kqzyfj.com',
   'pntrac.com',
-  'www.pntrac.com',
   'pjtra.com',
-  'www.pjtra.com',
   'pntrs.com',
-  'www.pntrs.com',
   'pntra.com',
-  'www.pntra.com',
   'gopjn.com',
-  'www.gopjn.com',
   'pjatr.com',
-  'www.pjatr.com',
   'qksrv.net',
-  'www.qksrv.net',
 ]
 
 // A click link is /click-<id>-<id>[-<timestamp>], /t/<token> or a single opaque token.

@@ -3,16 +3,15 @@ import {
   decodeBase64UrlBinary,
   decodePercent,
   isAnyOf,
-  isHostOf,
   isUtf8Binary,
 } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
+import { createUnwrapper, isFoldedHostOf, readDecodedParamTarget } from '../utils.js'
 
 const showPathRegex = /^\/(?:u\/\d+\/)?feed\/(?<feed>[\w%=-]+)(?:\/episode\/[\w%=-]+)?\/?$/i
 
 const appHosts = ['podcasts.google.com']
 const appPaths = ['/', '/subscribe-by-rss-feed']
-const searchHosts = ['google.com', 'www.google.com']
+const searchHosts = ['google.com']
 
 // A feed url is UTF-8 text, so bytes that are not valid UTF-8 come from text glued after the
 // base64 value, such as `…ZmVlZA--`, and the decoded url would be broken.
@@ -34,7 +33,7 @@ export const unwrapGooglePodcasts = createUnwrapper({
   hosts: [...appHosts, ...searchHosts],
   ignoreLinkFragment: true,
   unwrap: (url) => {
-    if (isHostOf(url, appHosts)) {
+    if (isFoldedHostOf(url, appHosts)) {
       const showMatch = showPathRegex.exec(url.pathname)
 
       if (showMatch?.groups) {
@@ -42,8 +41,8 @@ export const unwrapGooglePodcasts = createUnwrapper({
       }
     }
 
-    const isApp = isHostOf(url, appHosts) && isAnyOf(url.pathname, appPaths)
-    const isSearch = isHostOf(url, searchHosts) && isAnyOf(url.pathname, '/podcasts')
+    const isApp = isFoldedHostOf(url, appHosts) && isAnyOf(url.pathname, appPaths)
+    const isSearch = isFoldedHostOf(url, searchHosts) && isAnyOf(url.pathname, '/podcasts')
 
     if (!isApp && !isSearch) {
       return

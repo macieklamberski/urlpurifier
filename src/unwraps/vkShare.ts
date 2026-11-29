@@ -4,15 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // vkontakte.ru). The title=, description=, image= and comment= beside it never carry the page.
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapVkShare = createQueryUnwrapper({
-  hosts: [
-    'vk.com',
-    'www.vk.com',
-    'new.vk.com',
-    'vk.ru',
-    'www.vk.ru',
-    'vkontakte.ru',
-    'www.vkontakte.ru',
-  ],
+  hosts: ['vk.com', 'new.vk.com', 'vk.ru', 'vkontakte.ru'],
   path: '/share.php',
   params: ['url'],
   ignoreLinkFragment: true,

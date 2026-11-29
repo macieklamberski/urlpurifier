@@ -6,7 +6,7 @@ const showPrefixRegex = /^\/[0-9a-f]{6}\//
 // target drops its scheme.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapPodroll = createPathUnwrapper({
-  hosts: ['pdrl.fm', 'www.pdrl.fm', 'rss.pdrl.fm'],
+  hosts: ['pdrl.fm', 'rss.pdrl.fm'],
   prefix: showPrefixRegex,
   scheme: 'inherit',
 })

@@ -22,7 +22,7 @@ const getMenuTarget = (url: URL): string | undefined => {
 // redirects to /add_to/email, and the menu at /share or /share_save with ?linkurl= or #url=).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapAddToAny = createUnwrapper({
-  hosts: ['addtoany.com', 'www.addtoany.com'],
+  hosts: ['addtoany.com'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     if (servicePathRegex.test(url.pathname) || isAnyOf(url.pathname, '/email')) {

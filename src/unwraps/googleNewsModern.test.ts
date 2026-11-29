@@ -112,7 +112,7 @@ describe('unwrapGoogleNewsModern', () => {
 
   it('should return undefined for an unlisted subdomain', () => {
     const id = buildArticleId('https://example.com/article')
-    const value = new URL(`https://www.news.google.com/articles/${id}`)
+    const value = new URL(`https://beta.news.google.com/articles/${id}`)
 
     expect(unwrapGoogleNewsModern(value)).toBeUndefined()
   })

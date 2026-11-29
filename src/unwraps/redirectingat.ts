@@ -4,12 +4,7 @@ import { createQueryUnwrapper } from '../utils.js'
 // redirectingat.com and wordpress.redirectingat.com).
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapRedirectingat = createQueryUnwrapper({
-  hosts: [
-    'redirectingat.com',
-    'www.redirectingat.com',
-    'go.redirectingat.com',
-    'wordpress.redirectingat.com',
-  ],
+  hosts: ['redirectingat.com', 'go.redirectingat.com', 'wordpress.redirectingat.com'],
   path: '/',
   params: ['url'],
 })
