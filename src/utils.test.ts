@@ -997,6 +997,18 @@ describe('createUnwrapper with brands', () => {
   }
   const unwrapBrand = createUnwrapper({ brands: ['example'], unwrap: getTarget })
 
+  it('should run the body on the www. form of a host beside the brands', () => {
+    const unwrap = createUnwrapper({
+      brands: ['example'],
+      hosts: 'click.images.test',
+      unwrap: getTarget,
+    })
+    const value = new URL('https://www.click.images.test/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
   it('should run the body on the brand under a one-label tld', () => {
     const value = new URL('https://www.example.com/?target=https://example.org/post')
     const expected = 'https://example.org/post'

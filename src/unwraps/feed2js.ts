@@ -1,14 +1,14 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
 const extractFeed2jsOrg = createQueryUnwrapper({
-  hosts: ['feed2js.org'],
+  hosts: 'feed2js.org',
   path: '/feed2js.php',
   params: ['src'],
   ignoreLinkFragment: true,
 })
 
 const extractFeedroll = createQueryUnwrapper({
-  hosts: ['feedroll.com'],
+  hosts: 'feedroll.com',
   path: '/rssviewer/feed2js.php',
   params: ['src'],
   ignoreLinkFragment: true,

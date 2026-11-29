@@ -62,6 +62,17 @@ describe('createPathUnwrapper', () => {
     expect(unwrapIgnoring(value)).toBe(expected)
   })
 
+  it('should return undefined on the www. form of the host when foldWww is false', () => {
+    const unwrapExact = createPathUnwrapper({
+      hosts: 'prefix.example.com',
+      prefix: prefixRegex,
+      foldWww: false,
+    })
+    const value = new URL('https://www.prefix.example.com/r/42/www.example.org/episode.mp3')
+
+    expect(unwrapExact(value)).toBeUndefined()
+  })
+
   it('should return undefined for another host', () => {
     const value = new URL('https://other.example.com/r/42/www.example.org/episode.mp3')
 

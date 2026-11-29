@@ -16,7 +16,7 @@ export const unwrapFeedValidator = createUnwrapper({
   unwrap: (url) => {
     const isCheckPath =
       (isFoldedHostOf(url, hosts) && pathRegex.test(url.pathname)) ||
-      (isFoldedHostOf(url, ['atomenabled.org']) && atomEnabledPathRegex.test(url.pathname)) ||
+      (isFoldedHostOf(url, 'atomenabled.org') && atomEnabledPathRegex.test(url.pathname)) ||
       (isFoldedHostOf(url, 'feeds.archive.org') && archivePathRegex.test(url.pathname))
 
     if (!isCheckPath) {

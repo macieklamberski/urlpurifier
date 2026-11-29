@@ -46,7 +46,7 @@ const extractLeaving = createQueryUnwrapper({
 
 // The United Internet leaving page ([www.]ui-deref.de/r/?to=<target>).
 const extractUiDeref = createQueryUnwrapper({
-  hosts: ['ui-deref.de'],
+  hosts: 'ui-deref.de',
   path: '/r/',
   params: ['to'],
 })

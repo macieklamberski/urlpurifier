@@ -3,7 +3,7 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 const productLinkPathRegex = /^\/click_product_link\/[0-9a-f]+\/[0-9a-f]+\/?$/i
 
 const extractGateTarget = createQueryUnwrapper({
-  hosts: ['link-a.net'],
+  hosts: 'link-a.net',
   path: '/gate.php',
   params: ['mallurl1'],
 })
