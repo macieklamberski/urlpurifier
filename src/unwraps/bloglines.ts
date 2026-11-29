@@ -6,7 +6,7 @@ const formPathRegex = /^\/sub\/?$/i
 const rawFeedPrefixRegex = /^\/sub\/(?=https?(?::|%3a))/i
 const encodedFeedPathRegex = /^\/sub\/(?<target>https?%.+)$/i
 
-const hosts = ['bloglines.com']
+const hosts = 'bloglines.com'
 
 // A raw feed's query and fragment land in the link's own `search` and `hash`.
 const extractRawFeed = createPathUnwrapper({ hosts, prefix: rawFeedPrefixRegex })

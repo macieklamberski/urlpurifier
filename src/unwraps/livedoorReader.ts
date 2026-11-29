@@ -2,7 +2,7 @@ import { isAnyOf } from 'trousse'
 import { createPathUnwrapper } from '../pathTarget.js'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
-const hosts = ['reader.livedoor.com']
+const hosts = 'reader.livedoor.com'
 
 const feedPrefixRegex = /^\/subscribe\/(?=https?:)/i
 

@@ -6,7 +6,7 @@ const appPathRegex = /^\/app\/[\w-]+$/i
 // See: https://firebase.google.com/docs/dynamic-links/create-manually.
 const params = ['ofl', 'link']
 
-const shortenerHosts = ['goo.gl']
+const shortenerHosts = 'goo.gl'
 
 const extractTarget = createQueryUnwrapper({
   domains: ['app.goo.gl', 'page.link'],
