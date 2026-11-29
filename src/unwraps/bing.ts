@@ -1,6 +1,6 @@
-import { decodeBase64Url, isAnyOf, isHostOf, isHttpUrl } from 'trousse'
+import { decodeBase64Url, isAnyOf, isHostOf } from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
-import { getBase64Target, getParamTarget } from '../utils.js'
+import { getDecodedParamTarget, getParamTarget } from '../utils.js'
 
 export const hosts = [
   'bing.com',
@@ -10,6 +10,7 @@ export const hosts = [
   'ssl.bing.com',
   'global.bing.com',
   'www.bing.de',
+  'bing.de',
 ]
 
 const bingPrefixRegex = /^a\d/
@@ -32,18 +33,12 @@ export const unwrapBing: UrlUnwrapper = (url) => {
   }
 
   if (isAnyOf(url.pathname, '/news/apiclick.aspx')) {
-    const target = getParamTarget(url, 'url')
-
-    if (!target || !isHttpUrl(target)) {
-      return
-    }
-
-    return target
+    return getParamTarget(url, 'url')
   }
 
   if (!isAnyOf(url.pathname, '/ck/a')) {
     return
   }
 
-  return getBase64Target(url, 'u', decodeClickValue)
+  return getDecodedParamTarget(url, 'u', decodeClickValue)
 }

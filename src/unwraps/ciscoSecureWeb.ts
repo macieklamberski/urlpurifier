@@ -1,6 +1,6 @@
-import { decodePercent, isHttpUrl } from 'trousse'
+import { decodePathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createUnwrapper } from '../utils.js'
 
 const pathRegex = /^\/[\w-]+\/(https?(?:%3A|%253A)(?:%2F|%252F){2}[^/]*)$/i
 
@@ -17,10 +17,6 @@ export const unwrapCiscoSecureWeb: UrlUnwrapper = createUnwrapper({
     }
 
     // Some links encode the target twice.
-    const target = decodeEncodedScheme(decodePercent(match[1]))
-
-    if (isHttpUrl(target)) {
-      return target
-    }
+    return decodePathTarget(match[1])
   },
 })

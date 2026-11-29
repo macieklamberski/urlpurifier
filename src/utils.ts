@@ -1,14 +1,13 @@
 import {
-  decodeBase64,
   decodePercent,
   getQueryParamValues,
   isAnyOf,
   isHostOf,
   isHostOrSubdomainOf,
-  isHttpUrl,
   isString,
   isSubdomainOf,
   type Pattern,
+  resolveUrl,
 } from 'trousse'
 import type { UrlUnwrapper } from './types.js'
 
@@ -22,6 +21,7 @@ export type UnwrapperHosts =
   | { subdomains: HostList; hosts?: never; domains?: never }
 
 export type UnwrapperOptions = UnwrapperHosts & {
+  match?: RegExp // Narrows the hosts above to those it matches, while the hosts feed the host index
   ignoreLinkFragment?: boolean // The link opens a page, or the page reads the fragment itself
 }
 
@@ -30,14 +30,17 @@ export type UnwrapperConfig = UnwrapperOptions & {
 }
 
 export type QueryUnwrapperConfig = UnwrapperOptions & {
-  path?: string
+  path?: string | RegExp | ReadonlyArray<string>
   params: Array<string>
+  index?: number // The value of a repeated param to read, such as -1 for the last
+  decode?: TargetDecoder // The carrier holds the target encoded, such as in base64
+  plus?: PlusReading // How the service reads a raw `+` in the target, per `decodeParamValue`
 }
 
-const encodedSchemeRegex = /^https?%3A/i
+const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 
-// A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`) when the
-// carrier encoded its target twice.
+// A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`, or `https:%2F%2F`
+// with its colon left raw) when the carrier encoded its target twice.
 export const decodeEncodedScheme = (value: string): string => {
   if (!encodedSchemeRegex.test(value)) {
     return value
@@ -48,12 +51,17 @@ export const decodeEncodedScheme = (value: string): string => {
 
 const unencodedTargetRegex = /^(?:https?:\/|\/\/|[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?\/)/iu
 
+// A raw `+` read as a space, or kept as a `+`, where a service reads it one way whatever the value.
+export type PlusReading = 'space' | 'keep'
+
 // A raw query param value decoded as `URLSearchParams` does, except that a malformed escape stays
 // as written, and a `+` stays in an unencoded target, as in `wgtarget=https://example.com/a+b/`,
 // which `URLSearchParams` reads as a space. Form encoding escapes `/`, so a target whose scheme,
-// `//` or host is followed by a raw `/` was not form-encoded.
-export const decodeParamValue = (raw: string): string => {
-  if (!unencodedTargetRegex.test(raw)) {
+// `//` or host is followed by a raw `/` was not form-encoded. `plus` overrides that guess.
+export const decodeParamValue = (raw: string, plus?: PlusReading): string => {
+  const isSpace = plus ? plus === 'space' : !unencodedTargetRegex.test(raw)
+
+  if (isSpace) {
     return decodePercent(raw.replaceAll('+', ' '))
   }
 
@@ -61,10 +69,10 @@ export const decodeParamValue = (raw: string): string => {
 }
 
 // Every value of a query param, in order, its name in any case, decoded by `decodeParamValue`.
-export const getParamValues = (url: URL, name: string): Array<string> => {
+export const getParamValues = (url: URL, name: string, plus?: PlusReading): Array<string> => {
   const raws = getQueryParamValues(url, name, { decodeValues: false, preserveEmptyValues: true })
 
-  return raws.map(decodeParamValue)
+  return raws.map((raw) => decodeParamValue(raw, plus))
 }
 
 // A redirect whose `Location` has no fragment lands on the link's own, so a target without one
@@ -80,9 +88,15 @@ export const appendLinkFragment = (target: string, url: URL): string => {
 // The target a carrier param holds, read as `getParamValues` reads it and decoded once more when
 // encoded twice: the first value, or the one at `index`, such as -1 for the last. For a link that
 // opens a page, such as a share intent or an archive's own view: the page reads the carrier from
-// the query, so the link's fragment stays on that page.
-export const readParamTarget = (url: URL, name: string, index = 0): string | undefined => {
-  const value = getParamValues(url, name).at(index)
+// the query, so the link's fragment stays on that page. `plus` reads a raw `+` as
+// `decodeParamValue` does.
+export const readParamTarget = (
+  url: URL,
+  name: string,
+  index = 0,
+  plus?: PlusReading,
+): string | undefined => {
+  const value = getParamValues(url, name, plus).at(index)
 
   if (!value) {
     return
@@ -103,24 +117,37 @@ export const getParamTarget = (url: URL, name: string, index = 0): string | unde
   return appendLinkFragment(target, url)
 }
 
-export type Base64Decoder = (value: string) => string | undefined
+export type TargetDecoder = (value: string) => string | undefined
 
-// The http target a carrier param holds in base64, read raw by `readParamTarget`, decoded by
-// `decode`, with the link's fragment per `appendLinkFragment`.
-export const getBase64Target = (
+// The target a carrier param holds encoded, such as in base64: the first value, or the one at
+// `index`, decoded by `decode`. The value is percent-decoded only, so a raw `+` of the base64
+// alphabet stays a `+`, where form decoding reads it as a space that `atob` drops.
+export const readDecodedTarget = (
   url: URL,
   name: string,
-  decode: Base64Decoder = decodeBase64,
+  decode: TargetDecoder,
+  index = 0,
 ): string | undefined => {
-  const value = readParamTarget(url, name)
+  const raws = getQueryParamValues(url, name, { decodeValues: false, preserveEmptyValues: true })
+  const raw = raws.at(index)
 
-  if (!value) {
+  if (!raw) {
     return
   }
 
-  const target = decode(value)
+  return decode(decodePercent(raw))
+}
 
-  if (!target || !isHttpUrl(target)) {
+// The target a carrier param holds encoded, read by `readDecodedTarget`, with the link's fragment
+// per `appendLinkFragment`.
+export const getDecodedParamTarget = (
+  url: URL,
+  name: string,
+  decode: TargetDecoder,
+): string | undefined => {
+  const target = readDecodedTarget(url, name, decode)
+
+  if (!target) {
     return
   }
 
@@ -170,10 +197,15 @@ const registerHosts = (unwrap: UrlUnwrapper, hosts: HostList, prefix = ''): void
 }
 
 // An unwrapper that runs `unwrap` only on a url on `hosts`, matched exactly or by regex, on
-// `domains` or any of their subdomains, or only on `subdomains` of the domains given. The target
+// `domains` or any of their subdomains, or only on `subdomains` of the domains given, and on a
+// host `match` matches when given. The target
 // takes the link's fragment per `appendLinkFragment`, unless `ignoreLinkFragment` is set.
 export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
   const isOnHost = (url: URL): boolean => {
+    if (config.match && !isHostOf(url, config.match)) {
+      return false
+    }
+
     if (config.domains !== undefined) {
       return isHostOrSubdomainOf(url, config.domains)
     }
@@ -214,22 +246,51 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
   return unwrap
 }
 
-// An unwrapper for a target in the first of `params` that holds one, on a url on the hosts
-// `createUnwrapper` takes, and on `path` when given.
+const schemeRegex = /^[a-z][a-z\d+.-]*:/i
+const httpSchemeRegex = /^https?:/i
+
+// A target in a scheme `cleanUrl` cannot read as http, such as an app's own `myapp://open`. A
+// host with a port, `example.com:8080/`, reads as http.
+const hasOtherScheme = (target: string): boolean => {
+  if (!schemeRegex.test(target) || httpSchemeRegex.test(target)) {
+    return false
+  }
+
+  return !resolveUrl(target)
+}
+
+// An unwrapper for a target in the first of `params` that holds one in http or with no scheme, on
+// a url on the hosts `createUnwrapper` takes, and on `path` when given: an exact path or a list,
+// compared in any case, or a regex. `index` and `decode` read the target as `readDecodedTarget`
+// does, and `plus` as `readParamTarget` does.
 export const createQueryUnwrapper = (config: QueryUnwrapperConfig): UrlUnwrapper => {
-  const { path, params, ...options } = config
+  const { path, params, index, decode, plus, ...options } = config
+
+  const isOnPath = (url: URL): boolean => {
+    if (!path) {
+      return true
+    }
+
+    if (path instanceof RegExp) {
+      return path.test(url.pathname)
+    }
+
+    return isAnyOf(url.pathname, path)
+  }
 
   return createUnwrapper({
     ...options,
     unwrap: (url) => {
-      if (path && !isAnyOf(url.pathname, path)) {
+      if (!isOnPath(url)) {
         return
       }
 
       for (const param of params) {
-        const target = readParamTarget(url, param)
+        const target = decode
+          ? readDecodedTarget(url, param, decode, index)
+          : readParamTarget(url, param, index, plus)
 
-        if (target) {
+        if (target && !hasOtherScheme(target)) {
           return target
         }
       }

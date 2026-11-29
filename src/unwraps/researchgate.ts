@@ -1,11 +1,12 @@
-import { decodePercent, isHostOf, isHttpUrl } from 'trousse'
+import { isHostOf, isHttpUrl } from 'trousse'
+import { decodePathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
 import { appendLinkFragment, createQueryUnwrapper } from '../utils.js'
 
 const derefPathRegex = /^\/deref\/(.+)$/i
 
 const unwrapDerefPage = createQueryUnwrapper({
-  hosts: 'www.researchgate.net',
+  hosts: ['www.researchgate.net', 'researchgate.net'],
   path: '/go.Deref.html',
   params: ['url'],
 })
@@ -19,7 +20,7 @@ export const unwrapResearchgate: UrlUnwrapper = (url) => {
     return pageTarget
   }
 
-  if (!isHostOf(url, 'www.researchgate.net')) {
+  if (!isHostOf(url, ['www.researchgate.net', 'researchgate.net'])) {
     return
   }
 
@@ -35,9 +36,5 @@ export const unwrapResearchgate: UrlUnwrapper = (url) => {
     return `${match[1]}${url.search}${url.hash}`
   }
 
-  const target = decodePercent(match[1])
-
-  if (isHttpUrl(target)) {
-    return appendLinkFragment(target, url)
-  }
+  return appendLinkFragment(decodePathTarget(match[1]), url)
 }

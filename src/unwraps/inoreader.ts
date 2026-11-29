@@ -1,6 +1,6 @@
-import { decodePercent, isHttpUrl } from 'trousse'
+import { decodePathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
-import { createQueryUnwrapper, createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
 const hosts = ['inoreader.com', 'www.inoreader.com', 'jp.inoreader.com']
 
@@ -23,11 +23,7 @@ const readFeedPath: UrlUnwrapper = (url) => {
     return
   }
 
-  const target = decodeEncodedScheme(decodePercent(match.groups.target))
-
-  if (isHttpUrl(target)) {
-    return target
-  }
+  return decodePathTarget(match.groups.target)
 }
 
 // A raw feed's fragment lands in the link's own `hash`.
