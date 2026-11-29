@@ -1,4 +1,5 @@
 import {
+  decodeFormPart,
   decodePercent,
   getQueryParamValues,
   isAnyOf,
@@ -76,7 +77,7 @@ export const decodeParamValue = (raw: string, plus?: PlusReading): string => {
   const isSpace = plus ? plus === 'space' : !unencodedTargetRegex.test(raw)
 
   if (isSpace) {
-    return decodePercent(raw.replaceAll('+', ' '))
+    return decodeFormPart(raw)
   }
 
   return decodePercent(raw)
