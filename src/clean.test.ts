@@ -502,6 +502,19 @@ describe('stripTrackingParams', () => {
     expect(stripTrackingParams(value, ['utm_source'])).toBe(expected)
   })
 
+  it('should read the first name after a doubled question mark', () => {
+    const value = 'https://example.com/post??utm_source=feed&id=42'
+    const expected = 'https://example.com/post?id=42'
+
+    expect(stripTrackingParams(value, ['utm_source'])).toBe(expected)
+  })
+
+  it('should keep a doubled question mark when no param is stripped', () => {
+    const value = 'https://example.com/post??ref=feed&id=42'
+
+    expect(stripTrackingParams(value, ['utm_source'])).toBe(value)
+  })
+
   it('should remove multiple matching params at once', () => {
     const value = 'https://example.com/post?utm_source=feed&utm_medium=email&id=42'
     const expected = 'https://example.com/post?id=42'
