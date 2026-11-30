@@ -27,10 +27,12 @@ type TrackingMatcher = {
   entries: Array<TrackingEntry>
 }
 
-// The hostname without `www.`, as a value test sees it, and the url an entry's hosts match.
+// The hostname without `www.`, as a value test sees it, the url an entry's hosts match, and each
+// hosts list's answer for that url.
 type PairHost = {
   host: string
   url: URL | undefined
+  hostMatches: Map<RegExp | ReadonlyArray<string>, boolean>
 }
 
 type QueryPair = [name: string, value: string]
@@ -105,11 +107,16 @@ const isPairHostOf = (pairHost: PairHost, hosts: RegExp | ReadonlyArray<string>)
     return false
   }
 
-  if (isHostOf(pairHost.url, hosts)) {
-    return true
+  let isMatch = pairHost.hostMatches.get(hosts)
+
+  if (isMatch === undefined) {
+    isMatch =
+      isHostOf(pairHost.url, hosts) ||
+      (hosts instanceof RegExp && matchesPattern(pairHost.host, hosts))
+    pairHost.hostMatches.set(hosts, isMatch)
   }
 
-  return hosts instanceof RegExp && matchesPattern(pairHost.host, hosts)
+  return isMatch
 }
 
 const matchesEntry = (
@@ -142,7 +149,7 @@ const matchesEntry = (
 }
 
 const getPairHost = (url: URL): PairHost => {
-  return { host: stripWww(normalizeHost(url.hostname)), url }
+  return { host: stripWww(normalizeHost(url.hostname)), url, hostMatches: new Map() }
 }
 
 // A query pair decoded as `URLSearchParams` decodes it, except that an escape that is not UTF-8,
@@ -575,7 +582,7 @@ export const isTrackingParam = (
   const url = parseUrl(`https://${hostname}`)
   const pairHost: PairHost = url
     ? getPairHost(url)
-    : { host: stripWww(normalizeHost(hostname)), url: undefined }
+    : { host: stripWww(normalizeHost(hostname)), url: undefined, hostMatches: new Map() }
 
   return isTrackedPair(matcher, name.toLowerCase(), value ?? '', pairHost)
 }
