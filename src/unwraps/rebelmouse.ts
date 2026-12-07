@@ -1,19 +1,17 @@
-import { encodePathSegment, getQueryParam, isAnyOf, isHostOf, isHttpUrl, parseUrl } from 'trousse'
+import { encodePathSegment, getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const playerPath = '/res/scraper/embed/'
 const tweetPath = '/res/community/twitter_embed/'
-const scriptHosts = ['cdn.jwplayer.com', 'content.jwplatform.com'] // JW Player
 
 const digitsRegex = /^\d+$/
 
-// The frame writes `jwplayer_video_url` into a script tag on the publisher's own host, so only a
-// JW Player script is let through. It names the script with or without its scheme.
+// The frame writes `jwplayer_video_url` into a script tag on the publisher's own host. It names
+// the script with or without its scheme, and a path alone would name the publisher's own script.
 const readScriptTarget = (url: URL): string | undefined => {
   const target = readParamTarget(url, 'jwplayer_video_url')
-  const script = parseUrl(target, url)
 
-  if (!target || !script || !isHostOf(script, scriptHosts)) {
+  if (!target || !isHttpUrl(target.startsWith('//') ? `https:${target}` : target)) {
     return
   }
 

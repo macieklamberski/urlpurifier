@@ -66,20 +66,13 @@ describe('unwrapRebelmouse', () => {
     expect(unwrapRebelmouse(value)).toBe(expected)
   })
 
-  it('should return undefined for a script outside JW Player in jwplayer_video_url', () => {
+  it('should unwrap a script on any host in jwplayer_video_url', () => {
     const value = new URL(
       'https://www.example.com/res/scraper/embed/?jwplayer_video_url=https%3A%2F%2Fexample.org%2Fplayers%2FVJuVAhyj-4mfZ1NcF.js',
     )
+    const expected = 'https://example.org/players/VJuVAhyj-4mfZ1NcF.js'
 
-    expect(unwrapRebelmouse(value)).toBeUndefined()
-  })
-
-  it('should return undefined for a JW Player lookalike host in jwplayer_video_url', () => {
-    const value = new URL(
-      'https://www.example.com/res/scraper/embed/?jwplayer_video_url=https%3A%2F%2Fcontent.jwplatform.com.example.org%2Fplayers%2FVJuVAhyj-4mfZ1NcF.js',
-    )
-
-    expect(unwrapRebelmouse(value)).toBeUndefined()
+    expect(unwrapRebelmouse(value)).toBe(expected)
   })
 
   it('should return undefined for a script that is not http in jwplayer_video_url', () => {
