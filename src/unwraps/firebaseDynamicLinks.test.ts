@@ -29,11 +29,11 @@ describe('unwrapFirebaseDynamicLinks', () => {
     expect(unwrapFirebaseDynamicLinks(value)).toBeUndefined()
   })
 
-  it('should prefer ofl over link when both are present', () => {
+  it('should prefer link over ofl when both are present', () => {
     const value = new URL(
       'https://example.page.link/?link=https%3A%2F%2Fexample.com%2Fcanonical&ofl=https%3A%2F%2Fexample.com%2Ffallback',
     )
-    const expected = 'https://example.com/fallback'
+    const expected = 'https://example.com/canonical'
 
     expect(unwrapFirebaseDynamicLinks(value)).toBe(expected)
   })
