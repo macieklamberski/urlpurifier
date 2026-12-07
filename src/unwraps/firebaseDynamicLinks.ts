@@ -2,9 +2,10 @@ import { createQueryUnwrapper, createUnwrapper, isFoldedHostOf } from '../utils.
 
 const appPathRegex = /^\/app\/[\w-]+$/i
 
-// A desktop browser gets `ofl` when present and `link` otherwise.
+// `link` is the deep link the creator set. `ofl` is a desktop fallback page, which can be a
+// generic landing page in place of the linked one, so it is read only when `link` is absent.
 // See: https://firebase.google.com/docs/dynamic-links/create-manually.
-const params = ['ofl', 'link']
+const params = ['link', 'ofl']
 
 const shortenerHosts = 'goo.gl'
 
