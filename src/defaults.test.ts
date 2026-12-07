@@ -184,7 +184,7 @@ describe('unwrapper categories', () => {
     const placed: Array<unknown> = categories.flat()
     const unplaced = exportedUnwrappers.filter(([, unwrapper]) => !placed.includes(unwrapper))
 
-    expect(unplaced.map(([name]) => name)).toEqual([])
+    expect(unplaced.map(([name]) => name)).toHaveLength(0)
   })
 
   it('should place no unwrapper in two categories', () => {
