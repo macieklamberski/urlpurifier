@@ -459,6 +459,7 @@ import { unwrapWordpressEmail } from './unwraps/wordpressEmail.js'
 import { unwrapWordpressGo2 } from './unwraps/wordpressGo2.js'
 import { unwrapWordpressOembed } from './unwraps/wordpressOembed.js'
 import { unwrapWorldNomads } from './unwraps/worldNomads.js'
+import { unwrapWpcomWidgets } from './unwraps/wpcomWidgets.js'
 import { unwrapWpPoczta } from './unwraps/wpPoczta.js'
 import { unwrapWykop } from './unwraps/wykop.js'
 import { unwrapXengentr } from './unwraps/xengentr.js'
@@ -988,6 +989,7 @@ export const embedProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapEmbedly,
   unwrapIframely,
   unwrapRebelmouse,
+  unwrapWpcomWidgets,
 ]
 
 // Embed APIs, endpoints that return data about a page: unwrapping returns the page, not the data

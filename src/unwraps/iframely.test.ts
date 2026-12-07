@@ -20,6 +20,15 @@ describe('unwrapIframely', () => {
     expect(unwrapIframely(value)).toBe(expected)
   })
 
+  it('should extract the page on the if-cdn.com host', () => {
+    const value = new URL(
+      'https://if-cdn.com/api/iframe?url=https%3A%2F%2Fizc.ba%2Fchat%2Findex.php&key=a68bac8b6624d46b6d0ba46e5b3f8971',
+    )
+    const expected = 'https://izc.ba/chat/index.php'
+
+    expect(unwrapIframely(value)).toBe(expected)
+  })
+
   it('should return undefined without a url param', () => {
     const value = new URL('https://cdn.iframe.ly/api/iframe?key=a91f6c63822d2172297a7435cae7a9eb')
 
