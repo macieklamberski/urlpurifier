@@ -4,9 +4,9 @@ import { unwrapWpcomWidgets } from './wpcomWidgets.js'
 describe('unwrapWpcomWidgets', () => {
   it('should extract the player from the src param', () => {
     const value = new URL(
-      'https://wpcomwidgets.com/?src=http%3A%2F%2Fwww.youtube.com%2Fv%2FdQw4w9WgXcQ&width=480&height=270',
+      'https://wpcomwidgets.com/?src=http%3A%2F%2Fwww.ivoox.com%2Fplayerivoox_ee_2247176_1.html&width=240&height=133&_tag=gigya&_hash=f30f7ad3d17720d696603b7ddd11c85b',
     )
-    const expected = 'http://www.youtube.com/v/dQw4w9WgXcQ'
+    const expected = 'http://www.ivoox.com/playerivoox_ee_2247176_1.html'
 
     expect(unwrapWpcomWidgets(value)).toBe(expected)
   })
@@ -32,9 +32,9 @@ describe('unwrapWpcomWidgets', () => {
 
   it('should extract the player when flashvars is empty', () => {
     const value = new URL(
-      'https://wpcomwidgets.com/?src=http%3A%2F%2Fwww.dailymotion.com%2Fswf%2Fxbg25m&flashvars=&width=480',
+      'https://wpcomwidgets.com/?src=http%3A%2F%2Fwww.ivoox.com%2Fplayerivoox_ee_2247176_1.html&flashvars=&width=240&height=133&_tag=gigya&_hash=f30f7ad3d17720d696603b7ddd11c85b',
     )
-    const expected = 'http://www.dailymotion.com/swf/xbg25m'
+    const expected = 'http://www.ivoox.com/playerivoox_ee_2247176_1.html'
 
     expect(unwrapWpcomWidgets(value)).toBe(expected)
   })
@@ -42,6 +42,14 @@ describe('unwrapWpcomWidgets', () => {
   it('should return undefined when the frame carries flashvars', () => {
     const value = new URL(
       'https://wpcomwidgets.com/?width=320&height=20&src=http%3A%2F%2Fwww.example.com%2Fswf%2Fjwplayer44.swf&flashvars=file%3D3055619_stnd.mp3&_tag=gigya&_hash=668922c4d7ff8b07cf3bbcb2cb57b4b1',
+    )
+
+    expect(unwrapWpcomWidgets(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a src that is not a web url', () => {
+    const value = new URL(
+      'https://wpcomwidgets.com/?src=javascript%3Aalert(1)&width=240&height=133',
     )
 
     expect(unwrapWpcomWidgets(value)).toBeUndefined()
