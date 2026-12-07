@@ -4,6 +4,7 @@ import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './cl
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
 import type { TrackingParam, TrackingValueTest, UrlUnwrapper } from './types.js'
 import { unwrapChartable } from './unwraps/chartable.js'
+import { unwrapEmbedly } from './unwraps/embedly.js'
 import { unwrapGoogle } from './unwraps/google.js'
 import { unwrapOp3 } from './unwraps/op3.js'
 import { unwrapWebArchive } from './unwraps/webArchive.js'
@@ -378,6 +379,30 @@ describe('unwrapUrl', () => {
     const expected = 'https://example.com/page'
 
     expect(unwrapUrl(value, [unwrapWebArchive])).toBe(expected)
+  })
+
+  it('should unwrap a wrapper whose query separators are escaped once', () => {
+    const value =
+      'https://cdn.embedly.com/widgets/media.html?type=text%2Fhtml&amp;key=8ee8a2e6a8cc47aab1a5ee67f9a178e0&amp;src=https%3A%2F%2Fvideo.example.com%2Fembed%2FSU4fj_aEMVw'
+    const expected = 'https://video.example.com/embed/SU4fj_aEMVw'
+
+    expect(unwrapUrl(value, [unwrapEmbedly])).toBe(expected)
+  })
+
+  it('should unwrap a wrapper whose query separators are escaped twice', () => {
+    const value =
+      'https://cdn.embedly.com/widgets/media.html?type=text%2Fhtml&amp;amp;src=https%3A%2F%2Fvideo.example.com%2Fembed%2FSU4fj_aEMVw'
+    const expected = 'https://video.example.com/embed/SU4fj_aEMVw'
+
+    expect(unwrapUrl(value, [unwrapEmbedly])).toBe(expected)
+  })
+
+  it('should unwrap a wrapper whose query separators are a percent-encoded entity', () => {
+    const value =
+      'https://cdn.embedly.com/widgets/media.html?type=text%2Fhtml&%23038;src=https%3A%2F%2Fvideo.example.com%2Fembed%2FSU4fj_aEMVw'
+    const expected = 'https://video.example.com/embed/SU4fj_aEMVw'
+
+    expect(unwrapUrl(value, [unwrapEmbedly])).toBe(expected)
   })
 
   it('should return the target in the URL Standard serialization', () => {
@@ -815,6 +840,14 @@ describe('purifyUrl', () => {
     const options = { unwrappers: [exampleUnwrapper, nestedUnwrapper] }
 
     expect(purifyUrl(value, options)).toBe(target)
+  })
+
+  it('should unwrap a nested wrapper whose query separators are escaped twice', () => {
+    const value =
+      'https://www.google.com/url?q=https%3A%2F%2Fcdn.embedly.com%2Fwidgets%2Fmedia.html%3Ftype%3Dtext%252Fhtml%26amp%3Bamp%3Bsrc%3Dhttps%253A%252F%252Fvideo.example.com%252Fembed%252FSU4fj_aEMVw'
+    const expected = 'https://video.example.com/embed/SU4fj_aEMVw'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle, unwrapEmbedly] })).toBe(expected)
   })
 
   it('should unwrap a chain twelve wrappers deep by default', () => {
