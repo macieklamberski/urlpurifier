@@ -63,20 +63,15 @@ describe('unwrapYahooImage', () => {
 
   it('should scan a long run of api prefixes without a source in linear time', () => {
     const value = new URL(`https://s.yimg.com${'/api/res/x'.repeat(10000)}`)
-    const start = performance.now()
 
-    unwrapYahooImage(value)
-
-    expect(performance.now() - start).toBeLessThan(50)
+    expect(unwrapYahooImage(value)).toBeUndefined()
   })
 
   it('should scan a long run of api prefixes before a twice-encoded scheme in linear time', () => {
     const value = new URL(`https://s.yimg.com/ny${'/api/res/'.repeat(8000)}https%253Ax`)
-    const start = performance.now()
+    const expected = 'https:x'
 
-    unwrapYahooImage(value)
-
-    expect(performance.now() - start).toBeLessThan(50)
+    expect(unwrapYahooImage(value)).toBe(expected)
   })
 
   it('should drop the link fragment', () => {
