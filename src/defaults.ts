@@ -342,6 +342,7 @@ import { unwrapQualityClick } from './unwraps/qualityClick.js'
 import { unwrapQzoneShare } from './unwraps/qzoneShare.js'
 import { unwrapRakutenAffiliate } from './unwraps/rakutenAffiliate.js'
 import { unwrapRamblerMail } from './unwraps/ramblerMail.js'
+import { unwrapRebelmouse } from './unwraps/rebelmouse.js'
 import { unwrapRecruitics } from './unwraps/recruitics.js'
 import { unwrapRedditOut } from './unwraps/redditOut.js'
 import { unwrapRedditSubmit } from './unwraps/redditSubmit.js'
@@ -986,6 +987,7 @@ export const embedProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapDrupalOembed,
   unwrapEmbedly,
   unwrapIframely,
+  unwrapRebelmouse,
 ]
 
 // Embed APIs, endpoints that return data about a page: unwrapping returns the page, not the data
