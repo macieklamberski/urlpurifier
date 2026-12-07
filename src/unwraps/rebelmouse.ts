@@ -36,8 +36,12 @@ const readTweetTarget = (url: URL): string | undefined => {
   const id = getQueryParam(url, 'id')
   const handle = getQueryParam(url, 'screen_name')
 
-  if (!id || !handle || !digitsRegex.test(id)) {
+  if (!id || !digitsRegex.test(id)) {
     return
+  }
+
+  if (!handle) {
+    return `https://x.com/i/status/${id}`
   }
 
   return `https://x.com/${encodePathSegment(handle)}/status/${id}`
@@ -45,7 +49,8 @@ const readTweetTarget = (url: URL): string | undefined => {
 
 // RebelMouse embed frames on each publisher's own host: a player
 // (<host>/res/scraper/embed/?jwplayer_video_url=<script> or ?video_url=<player>) and a tweet
-// (<host>/res/community/twitter_embed/?id=<id>&screen_name=<handle>), unwrapped to the tweet page.
+// (<host>/res/community/twitter_embed/?id=<id>&screen_name=<handle>), unwrapped to the tweet page,
+// or to x.com/i/status/<id> when the frame has no handle.
 // Opt-in: unwrapping swaps the site's frame for the provider's player or page.
 export const unwrapRebelmouse = createUnwrapper({
   anyHost: true,

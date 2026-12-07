@@ -137,12 +137,22 @@ describe('unwrapRebelmouse', () => {
     expect(unwrapRebelmouse(value)).toBeUndefined()
   })
 
-  it('should return undefined for a tweet frame without screen_name', () => {
+  it('should compose the tweet page from id alone for a frame without screen_name', () => {
     const value = new URL(
       'https://www.example.com/res/community/twitter_embed/?id=723349244531204096',
     )
+    const expected = 'https://x.com/i/status/723349244531204096'
 
-    expect(unwrapRebelmouse(value)).toBeUndefined()
+    expect(unwrapRebelmouse(value)).toBe(expected)
+  })
+
+  it('should compose the tweet page from id alone for an empty screen_name', () => {
+    const value = new URL(
+      'https://www.example.com/res/community/twitter_embed/?screen_name=&id=723349244531204096',
+    )
+    const expected = 'https://x.com/i/status/723349244531204096'
+
+    expect(unwrapRebelmouse(value)).toBe(expected)
   })
 
   it('should return undefined for a tweet frame without id', () => {
