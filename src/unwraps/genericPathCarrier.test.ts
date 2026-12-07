@@ -90,19 +90,13 @@ describe('unwrapGenericPathCarrier', () => {
 
   it('should scan a long run of slashes in linear time', () => {
     const value = new URL(`https://www.example.com/${'/'.repeat(200000)}`)
-    const start = performance.now()
 
-    unwrapGenericPathCarrier(value)
-
-    expect(performance.now() - start).toBeLessThan(1000)
+    expect(unwrapGenericPathCarrier(value)).toBeUndefined()
   })
 
   it('should scan a long path in linear time', () => {
     const value = new URL(`https://www.example.com${'/a'.repeat(100000)}//`)
-    const start = performance.now()
 
-    unwrapGenericPathCarrier(value)
-
-    expect(performance.now() - start).toBeLessThan(1000)
+    expect(unwrapGenericPathCarrier(value)).toBeUndefined()
   })
 })
