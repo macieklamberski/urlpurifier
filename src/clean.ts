@@ -1,5 +1,6 @@
 import {
   decodeFormPart,
+  fixEscapedAmpersands,
   isAnyOf,
   isHostOf,
   isString,
@@ -482,11 +483,26 @@ const getCandidates = (
   return unwrappers.filter((unwrap) => matched.has(unwrap))
 }
 
+// A page that escapes its markup twice leaves `&amp;` in the query, so every pair after it reads as
+// `amp;{name}` and no unwrapper finds its carrier.
+const unescapeAmpersands = (url: URL): URL => {
+  const { href } = url
+  const unescaped = fixEscapedAmpersands(href)
+
+  if (unescaped === href) {
+    return url
+  }
+
+  return parseUrl(unescaped) ?? url
+}
+
 const applyUnwrappers = (
-  url: URL,
+  written: URL,
   unwrappers: ReadonlyArray<UrlUnwrapper>,
   index: UnwrapperIndex | undefined,
 ): string | undefined => {
+  const url = unescapeAmpersands(written)
+
   for (const unwrap of getCandidates(url, unwrappers, index)) {
     // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
     const target = cleanTarget(addTargetScheme(unwrap(url)?.trim()))
