@@ -365,6 +365,7 @@ import { unwrapSerendipity } from './unwraps/serendipity.js'
 import { unwrapShareaholic } from './unwraps/shareaholic.js'
 import { unwrapShareasale } from './unwraps/shareasale.js'
 import { unwrapShareit } from './unwraps/shareit.js'
+import { unwrapShareOpenly } from './unwraps/shareOpenly.js'
 import { unwrapSkimlinks } from './unwraps/skimlinks.js'
 import { unwrapSkyrock } from './unwraps/skyrock.js'
 import { unwrapSlack } from './unwraps/slack.js'
@@ -1031,6 +1032,7 @@ export const shareIntentUnwrappers: Array<UrlUnwrapper> = [
   unwrapQzoneShare,
   unwrapRedditSubmit,
   unwrapShareaholic,
+  unwrapShareOpenly,
   unwrapSlashdotBookmark,
   unwrapStumbleuponSubmit,
   unwrapTechnoratiFaves,
