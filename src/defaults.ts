@@ -176,6 +176,7 @@ import { unwrapGateSc } from './unwraps/gateSc.js'
 import { unwrapGenericCarrier } from './unwraps/genericCarrier.js'
 import { unwrapGenericPathCarrier } from './unwraps/genericPathCarrier.js'
 import { unwrapGeoriot } from './unwraps/georiot.js'
+import { unwrapGettrShare } from './unwraps/gettrShare.js'
 import { unwrapGfnLinkProxy } from './unwraps/gfnLinkProxy.js'
 import { unwrapGitee } from './unwraps/gitee.js'
 import { unwrapGlueUp } from './unwraps/glueUp.js'
@@ -1013,6 +1014,7 @@ export const shareIntentUnwrappers: Array<UrlUnwrapper> = [
   unwrapFlipboardShare,
   unwrapFriendFeed,
   unwrapGabCompose,
+  unwrapGettrShare,
   unwrapGoogleBookmarks,
   unwrapGoogleBuzz,
   unwrapGooglePlusShare,
