@@ -23,6 +23,13 @@ describe('unwrapGenericPathCarrier', () => {
     expect(unwrapGenericPathCarrier(value)).toBe(expected)
   })
 
+  it('should extract a target with a port', () => {
+    const value = new URL('https://city.example.com//www.example.org:8080/embed/MLANv9VJ5Ws')
+    const expected = 'www.example.org:8080/embed/MLANv9VJ5Ws'
+
+    expect(unwrapGenericPathCarrier(value)).toBe(expected)
+  })
+
   it('should keep the query and fragment of the target', () => {
     const value = new URL(
       'https://needlework.example.com//maps.example.org/services/constructor/1.0/js/?sid=qMkqdbHN9XKY&width=800#map',
@@ -48,6 +55,22 @@ describe('unwrapGenericPathCarrier', () => {
     expect(unwrapGenericPathCarrier(value)).toBeUndefined()
   })
 
+  it('should return undefined for a url carried after a twice-escaped scheme in the path', () => {
+    const value = new URL(
+      'https://archive.example.com/web/20200101000000/https%253A//www.example.org/post/',
+    )
+
+    expect(unwrapGenericPathCarrier(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a url carried after a later run of slashes', () => {
+    const value = new URL(
+      'https://archive.example.com/web/20200101000000/http://www.example.org//www.example.net/v/MLANv9VJ5Ws',
+    )
+
+    expect(unwrapGenericPathCarrier(value)).toBeUndefined()
+  })
+
   it('should return undefined for a url glued after markup written into the path', () => {
     const value = new URL(
       'https://www.example.com/%3Cscript%20src=%22//cdn.example.org/embed.js%22%3E%3C/script%3E',
@@ -65,6 +88,14 @@ describe('unwrapGenericPathCarrier', () => {
   it('should return undefined for a url glued after a query written into the path', () => {
     const value = new URL(
       'https://blog.example.com/2022/09/post.html&media=//cdn.example.org/img/photo.jpg',
+    )
+
+    expect(unwrapGenericPathCarrier(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a url glued after an escaped query written into the path', () => {
+    const value = new URL(
+      'https://blog.example.com/2022/09/post.html%26media%3D//cdn.example.org/img/photo.jpg',
     )
 
     expect(unwrapGenericPathCarrier(value)).toBeUndefined()
