@@ -1,5 +1,5 @@
 import { isAnyOf } from 'trousse'
-import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createUnwrapper } from '../utils.js'
 
 const carrierRegex = /[?&]url=/i
 
@@ -14,14 +14,14 @@ export const unwrapAdfocus = createUnwrapper({
       return
     }
 
-    // The target comes last and unencoded, and AdFoc.us links on to the whole raw tail, its own
-    // `&` params included.
+    // The target comes last and unencoded, and AdFoc.us links on to the whole raw tail as written,
+    // its own `&` params and escapes included. An encoded target sends it to its home page.
     const match = carrierRegex.exec(url.search)
 
     if (!match) {
       return
     }
 
-    return decodeEncodedScheme(url.search.slice(match.index + match[0].length))
+    return url.search.slice(match.index + match[0].length)
   },
 })

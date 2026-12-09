@@ -31,6 +31,16 @@ describe('unwrapAdfocus', () => {
     expect(unwrapAdfocus(value)).toBe(expected)
   })
 
+  it('should keep an escape in the target as written', () => {
+    const value = new URL(
+      'http://adfoc.us/serve/sitelinks/?id=73704&url=http://adf.ly/1686190//rg.to/file/4928967087352978dfb47e812caa5e83/GTA_San_Andreas_v1.03_Proper_%26_Ultimate_Mod.rar.html',
+    )
+    const expected =
+      'http://adf.ly/1686190//rg.to/file/4928967087352978dfb47e812caa5e83/GTA_San_Andreas_v1.03_Proper_%26_Ultimate_Mod.rar.html'
+
+    expect(unwrapAdfocus(value)).toBe(expected)
+  })
+
   it('should not read a param whose name ends in url', () => {
     const value = new URL(
       'https://adfoc.us/serve/sitelinks/?id=271228&returnurl=https://example.com/',
