@@ -39,6 +39,7 @@ import { unwrapAnonymouse } from './unwraps/anonymouse.js'
 import { unwrapAnonymTo } from './unwraps/anonymTo.js'
 import { unwrapAntennaPod } from './unwraps/antennaPod.js'
 import { unwrapAnytimePlayer } from './unwraps/anytimePlayer.js'
+import { unwrapAolImage } from './unwraps/aolImage.js'
 import { unwrapAppsflyerOnelink } from './unwraps/appsflyerOnelink.js'
 import { unwrapApptrkr } from './unwraps/apptrkr.js'
 import { unwrapArchiveToday } from './unwraps/archiveToday.js'
@@ -966,6 +967,7 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
 // Image proxies and resizers: unwrapping swaps the resized or optimized copy for the original image.
 export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapAmpCacheImage,
+  unwrapAolImage,
   unwrapBloggerImageProxy,
   unwrapBrightspot,
   unwrapCloudflareImages,
