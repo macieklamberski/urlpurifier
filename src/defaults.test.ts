@@ -134,6 +134,7 @@ describe('defaultUnwrappers', () => {
       'unwrapNicoMs',
       'unwrapNodeseek',
       'unwrapOkRu',
+      'unwrapOschina',
       'unwrapOsnova',
       'unwrapPhilpapers',
       'unwrapPinterest',
