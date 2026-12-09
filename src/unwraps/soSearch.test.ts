@@ -21,8 +21,8 @@ describe('unwrapSoSearch', () => {
   })
 
   it('should extract an unencoded target', () => {
-    const value = new URL('http://www.so.com/link?url=https://example.blogspot.com')
-    const expected = 'https://example.blogspot.com'
+    const value = new URL('http://www.so.com/link?url=https://example.com')
+    const expected = 'https://example.com'
 
     expect(unwrapSoSearch(value)).toBe(expected)
   })
@@ -41,8 +41,14 @@ describe('unwrapSoSearch', () => {
     expect(unwrapSoSearch(value)).toBeUndefined()
   })
 
+  it('should return undefined for another path with url', () => {
+    const value = new URL('https://www.so.com/links?url=http%3A%2F%2Fwww.example.org%2F')
+
+    expect(unwrapSoSearch(value)).toBeUndefined()
+  })
+
   it('should return undefined for a mobile search query', () => {
-    const value = new URL('https://m.so.com/index.php?q=https://example.blogspot.com/')
+    const value = new URL('https://m.so.com/index.php?q=https://example.com/')
 
     expect(unwrapSoSearch(value)).toBeUndefined()
   })
