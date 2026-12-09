@@ -74,6 +74,14 @@ describe('unwrapDisqusImage', () => {
     expect(unwrapDisqusImage(value)).toBeUndefined()
   })
 
+  it('should return undefined for another path carrying a source', () => {
+    const value = new URL(
+      'https://a.disquscdn.com/uploads/get?url=https%3A%2F%2Fmedia.tenor.com%2Fimages%2F7ac862a970008c0548b4ccdc76c9cc69%2Ftenor.gif&key=Sex_EIwInP4_tbOPBPEqJQ',
+    )
+
+    expect(unwrapDisqusImage(value)).toBeUndefined()
+  })
+
   it('should return undefined for the proxy path on another host', () => {
     const value = new URL(
       'https://example.com/get?url=https%3A%2F%2Fmedia.tenor.com%2Fimages%2F7ac862a970008c0548b4ccdc76c9cc69%2Ftenor.gif&key=Sex_EIwInP4_tbOPBPEqJQ',
