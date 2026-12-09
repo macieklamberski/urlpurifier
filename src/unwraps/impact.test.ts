@@ -89,6 +89,59 @@ describe('unwrapImpact', () => {
     expect(unwrapImpact(value)).toBe(expected)
   })
 
+  it('should extract the click url from the cookie-sync hop on ojrq.net', () => {
+    const value = new URL(
+      'https://www.ojrq.net/p/?return=https%3A%2F%2Fbreville.oie8.net%2Fc%2F221109%2F501677%2F8631%3FsubId1%3Dtrd-se-1447297216605300692%26sharedId%3Dtrd-se%26u%3Dhttps%253A%252F%252Fexample.com%252Fmanual.pdf%26level%3D2%26srcref%3Dhttps%253A%252F%252Fexample.org%252F&cid=8631&tpsync=yes&auth=5a768a004dd73a81',
+    )
+    const expected =
+      'https://breville.oie8.net/c/221109/501677/8631?subId1=trd-se-1447297216605300692&sharedId=trd-se&u=https%3A%2F%2Fexample.com%2Fmanual.pdf&level=2&srcref=https%3A%2F%2Fexample.org%2F'
+
+    expect(unwrapImpact(value)).toBe(expected)
+  })
+
+  it('should extract a return with a doubled scheme from the cookie-sync hop on ojrq.net', () => {
+    const value = new URL('http://www.ojrq.net/p/?return=http%3A//https://example.com%2F')
+    const expected = 'http://https://example.com/'
+
+    expect(unwrapImpact(value)).toBe(expected)
+  })
+
+  it('should return undefined for the cookie-sync path on another host', () => {
+    const value = new URL(
+      'https://example.com/p/?return=https%3A%2F%2Fshop.example.com%2Fc%2F1%2F2%2F3%3Fu%3Dhttps%253A%252F%252Fexample.org%252F',
+    )
+
+    expect(unwrapImpact(value)).toBeUndefined()
+  })
+
+  it('should return undefined when the cookie-sync path has a segment before it', () => {
+    const value = new URL(
+      'https://www.ojrq.net/x/p/?return=https%3A%2F%2Fshop.example.com%2Fc%2F1%2F2%2F3%3Fu%3Dhttps%253A%252F%252Fexample.org%252F',
+    )
+
+    expect(unwrapImpact(value)).toBeUndefined()
+  })
+
+  it('should return undefined when the cookie-sync path has a segment after it', () => {
+    const value = new URL(
+      'https://www.ojrq.net/p/x?return=https%3A%2F%2Fshop.example.com%2Fc%2F1%2F2%2F3%3Fu%3Dhttps%253A%252F%252Fexample.org%252F',
+    )
+
+    expect(unwrapImpact(value)).toBeUndefined()
+  })
+
+  it('should return undefined for u on the cookie-sync hop', () => {
+    const value = new URL('https://www.ojrq.net/p/?u=https%3A%2F%2Fexample.com%2F')
+
+    expect(unwrapImpact(value)).toBeUndefined()
+  })
+
+  it('should return undefined for return on a click path', () => {
+    const value = new URL('https://shop.example.com/c/1/2/3?return=https%3A%2F%2Fexample.org%2F')
+
+    expect(unwrapImpact(value)).toBeUndefined()
+  })
+
   it('should return undefined for a short code on another host', () => {
     const value = new URL('https://example.com/Y6oeO?u=https%3A%2F%2Fexample.org%2F')
 
