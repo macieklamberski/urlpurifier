@@ -20,6 +20,7 @@ import { unwrapAddToAny } from './unwraps/addToAny.js'
 import { unwrapAddToAnySubscribe } from './unwraps/addToAnySubscribe.js'
 import { unwrapAddToMyYahoo } from './unwraps/addToMyYahoo.js'
 import { unwrapAdfly } from './unwraps/adfly.js'
+import { unwrapAdfocus } from './unwraps/adfocus.js'
 import { unwrapAdjust } from './unwraps/adjust.js'
 import { unwrapAdmitad } from './unwraps/admitad.js'
 import { unwrapAdrecord } from './unwraps/adrecord.js'
@@ -766,6 +767,7 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapAccesstrade,
   unwrapAdcell,
   unwrapAdfly,
+  unwrapAdfocus,
   unwrapAdmitad,
   unwrapAdrecord,
   unwrapAdtraction,
