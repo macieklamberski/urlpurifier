@@ -122,6 +122,7 @@ import { unwrapDigikala } from './unwraps/digikala.js'
 import { unwrapDiigoPost } from './unwraps/diigoPost.js'
 import { unwrapDirectMail } from './unwraps/directMail.js'
 import { unwrapDisqus } from './unwraps/disqus.js'
+import { unwrapDisqusImage } from './unwraps/disqusImage.js'
 import { unwrapDmmAffiliate } from './unwraps/dmmAffiliate.js'
 import { unwrapDognet } from './unwraps/dognet.js'
 import { unwrapDouban } from './unwraps/douban.js'
@@ -981,6 +982,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapCloudflareImages,
   unwrapCloudinaryFetch,
   unwrapDevToImage,
+  unwrapDisqusImage,
   unwrapDuckduckgoImage,
   unwrapGmailImage,
   unwrapHatenaImage,
