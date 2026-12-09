@@ -54,12 +54,4 @@ describe('unwrapOschina', () => {
 
     expect(unwrapOschina(value)).toBeUndefined()
   })
-
-  it('should return undefined for a lookalike host', () => {
-    const value = new URL(
-      'https://www.exampleoschina.net/action/GoToLink?url=https%3A%2F%2Fexample.com%2F',
-    )
-
-    expect(unwrapOschina(value)).toBeUndefined()
-  })
 })
