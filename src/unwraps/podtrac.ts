@@ -9,6 +9,8 @@ const dtsPrefixRegex = /^\/(?:pts\/)?redirect\.[a-z0-9]+?(?:\.?\/|(?=https?(?::|
 const ptsPrefixRegex = /^\/pts\/redirect\.[a-z0-9]+?(?:\.?\/|(?=https?(?::|%(?:25)?3a)))/i
 const ptsQueryPathRegex = /^\/pts\/redirect\.[a-z0-9]+\/?$/i
 const httpQueryRegex = /^\?https?(?::|%(?:25)?3a)/i
+// An encoded target ends at the first raw `&` or `?`, and Podtrac passes the rest on as written.
+const rawQueryEndRegex = /[&?]/
 // The first segment on play.podtrac.com is a free-form show slug, such as `npr-510253`.
 const playPrefixRegex = /^\/[^/]*\//
 
@@ -37,7 +39,14 @@ export const unwrapPodtrac = createUnwrapper({
       ptsQueryPathRegex.test(url.pathname) &&
       httpQueryRegex.test(url.search)
     ) {
-      return decodePathTarget(url.search.slice(1))
+      const target = url.search.slice(1)
+      const end = target.search(rawQueryEndRegex)
+
+      if (end === -1) {
+        return decodePathTarget(target)
+      }
+
+      return `${decodePathTarget(target.slice(0, end))}${target.slice(end)}`
     }
 
     return readPathTarget(url, ptsPrefixRegex, 'inherit')

@@ -214,4 +214,22 @@ describe('unwrapPodtrac', () => {
       expect(unwrapPodtrac(new URL(value))).toBe(expected)
     },
   )
+
+  it('should decode an encoded target with no slash after the extension on www.podtrac.com', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3https%3A%2F%2Fexample.com%2Fepisodes%2FHopinions144.mp3',
+    )
+    const expected = 'https://example.com/episodes/Hopinions144.mp3'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
+
+  it('should keep the raw query after an encoded target in the query as written', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3?http%3A%2F%2Fexample.com%2Fpodcast%2FTREKSF_141.mp3&ref=a%26b',
+    )
+    const expected = 'http://example.com/podcast/TREKSF_141.mp3&ref=a%26b'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
 })
