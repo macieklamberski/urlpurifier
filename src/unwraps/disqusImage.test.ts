@@ -32,7 +32,7 @@ describe('unwrapDisqusImage', () => {
 
   it('should keep the query encoded in the source', () => {
     const value = new URL(
-      'http://a.disquscdn.com/get?url=https%3A%2F%2Fscontent.xx.fbcdn.net%2Fv%2Ft1.0-9%2F14705907_1794004944201501_7283338800900941562_n.jpg%3Foh%3Df78125ee4c5241f7c98215549ed16876%26oe%3D58989C6A&key=3wBh0dTlDDbf8ocitQoCPA&w=800&h=600',
+      'http://a.disquscdn.com/get?url=https%3A%2F%2Fscontent.xx.fbcdn.net%2Fv%2Ft1.0-9%2F14705907_1794004944201501_7283338800900941562_n.jpg%3Foh%3Df78125ee4c5241f7c98215549ed16876%26oe%3D58989C6A&key=3wBh0dTlDDbf8ocitQoCPA&w=800&h=394',
     )
     const expected =
       'https://scontent.xx.fbcdn.net/v/t1.0-9/14705907_1794004944201501_7283338800900941562_n.jpg?oh=f78125ee4c5241f7c98215549ed16876&oe=58989C6A'
