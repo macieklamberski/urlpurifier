@@ -41,6 +41,15 @@ describe('unwrapAdfocus', () => {
     expect(unwrapAdfocus(value)).toBe(expected)
   })
 
+  it('should decode a target with an encoded scheme', () => {
+    const value = new URL(
+      'https://adfoc.us/serve/sitelinks/?id=271228&url=https%3A%2F%2Fmaven.minecraftforge.net%2F',
+    )
+    const expected = 'https://maven.minecraftforge.net/'
+
+    expect(unwrapAdfocus(value)).toBe(expected)
+  })
+
   it('should not read a param whose name ends in url', () => {
     const value = new URL(
       'https://adfoc.us/serve/sitelinks/?id=271228&returnurl=https://example.com/',
