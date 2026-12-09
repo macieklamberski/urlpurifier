@@ -3,7 +3,7 @@ import { createUnwrapper } from '../utils.js'
 
 const trackPrefixRegex = /^\/track\/[a-z0-9]+\//i
 // Without an id, only a target that keeps its scheme can be told from an id.
-const noIdPrefixRegex = /^\/track\/(?=https?:\/)/i
+const noIdPrefixRegex = /^\/track\/(?=https?(?::|%(?:25)?3a))/i
 
 // Chartable download measurement prefix (chtbl.com/track/<id>/<target> and
 // chrt.fm/track/<id>/<target>), where the target often drops its scheme, and the same prefix

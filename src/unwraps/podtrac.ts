@@ -1,14 +1,14 @@
-import { readPathTarget } from '../pathTarget.js'
+import { decodePathTarget, readPathTarget } from '../pathTarget.js'
 import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 const ptsHosts = ['podtrac.com', 'podtrac.net']
 
 // Feeds also write a stray dot after the extension, `redirect.mp3./<target>`, or no slash before
 // a target with a scheme, `redirect.mp3https://<target>`. Podtrac forwards both.
-const dtsPrefixRegex = /^\/(?:pts\/)?redirect\.[a-z0-9]+?(?:\.?\/|(?=https?:))/i
-const ptsPrefixRegex = /^\/pts\/redirect\.[a-z0-9]+?(?:\.?\/|(?=https?:))/i
+const dtsPrefixRegex = /^\/(?:pts\/)?redirect\.[a-z0-9]+?(?:\.?\/|(?=https?(?::|%(?:25)?3a)))/i
+const ptsPrefixRegex = /^\/pts\/redirect\.[a-z0-9]+?(?:\.?\/|(?=https?(?::|%(?:25)?3a)))/i
 const ptsQueryPathRegex = /^\/pts\/redirect\.[a-z0-9]+\/?$/i
-const httpQueryRegex = /^\?https?:/i
+const httpQueryRegex = /^\?https?(?::|%(?:25)?3a)/i
 // The first segment on play.podtrac.com is a free-form show slug, such as `npr-510253`.
 const playPrefixRegex = /^\/[^/]*\//
 
@@ -37,7 +37,7 @@ export const unwrapPodtrac = createUnwrapper({
       ptsQueryPathRegex.test(url.pathname) &&
       httpQueryRegex.test(url.search)
     ) {
-      return url.search.slice(1)
+      return decodePathTarget(url.search.slice(1))
     }
 
     return readPathTarget(url, ptsPrefixRegex, 'inherit')

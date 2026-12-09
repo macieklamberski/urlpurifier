@@ -76,4 +76,16 @@ describe('unwrapSubscribeByEmail', () => {
 
     expect(unwrapSubscribeByEmail(value)).toBeUndefined()
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedValues = [
+    'http://subscribebyemail.com/https%3A%2F%2Fexample.com%2Frss',
+    'http://subscribebyemail.com/https%253A%252F%252Fexample.com%252Frss',
+  ]
+
+  it.each(encodedValues)('should decode an encoded feed in %s', (value) => {
+    const expected = 'https://example.com/rss'
+
+    expect(unwrapSubscribeByEmail(new URL(value))).toBe(expected)
+  })
 })

@@ -76,4 +76,16 @@ describe('unwrapSymplicity', () => {
 
     expect(unwrapSymplicity(value)).toBeUndefined()
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedValues = [
+    'https://ct.symplicity.com/t/wrn/c0b32e76349e84a5810df0fc84add962/3447045299/realurl=https%3A%2F%2Fwww.example.gov%2Fnews%2Fpress-releases%2Fhearing',
+    'https://ct.symplicity.com/t/wrn/c0b32e76349e84a5810df0fc84add962/3447045299/realurl=https%253A%252F%252Fwww.example.gov%252Fnews%252Fpress-releases%252Fhearing',
+  ]
+
+  it.each(encodedValues)('should decode an encoded target in %s', (value) => {
+    const expected = 'https://www.example.gov/news/press-releases/hearing'
+
+    expect(unwrapSymplicity(new URL(value))).toBe(expected)
+  })
 })

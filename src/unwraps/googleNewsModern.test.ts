@@ -133,4 +133,17 @@ describe('unwrapGoogleNewsModern', () => {
 
     expect(unwrapGoogleNewsModern(value)).toBe(expected)
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedTargets = [
+    'https%3A%2F%2Fexample.com%2Farticle',
+    'https%253A%252F%252Fexample.com%252Farticle',
+  ]
+
+  it.each(encodedTargets)('should decode the encoded target %s', (target) => {
+    const value = new URL(`https://news.google.com/articles/${buildArticleId(target)}`)
+    const expected = 'https://example.com/article'
+
+    expect(unwrapGoogleNewsModern(value)).toBe(expected)
+  })
 })

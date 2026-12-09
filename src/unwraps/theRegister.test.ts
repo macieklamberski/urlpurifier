@@ -78,4 +78,25 @@ describe('unwrapTheRegister', () => {
 
     expect(unwrapTheRegister(value)).toBe(expected)
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedValues = [
+    'https://go.theregister.com/feed/https%3A%2F%2Fwww.theregister.com%2F2024%2F03%2F08%2Fmicrosoft_confirms_russian_spies_stole%2F',
+    'https://go.theregister.com/feed/https%253A%252F%252Fwww.theregister.com%252F2024%252F03%252F08%252Fmicrosoft_confirms_russian_spies_stole%252F',
+  ]
+
+  it.each(encodedValues)('should decode an encoded target in %s', (value) => {
+    const expected =
+      'https://www.theregister.com/2024/03/08/microsoft_confirms_russian_spies_stole/'
+
+    expect(unwrapTheRegister(new URL(value))).toBe(expected)
+  })
+
+  it('should return undefined for an encoded target without a scheme', () => {
+    const value = new URL(
+      'https://go.theregister.com/feed/www.theregister.com%2F2024%2F03%2F08%2Fmicrosoft_confirms_russian_spies_stole%2F',
+    )
+
+    expect(unwrapTheRegister(value)).toBeUndefined()
+  })
 })

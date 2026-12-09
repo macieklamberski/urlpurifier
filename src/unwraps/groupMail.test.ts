@@ -57,4 +57,16 @@ describe('unwrapGroupMail', () => {
 
     expect(unwrapGroupMail(value)).toBe(expected)
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedValues = [
+    'http://lnk.ie/100BX/e=member@example.org/https%3A%2F%2Fwww.example.com%2Fp%2Frp927%2F',
+    'http://lnk.ie/100BX/e=member@example.org/https%253A%252F%252Fwww.example.com%252Fp%252Frp927%252F',
+  ]
+
+  it.each(encodedValues)('should decode an encoded target in %s', (value) => {
+    const expected = 'https://www.example.com/p/rp927/'
+
+    expect(unwrapGroupMail(new URL(value))).toBe(expected)
+  })
 })

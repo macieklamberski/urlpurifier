@@ -1,7 +1,7 @@
 import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
 
-const pathRegex = /^\/[A-Za-z0-9]+\/e=[^/]*\/(?<target>https?:(?:\/|%2f).*)$/i
+const pathRegex = /^\/[A-Za-z0-9]+\/e=[^/]*\/(?<target>https?(?::|%(?:25)?3a).*)$/i
 
 // GroupMail email click tracker (lnk.ie/<code>/e=<recipient email>/<target>). The target's own
 // query and fragment are the url's.

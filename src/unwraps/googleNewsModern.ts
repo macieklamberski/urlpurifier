@@ -1,11 +1,12 @@
 import { decodeBase64UrlBinary } from 'trousse'
+import { decodePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
 
 const articleIdRegex = /^\/(?:__i\/rss\/rd\/|rss\/)?articles\/(?<id>[\w-]+)$/i
 // Protobuf framing around the destination URL: 0x08 0x13 + length-prefixed
 // string, terminated by 0xd2 0x01. Control bytes are part of the protocol.
 // biome-ignore lint/suspicious/noControlCharactersInRegex: protobuf framing bytes
-const protobufFramingRegex = /\x08\x13".+?(?<target>https?:\/\/[^\xd2]+)\xd2\x01/
+const protobufFramingRegex = /\x08\x13".+?(?<target>https?(?::|%(?:25)?3[aA])[^\xd2]+)\xd2\x01/
 
 // Google News modern article URLs (news.google.com/articles/<base64>, /rss/articles/<base64>, or
 // the RSS redirect /__i/rss/rd/articles/<base64>). The article id is a base64url-encoded protobuf
@@ -29,7 +30,7 @@ export const unwrapGoogleNewsModern = createUnwrapper({
     const target = protobufFramingRegex.exec(decoded)?.groups?.target
 
     if (target) {
-      return target
+      return decodePathTarget(target)
     }
   },
 })

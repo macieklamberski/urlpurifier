@@ -86,4 +86,16 @@ describe('unwrapMailstat', () => {
 
     expect(unwrapMailstat(value)).toBeUndefined()
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedValues = [
+    'https://mailstat.us/tr/t/vl6g8n5iko528ta4/1m/https%3A%2F%2Fwww.example.com%2Fpage',
+    'https://mailstat.us/tr/t/vl6g8n5iko528ta4/1m/https%253A%252F%252Fwww.example.com%252Fpage',
+  ]
+
+  it.each(encodedValues)('should decode an encoded target in %s', (value) => {
+    const expected = 'https://www.example.com/page'
+
+    expect(unwrapMailstat(new URL(value))).toBe(expected)
+  })
 })
