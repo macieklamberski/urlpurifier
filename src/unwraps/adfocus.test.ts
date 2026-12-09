@@ -22,6 +22,23 @@ describe('unwrapAdfocus', () => {
     expect(unwrapAdfocus(value)).toBe(expected)
   })
 
+  it('should keep the target query that follows the url param', () => {
+    const value = new URL(
+      'http://adfoc.us/serve/sitelinks/?id=98901&url=https://play.google.com/store/search?q=Pandora&c=apps',
+    )
+    const expected = 'https://play.google.com/store/search?q=Pandora&c=apps'
+
+    expect(unwrapAdfocus(value)).toBe(expected)
+  })
+
+  it('should not read a param whose name ends in url', () => {
+    const value = new URL(
+      'https://adfoc.us/serve/sitelinks/?id=271228&returnurl=https://example.com/',
+    )
+
+    expect(unwrapAdfocus(value)).toBeUndefined()
+  })
+
   it('should return undefined when url param is missing', () => {
     const value = new URL('https://adfoc.us/serve/sitelinks/?id=271228')
 
