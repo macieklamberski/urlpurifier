@@ -375,6 +375,7 @@ import { unwrapSmartAdserver } from './unwraps/smartAdserver.js'
 import { unwrapSmartredirect } from './unwraps/smartredirect.js'
 import { unwrapSmry } from './unwraps/smry.js'
 import { unwrapSophos } from './unwraps/sophos.js'
+import { unwrapSoSearch } from './unwraps/soSearch.js'
 import { unwrapSoundcloud } from './unwraps/soundcloud.js'
 import { unwrapSoundOn } from './unwraps/soundOn.js'
 import { unwrapSoundstack } from './unwraps/soundstack.js'
@@ -546,6 +547,7 @@ export const searchClickUnwrappers: Array<UrlUnwrapper> = [
   unwrapGoogleScholar,
   unwrapHirkereso,
   unwrapInfospace,
+  unwrapSoSearch,
   unwrapYahooJapan,
   unwrapYahooSearch,
   unwrapZemanta,
