@@ -147,6 +147,7 @@ describe('defaultUnwrappers', () => {
       'unwrapSegmentfault',
       'unwrapSkyrock',
       'unwrapSlack',
+      'unwrapSoSearch',
       'unwrapSoundcloud',
       'unwrapSspai',
       'unwrapSteamLinkfilter',
