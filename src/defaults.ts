@@ -80,6 +80,7 @@ import { unwrapBuybox } from './unwraps/buybox.js'
 import { unwrapBuzzstream } from './unwraps/buzzstream.js'
 import { unwrapBytedance } from './unwraps/bytedance.js'
 import { unwrapCake } from './unwraps/cake.js'
+import { unwrapCaLegislature } from './unwraps/caLegislature.js'
 import { unwrapCalendly } from './unwraps/calendly.js'
 import { unwrapCanva } from './unwraps/canva.js'
 import { unwrapCastPlus } from './unwraps/castPlus.js'
@@ -698,6 +699,7 @@ export const emailTrackingUnwrappers: Array<UrlUnwrapper> = [
   unwrapAugure,
   unwrapBananatag,
   unwrapBuzzstream,
+  unwrapCaLegislature,
   unwrapClevercomm,
   unwrapCloudhq,
   unwrapCloze,
