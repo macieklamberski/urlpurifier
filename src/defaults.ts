@@ -302,6 +302,7 @@ import { unwrapOkRu } from './unwraps/okRu.js'
 import { unwrapOkShare } from './unwraps/okShare.js'
 import { unwrapOp3 } from './unwraps/op3.js'
 import { unwrapOrkut } from './unwraps/orkut.js'
+import { unwrapOschina } from './unwraps/oschina.js'
 import { unwrapOsnova } from './unwraps/osnova.js'
 import { unwrapOutlookSafelinks } from './unwraps/outlookSafelinks.js'
 import { unwrapOutlookWebAccess } from './unwraps/outlookWebAccess.js'
@@ -607,6 +608,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapNicoMs,
   unwrapNodeseek,
   unwrapOkRu,
+  unwrapOschina,
   unwrapOsnova,
   unwrapPhilpapers,
   unwrapPinterest,
