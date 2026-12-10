@@ -25,6 +25,7 @@ import {
   type Pattern,
   pageExtensions,
   parseUrl,
+  repairUrl,
   resolveUrl,
   stripWww,
   subtitleExtensions,
@@ -300,7 +301,7 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
-// The url repair, trousse's `resolveUrl`, of a target, retried with `https://` in front when a
+// The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://` in front when a
 // target whose host is written dotted but with no scheme fails, as `%20www.example.com/ep.mp3` or
 // `www.example.com:/ep.mp3` do. A repair that carries userinfo or keeps a junk host is no target:
 // not a hostname such as `,ccam.cc`, no dot between two labels, or a file extension. A title
@@ -313,7 +314,7 @@ export const repairTarget = (target: string): string | undefined => {
       return
     }
 
-    const retried = parseUrl(resolveUrl(`https://${target}`))
+    const retried = parseUrl(resolveUrl(repairUrl(`https://${target}`)))
 
     // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
     if (!retried || isIpAddress(retried.hostname)) {
@@ -323,7 +324,7 @@ export const repairTarget = (target: string): string | undefined => {
     return retried.href
   }
 
-  const repaired = resolveUrl(target) ?? retryBehindHttps()
+  const repaired = resolveUrl(repairUrl(target)) ?? retryBehindHttps()
   const parsed = parseUrl(repaired)
 
   if (!repaired || !parsed) {

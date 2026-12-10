@@ -1,4 +1,4 @@
-import { resolveUrl } from 'trousse'
+import { parseUrl, repairUrl, resolveUrl } from 'trousse'
 import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper, encodedSchemePattern } from '../utils.js'
 
@@ -17,7 +17,8 @@ export const unwrapCloudflareImages = createUnwrapper({
     const image = imagePathRegex.exec(url.pathname)?.groups?.source
 
     if (image) {
-      return resolveUrl(resolvePathTarget(url, image), url.origin)
+      return parseUrl(resolveUrl(repairUrl(resolvePathTarget(url, image), url.origin), url.origin))
+        ?.href
     }
 
     const plain = plainPathRegex.exec(url.pathname)?.groups?.source
