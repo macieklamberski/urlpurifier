@@ -1,22 +1,11 @@
-import { isAnyOf, isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 // Jive community external link redirect (<community host>/external-link.jspa?url=<target>). Each
 // community runs on its own host, so the exact path and an http `url` are the guard, not the host.
-export const unwrapJive = createUnwrapper({
+export const unwrapJive = createQueryUnwrapper({
   anyHost: true,
   lastSegment: 'external-link.jspa',
-  unwrap: (url) => {
-    if (!isAnyOf(url.pathname, '/external-link.jspa')) {
-      return
-    }
-
-    const target = readParamTarget(url, 'url')
-
-    if (!target || !isHttpUrl(target)) {
-      return
-    }
-
-    return target
-  },
+  path: '/external-link.jspa',
+  params: 'url',
+  requireHttp: true,
 })

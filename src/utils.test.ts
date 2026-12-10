@@ -187,6 +187,53 @@ describe('createQueryUnwrapper', () => {
     })
   })
 
+  describe('requireHttp', () => {
+    const extract = createQueryUnwrapper({
+      anyHost: true,
+      params: ['url', 'fallback'],
+      requireHttp: true,
+    })
+
+    it('should skip a value without a scheme for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=www.example.com/page&fallback=https://example.com/app',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return undefined when no value has an http scheme', () => {
+      const value = new URL('https://redirect.example.com/?url=www.example.com/page')
+
+      expect(extract(value)).toBeUndefined()
+    })
+
+    it('should count a value with an encoded https scheme', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=www.example.com/page&fallback=https%253A%252F%252Fexample.com%252Fapp',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should skip a decoded value without a scheme for the next param', () => {
+      const extract = createQueryUnwrapper({
+        anyHost: true,
+        params: ['url', 'fallback'],
+        decode: decodeBase64,
+        requireHttp: true,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?url=d3d3LmV4YW1wbGUuY29tL3BhZ2U=&fallback=aHR0cHM6Ly9leGFtcGxlLmNvbS9hcHA=',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+  })
+
   it('should match hosts given as an array', () => {
     const extract = createQueryUnwrapper({
       hosts: ['a.example.com', 'b.example.com'],

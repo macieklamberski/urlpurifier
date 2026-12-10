@@ -1,5 +1,5 @@
-import { decodeBase64, isHttpUrl } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
+import { decodeBase64 } from 'trousse'
+import { createQueryUnwrapper } from '../utils.js'
 
 // The blog home, or a WordPress install under up to two path segments, such as /blog/.
 const pathRegex = /^\/(?:[^/]+\/){0,2}$/
@@ -8,17 +8,10 @@ const pathRegex = /^\/(?:[^/]+\/){0,2}$/
 // (<blog home>/?feed-stats-url=<base64 target>&feed-stats-url-post-id=<id>). Each blog runs the
 // plugin on its own host.
 // Opt-in: unwrapping removes the site's count of which links get clicked.
-export const unwrapFeedStatistics = createUnwrapper({
+export const unwrapFeedStatistics = createQueryUnwrapper({
   anyHost: true,
-  unwrap: (url) => {
-    if (!pathRegex.test(url.pathname)) {
-      return
-    }
-
-    const target = readDecodedParamTarget(url, 'feed-stats-url', decodeBase64)
-
-    if (target && isHttpUrl(target)) {
-      return target
-    }
-  },
+  path: pathRegex,
+  params: 'feed-stats-url',
+  decode: decodeBase64,
+  requireHttp: true,
 })

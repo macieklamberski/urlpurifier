@@ -15,6 +15,7 @@ import {
   isHostname,
   isHostOf,
   isHostOrSubdomainOf,
+  isHttpUrl,
   isIpAddress,
   isString,
   isSubdomainOf,
@@ -97,6 +98,7 @@ export type QueryUnwrapperConfig = UnwrapperBaseConfig &
     path?: string | RegExp | ReadonlyArray<string>
     params: string | ReadonlyArray<string>
     index?: number // The value of a repeated param to read, such as -1 for the last
+    requireHttp?: boolean // A value counts only when it parses as an http url, before any repair
   }
 
 // A regex source a module joins into its own regex with `new RegExp`: an http scheme with its
@@ -652,9 +654,11 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
 // on `path` when given: an exact path or a list, compared in any case, or a regex. A value the
 // readers skip, such as an app's own `myapp://open`, a relative path such as `/local/page` or a
 // title, moves on to the next param. A host with no scheme, or with a port as `example.com:8080/`,
-// is repaired.
+// is repaired, unless `requireHttp` is set: then a value moves on unless it already parses as an
+// http url, as `isHttpUrl` reads it, which an `anyHost` module needs to tell its carrier from
+// another site's param.
 export const createQueryUnwrapper = (config: QueryUnwrapperConfig): UrlUnwrapper => {
-  const { path, params, index, decode, plus, ...options } = config
+  const { path, params, index, decode, plus, requireHttp, ...options } = config
 
   const isOnPath = (url: URL): boolean => {
     if (!path) {
@@ -681,9 +685,11 @@ export const createQueryUnwrapper = (config: QueryUnwrapperConfig): UrlUnwrapper
           ? readDecodedParamTarget(url, param, decode, { index })
           : readParamTarget(url, param, { index, plus })
 
-        if (target) {
-          return target
+        if (!target || (requireHttp && !isHttpUrl(target))) {
+          continue
         }
+
+        return target
       }
     },
   })

@@ -1,5 +1,4 @@
-import { isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const pathRegex = /^(?:\/[^/]+)*\/applications\/core\/interface\/imageproxy\/imageproxy\.php$/i
 
@@ -9,21 +8,11 @@ const pathRegex = /^(?:\/[^/]+)*\/applications\/core\/interface\/imageproxy\/ima
 // and an http `img` are the guard, not the host. The `key` only lets the community's own proxy
 // fetch the source.
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
-export const unwrapInvisionImageProxy = createUnwrapper({
+export const unwrapInvisionImageProxy = createQueryUnwrapper({
   anyHost: true,
   lastSegment: 'imageproxy.php',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
-    if (!pathRegex.test(url.pathname)) {
-      return
-    }
-
-    const source = readParamTarget(url, 'img')
-
-    if (!source || !isHttpUrl(source)) {
-      return
-    }
-
-    return source
-  },
+  path: pathRegex,
+  params: 'img',
+  requireHttp: true,
 })
