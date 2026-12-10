@@ -175,6 +175,17 @@ A value still encoded after one decode, starting with an encoded scheme such as 
 
 The target takes the link's fragment as `createUnwrapper` describes, so `example.com/out?target=https://example.org/guide#install` gives `https://example.org/guide#install`.
 
+A service that runs its redirect on several hosts or paths, each with its own param, takes them as `shapes`. Each shape is the config above without `ignoreLinkFragment`, which applies to the whole unwrapper. Shapes are tried in order, and the first target wins:
+
+```typescript
+const unwrapExample = createQueryUnwrapper({
+  shapes: [
+    { hosts: 'click.example.com', path: '/out', params: 'url' },
+    { hosts: 'legacy.example.com', path: '/redirect.php', params: 'dest' },
+  ],
+})
+```
+
 `createParamExtractor` and `ParamExtractorConfig`, the names before 3.0, still work. Both are deprecated, removed in 4.0.0.
 
 ### `createPathUnwrapper(config)`

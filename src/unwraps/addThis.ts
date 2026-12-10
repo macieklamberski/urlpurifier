@@ -1,31 +1,17 @@
-import { isAnyOf } from 'trousse'
-import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
-
-const bookmarkHosts = ['addthis.com']
-const apiHosts = ['api.addthis.com']
-
-const offerPathRegex = /^\/oexchange\/0\.8\/(?:forward\/[^/]+\/)?offer$/i
-
-const isCarrierPath = (url: URL): boolean => {
-  if (isFoldedHostOf(url, bookmarkHosts)) {
-    return isAnyOf(url.pathname, '/bookmark.php')
-  }
-
-  return offerPathRegex.test(url.pathname)
-}
+import { createQueryUnwrapper } from '../utils.js'
 
 // AddThis share links (www.addthis.com/bookmark.php?url=<page>, api.addthis.com/oexchange/0.8/
 // offer?url= and /forward/<service>/offer?url=).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
-export const unwrapAddThis = createUnwrapper({
-  hosts: [...bookmarkHosts, ...apiHosts],
+export const unwrapAddThis = createQueryUnwrapper({
   ignoreLinkFragment: true,
-  unwrap: (url) => {
-    if (!isCarrierPath(url)) {
-      return
-    }
-
-    // The `title=` and `description=` beside it are free text, even when they hold only a url.
-    return readParamTarget(url, 'url')
-  },
+  // The `title=` and `description=` beside it are free text, even when they hold only a url.
+  shapes: [
+    { hosts: 'addthis.com', path: '/bookmark.php', params: 'url' },
+    {
+      hosts: 'api.addthis.com',
+      path: /^\/oexchange\/0\.8\/(?:forward\/[^/]+\/)?offer$/i,
+      params: 'url',
+    },
+  ],
 })

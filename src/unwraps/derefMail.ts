@@ -1,5 +1,4 @@
-import { isAnyOf } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const hosts = [
   'deref-1und1.de',
@@ -29,54 +28,21 @@ const lightmailerHosts = ['lightmailer.mail.com', 'lightmailer-bs.gmx.net']
 const pathRegex = /^\/mail\/client\/(?:[\w-]+\/)?dereferrer\/$/i
 const lightmailerPathRegex = /^\/[\w-]+\/deref\/$/i
 
-// The older GMX dereferrer (service.gmx.net/de/cgi/derefer?TYPE=3&DEST=<target>).
-const extractLegacy = createQueryUnwrapper({
-  hosts: 'service.gmx.net',
-  path: '/de/cgi/derefer',
-  params: ['DEST'],
-})
-
-// The leaving page on mail.com and GMX (service.mail.com/dereferrer/?target=<target>, also on
-// [www.]gmx.com and [www.]gmx.es).
-const extractLeaving = createQueryUnwrapper({
-  hosts: ['service.mail.com', 'gmx.com', 'gmx.es'],
-  path: '/dereferrer/',
-  params: ['target'],
-})
-
-// The United Internet leaving page ([www.]ui-deref.de/r/?to=<target>).
-const extractUiDeref = createQueryUnwrapper({
-  hosts: 'ui-deref.de',
-  path: '/r/',
-  params: ['to'],
-})
-
-// The old WEB.DE FreeMail jump (freemailng<n>.web.de/jump.htm?goto=<target>).
-const extractFreemailJump = createQueryUnwrapper({
-  subdomains: 'web.de',
-  match: /^freemailng\d+\.web\.de$/,
-  path: '/jump.htm',
-  params: ['goto'],
-})
-
 // GMX, WEB.DE, mail.com and 1&1 webmail dereferrer (deref-gmx.net/mail/client/[<token>/]
 // dereferrer/?redirectUrl=<target>, slashless on the 3c client hosts, and
-// lightmailer.mail.com/<token>/deref/?redirectUrl=<target>), plus the older shapes above.
-export const unwrapDerefMail = createUnwrapper({
-  domains: [...hosts, 'gmx.com', 'gmx.es', 'gmx.net', 'mail.com', 'ui-deref.de', 'web.de'],
-  unwrap: (url) => {
-    const isDerefHost = isFoldedHostOf(url, hosts) && pathRegex.test(url.pathname)
-    const isClientHost =
-      isFoldedHostOf(url, clientHosts) && isAnyOf(url.pathname, '/mail/client/dereferrer')
-    const isLightmailerHost =
-      isFoldedHostOf(url, lightmailerHosts) && lightmailerPathRegex.test(url.pathname)
-
-    if (!isDerefHost && !isClientHost && !isLightmailerHost) {
-      return (
-        extractLegacy(url) ?? extractLeaving(url) ?? extractUiDeref(url) ?? extractFreemailJump(url)
-      )
-    }
-
-    return readParamTarget(url, 'redirectUrl')
-  },
+// lightmailer.mail.com/<token>/deref/?redirectUrl=<target>), the older GMX dereferrer
+// (service.gmx.net/de/cgi/derefer?TYPE=3&DEST=<target>), the leaving page on mail.com and GMX
+// (service.mail.com/dereferrer/?target=<target>, also on [www.]gmx.com and [www.]gmx.es), the
+// United Internet leaving page ([www.]ui-deref.de/r/?to=<target>) and the old WEB.DE FreeMail jump
+// (freemailng<n>.web.de/jump.htm?goto=<target>).
+export const unwrapDerefMail = createQueryUnwrapper({
+  shapes: [
+    { hosts, path: pathRegex, params: 'redirectUrl' },
+    { hosts: clientHosts, path: '/mail/client/dereferrer', params: 'redirectUrl' },
+    { hosts: lightmailerHosts, path: lightmailerPathRegex, params: 'redirectUrl' },
+    { hosts: 'service.gmx.net', path: '/de/cgi/derefer', params: 'DEST' },
+    { hosts: ['service.mail.com', 'gmx.com', 'gmx.es'], path: '/dereferrer/', params: 'target' },
+    { hosts: 'ui-deref.de', path: '/r/', params: 'to' },
+    { subdomains: 'web.de', match: /^freemailng\d+\.web\.de$/, path: '/jump.htm', params: 'goto' },
+  ],
 })
