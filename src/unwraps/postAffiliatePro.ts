@@ -1,5 +1,4 @@
-import { isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const pathRegex = /^\/(?:[^/]+\/)*scripts\/click\.php$/i
 
@@ -8,18 +7,10 @@ const pathRegex = /^\/(?:[^/]+\/)*scripts\/click\.php$/i
 // affiliate id also comes as `ref_id`, `blpid`, `bid` or `k_id`. Other scripts also answer on
 // `scripts/click.php`, so the path and an http `desturl` are the guard, not the host.
 // Opt-in: unwrapping drops the publisher's commission.
-export const unwrapPostAffiliatePro = createUnwrapper({
+export const unwrapPostAffiliatePro = createQueryUnwrapper({
   anyHost: true,
   lastSegment: 'click.php',
-  unwrap: (url) => {
-    if (!pathRegex.test(url.pathname)) {
-      return
-    }
-
-    const target = readParamTarget(url, 'desturl')
-
-    if (target && isHttpUrl(target)) {
-      return target
-    }
-  },
+  path: pathRegex,
+  params: 'desturl',
+  requireHttp: true,
 })

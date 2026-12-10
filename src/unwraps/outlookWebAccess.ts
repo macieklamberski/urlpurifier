@@ -1,5 +1,4 @@
-import { isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const owaPathRegex =
   /^\/(?:owa\/(?:[^/]+@[^/]+\/|\d+(?:\.\d+){3}\/scripts\/premium\/)?redir\.aspx|exchweb\/bin\/redir\.asp)$/i
@@ -10,22 +9,10 @@ const owaPathRegex =
 // 2003's /exchweb/bin/redir.asp?URL=<target>). Each organization runs it on its own host, so the
 // exact path and an http `URL` are the guard, not the host.
 // Opt-in: the shim's page needs a sign-in, which unwrapping skips.
-export const unwrapOutlookWebAccess = createUnwrapper({
+export const unwrapOutlookWebAccess = createQueryUnwrapper({
   anyHost: true,
   lastSegment: ['redir.asp', 'redir.aspx'],
-  unwrap: (url) => {
-    if (!owaPathRegex.test(url.pathname)) {
-      return
-    }
-
-    const target = readParamTarget(url, 'URL')
-
-    if (!target) {
-      return
-    }
-
-    if (isHttpUrl(target)) {
-      return target
-    }
-  },
+  path: owaPathRegex,
+  params: 'URL',
+  requireHttp: true,
 })

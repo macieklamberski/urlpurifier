@@ -1,5 +1,5 @@
-import { decodeBase64Url, isAnyOf, isHttpUrl, isString, parseJson } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
+import { decodeBase64Url, isString, parseJson } from 'trousse'
+import { createQueryUnwrapper } from '../utils.js'
 
 const decodeKey = (key: string): string | undefined => {
   const target = parseJson<{ url?: unknown }>(decodeBase64Url(key))?.url
@@ -15,18 +15,11 @@ const decodeKey = (key: string): string | undefined => {
 // The `url` param holds only the target's origin. The full target is the `url` field of `key`,
 // a base64url JSON object that also holds the language and a token.
 // Opt-in: unwrapping skips the gateway's click-time check of the target.
-export const unwrapMailinblack = createUnwrapper({
+export const unwrapMailinblack = createQueryUnwrapper({
   anyHost: true,
   lastSegment: 'securelink',
-  unwrap: (url) => {
-    if (!isAnyOf(url.pathname, '/securelink/')) {
-      return
-    }
-
-    const target = readDecodedParamTarget(url, 'key', decodeKey)
-
-    if (target && isHttpUrl(target)) {
-      return target
-    }
-  },
+  path: '/securelink/',
+  params: 'key',
+  decode: decodeKey,
+  requireHttp: true,
 })
