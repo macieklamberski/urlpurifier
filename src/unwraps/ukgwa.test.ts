@@ -66,6 +66,24 @@ describe('unwrapUkgwa', () => {
     expect(unwrapUkgwa(value)).toBe(expected)
   })
 
+  it('should extract target from a tf_ snapshot', () => {
+    const value = new URL(
+      'https://webarchive.nationalarchives.gov.uk/20100408105219tf_/http://www.dcsf.gov.uk/byronreview/',
+    )
+    const expected = 'http://www.dcsf.gov.uk/byronreview/'
+
+    expect(unwrapUkgwa(value)).toBe(expected)
+  })
+
+  it('should extract target from a uo_ snapshot', () => {
+    const value = new URL(
+      'https://webarchive.nationalarchives.gov.uk/20161104002952uo_/http://artsdigitalrnd.org.uk/wp-content/uploads/2014/06/report.pdf',
+    )
+    const expected = 'http://artsdigitalrnd.org.uk/wp-content/uploads/2014/06/report.pdf'
+
+    expect(unwrapUkgwa(value)).toBe(expected)
+  })
+
   it('should keep the query of the target', () => {
     const value = new URL(
       'https://webarchive.nationalarchives.gov.uk/20170106081109/http://www.example.org.uk/resource/item.aspx?RID=44584',
