@@ -1,3 +1,4 @@
+import { decodePercent } from 'trousse'
 import type { UrlUnwrapper } from './types.js'
 import {
   createUnwrapper,
@@ -21,6 +22,8 @@ export type PathUnwrapperConfig = UnwrapperBaseConfig & {
 const leadingSlashesRegex = /^\/+/
 // An archived scheme never has a dot, so `www.example.com:80/` reads as a host with a port.
 const archivedSchemeRegex = /^[a-z][a-z\d+-]*:/i
+const ampHttpsPathRegex = /^\/amp\/s\/(?<target>.+)$/i
+const ampHttpPathRegex = /^\/amp\/(?!s\/)(?<target>.+)$/i
 
 // A target written in the url's path, as a module's own regex captures it, decoded by
 // `decodePathTarget`. A raw target takes the url's own query, since its query lands there. An
@@ -86,6 +89,22 @@ export const addArchivedScheme = (target: string): string => {
 // and given http by `addArchivedScheme` when it has no scheme.
 export const resolveArchivedTarget = (url: URL, target: string): string => {
   return addArchivedScheme(resolvePathTarget(url, target))
+}
+
+// The target of an AMP viewer path, /amp/s/<host>/<path> for https or /amp/<host>/<path> for
+// http, which Google and Yahoo! JAPAN both serve.
+export const readAmpViewerTarget = (url: URL): string | undefined => {
+  const httpsMatch = ampHttpsPathRegex.exec(url.pathname)
+  const match = httpsMatch ?? ampHttpPathRegex.exec(url.pathname)
+
+  if (!match?.groups) {
+    return
+  }
+
+  // The target's own query can be percent-encoded into the path, as in `%3famp` or `%3Fusqp%3D`.
+  const path = decodePercent(match.groups.target)
+
+  return resolvePathTarget(url, path, httpsMatch ? 'https' : 'http')
 }
 
 // An unwrapper for a target glued into the path behind a prefix, read by `readPathTarget` with
