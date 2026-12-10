@@ -81,6 +81,7 @@ export type UnwrapperBaseConfig = UnwrapperHosts & {
   match?: RegExp // Narrows the hosts above to those it matches, while the hosts feed the host index
   foldWww?: false // A host and its `www.` form are different services, so `hosts` match as listed
   ignoreLinkFragment?: boolean // The link opens a page or an image, or the page reads the fragment
+  targets?: { encoded?: boolean } // A raw-target module also reads one with an encoded scheme
 }
 
 export type UnwrapperConfig = UnwrapperBaseConfig & {
@@ -112,6 +113,49 @@ export const decodeEncodedScheme = (value: string): string => {
   }
 
   return decodePercent(value)
+}
+
+const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
+const encodedTargetRegex = /https?(?:%(?:25)?3A|:%(?:25)?2F)/i
+const rawQueryEndRegex = /[&?]/
+
+// A path target whose scheme is percent-encoded, as `isEncodedPathTarget` reads it or with its
+// colon alone encoded, decoded. Any other target is returned as written.
+export const decodePathTarget = (target: string): string => {
+  if (!encodedPathSchemeRegex.test(target)) {
+    return target
+  }
+
+  return decodeEncodedScheme(decodePercent(target))
+}
+
+// The url with its first percent-encoded target decoded, or undefined when it holds none. A target
+// in the path holds its own query and fragment, so the link's query is dropped. A target in the
+// query ends at the first raw `&` or `?`, and the rest stays as written.
+const decodeEncodedTarget = (url: URL): URL | undefined => {
+  const pathStart = url.pathname.search(encodedTargetRegex)
+
+  if (pathStart !== -1) {
+    const decoded = decodePathTarget(url.pathname.slice(pathStart))
+    const hash = decoded.includes('#') ? '' : url.hash
+
+    return parseUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${hash}`)
+  }
+
+  const queryStart = url.search.search(encodedTargetRegex)
+
+  if (queryStart === -1) {
+    return
+  }
+
+  const tail = url.search.slice(queryStart)
+  const end = tail.search(rawQueryEndRegex)
+  const encoded = end === -1 ? tail : tail.slice(0, end)
+  const rest = end === -1 ? '' : tail.slice(end)
+  const decoded = `${url.search.slice(0, queryStart)}${decodePathTarget(encoded)}${rest}`
+  const hash = decoded.includes('#') ? '' : url.hash
+
+  return parseUrl(`${url.origin}${url.pathname}${decoded}${hash}`)
 }
 
 const unencodedTargetRegex = /^(?:https?:\/|\/\/|[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?\/)/iu
@@ -513,13 +557,23 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
       return
     }
 
-    const target = config.unwrap(url)
+    let source = url
+    let target = config.unwrap(url)
+
+    if (!target && config.targets?.encoded) {
+      const decoded = decodeEncodedTarget(url)
+
+      if (decoded) {
+        source = decoded
+        target = config.unwrap(decoded)
+      }
+    }
 
     if (!target || config.ignoreLinkFragment) {
       return target
     }
 
-    return appendLinkFragment(url, target)
+    return appendLinkFragment(source, target)
   }
 
   registerHosts(unwrap, config, hosts)

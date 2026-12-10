@@ -3,7 +3,7 @@ import { createUnwrapper } from '../utils.js'
 
 const trackPrefixRegex = /^\/track\/[a-z0-9]+\//i
 // Without an id, only a target that keeps its scheme can be told from an id.
-const noIdPrefixRegex = /^\/track\/(?=https?(?::|%(?:25)?3a))/i
+const noIdPrefixRegex = /^\/track\/(?=https?:\/)/i
 
 // Chartable download measurement prefix (chtbl.com/track/<id>/<target> and
 // chrt.fm/track/<id>/<target>), where the target often drops its scheme, and the same prefix
@@ -12,6 +12,7 @@ const noIdPrefixRegex = /^\/track\/(?=https?(?::|%(?:25)?3a))/i
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapChartable = createUnwrapper({
   hosts: ['chtbl.com', 'chrt.fm'],
+  targets: { encoded: true },
   unwrap: (url) => {
     return readPathTarget(url, trackPrefixRegex) ?? readPathTarget(url, noIdPrefixRegex)
   },

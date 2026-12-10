@@ -1,13 +1,14 @@
 import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
 
-const pathRegex = /^\/[A-Za-z0-9]+\/e=[^/]*\/(?<target>https?(?::|%(?:25)?3a).*)$/i
+const pathRegex = /^\/[A-Za-z0-9]+\/e=[^/]*\/(?<target>https?:(?:\/|%2f).*)$/i
 
 // GroupMail email click tracker (lnk.ie/<code>/e=<recipient email>/<target>). The target's own
 // query and fragment are the url's.
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapGroupMail = createUnwrapper({
   hosts: 'lnk.ie',
+  targets: { encoded: true },
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 
