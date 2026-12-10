@@ -1,6 +1,6 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, uuidPattern } from '../utils.js'
 
-const sessionPathRegex = /^\/profile\/[0-9a-f-]{36}\/zia-session\/$/i
+const sessionPathRegex = new RegExp(`^/profile/${uuidPattern}/zia-session/$`, 'i')
 
 // Zscaler cloud browser isolation
 // (<hex>.isolation.zscaler.com/profile/<uuid>/zia-session/?original_url=<target>&key=&hmac=), a

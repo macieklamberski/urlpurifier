@@ -1,9 +1,9 @@
 import { readPathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern } from '../utils.js'
 
 const feedPrefixRegex = /^\/feed\//i
-const encodedFeedPathRegex = /^\/feed\/https?(?:%(?:25)?3a|:)%(?:25)?2f/i
+const encodedFeedPathRegex = new RegExp(`^/feed/${encodedSchemePattern}%(?:25)?2f`, 'i')
 
 const hosts = 'podcastaddict.com'
 

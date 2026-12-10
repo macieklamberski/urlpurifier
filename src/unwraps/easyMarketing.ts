@@ -1,7 +1,7 @@
 import { decodeBase64Url } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget, readParamTarget } from '../utils.js'
+import { createUnwrapper, hexIdPattern, readDecodedParamTarget, readParamTarget } from '../utils.js'
 
-const pathRegex = /^\/trck\/eclick\/[0-9a-f]{32}$/i
+const pathRegex = new RegExp(`^/trck/eclick/${hexIdPattern}$`, 'i')
 
 // easy Marketing (easy.M) private affiliate network click on a retailer's tracking host
 // (pvn.saturn.de/trck/eclick/<id>?url=<target>, or ?url64fb=<base64 target>).

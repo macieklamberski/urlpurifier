@@ -1,7 +1,7 @@
 import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, readPathSource } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern, readPathSource } from '../utils.js'
 
-const sourcePathRegex = /^\/.*?\/api\/res\/.*?(?<source>https?(?::|%(?:25)?3a).+)$/i
+const sourcePathRegex = new RegExp(`^/.*?/api/res/.*?(?<source>${encodedSchemePattern}.+)$`, 'i')
 
 // Yahoo image API (s.yimg.com/<namespace>/api/res/<version>/<options>/<source>).
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.

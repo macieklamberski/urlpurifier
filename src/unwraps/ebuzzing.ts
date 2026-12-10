@@ -1,14 +1,13 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createPathUnwrapper } from '../pathTarget.js'
 
 // Campaign and placement ids joined by underscores, then the target with no scheme. The first
 // segment of the target must be a host: a dot, no colon.
-const pathRegex = /^\/rd\/[\d_]+\/(?<target>[^/:]*\.[^/:]*(?:\/.*)?)$/i
+const redirectPrefixRegex = /^\/rd\/[\d_]+\/(?=[^/:.]*\.[^/:]*(?:\/.*)?$)/i
 
 // Ebuzzing sponsored post click tracker (www.ebuzzing.com/rd/<ids>/<target>, also on its French,
 // Italian, Spanish and British domains), which answered 301 to the http target.
 // Opt-in: unwrapping removes the click attribution.
-export const unwrapEbuzzing = createUnwrapper({
+export const unwrapEbuzzing = createPathUnwrapper({
   hosts: [
     'ebuzzing.com',
     'ebuzzing.fr',
@@ -17,13 +16,6 @@ export const unwrapEbuzzing = createUnwrapper({
     'ebuzzing.es',
     'ebuzzing.co.uk',
   ],
-  unwrap: (url) => {
-    const match = pathRegex.exec(url.pathname)
-
-    if (!match?.groups?.target) {
-      return
-    }
-
-    return resolvePathTarget(url, match.groups.target, 'http')
-  },
+  prefix: redirectPrefixRegex,
+  scheme: 'http',
 })

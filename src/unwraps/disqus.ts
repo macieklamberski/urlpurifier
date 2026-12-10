@@ -1,10 +1,15 @@
 import { isAnyOf } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget, readParamTarget } from '../utils.js'
+import {
+  base64UrlCharPattern,
+  createUnwrapper,
+  readDecodedParamTarget,
+  readParamTarget,
+} from '../utils.js'
 
 const paths = ['/', '/url']
 
 // A colon and 27 base64url characters, an unpadded 20-byte digest.
-const signatureRegex = /:[\w-]{27}$/
+const signatureRegex = new RegExp(`:${base64UrlCharPattern}{27}$`)
 
 // Disqus redirects to the target with its signature cut off.
 const stripSignature = (value: string): string => {

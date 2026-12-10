@@ -1,7 +1,7 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { base64UrlCharPattern, createQueryUnwrapper } from '../utils.js'
 
 // A hex digest, then the link id.
-const linkPathRegex = /^\/u\/[0-9a-f]{8}\/[A-Za-z0-9_-]+$/i
+const linkPathRegex = new RegExp(`^/u/[0-9a-f]{8}/${base64UrlCharPattern}+$`, 'i')
 
 // Zix email link protection (link.zixcentral.com/u/<digest>/<id>?u=<target>), a "Checking link"
 // page that posts on to the target.

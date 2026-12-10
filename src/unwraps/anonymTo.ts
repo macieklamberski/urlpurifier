@@ -1,5 +1,5 @@
 import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createUnwrapper, readQueryTarget } from '../utils.js'
 
 // anonym.to shows its home page for a path target written `http:/` with one slash.
 const pathTargetRegex = /^\/(?=https?:\/\/)/
@@ -13,12 +13,6 @@ export const unwrapAnonymTo = createUnwrapper({
       return readPathTarget(url, pathTargetRegex)
     }
 
-    const target = url.search.slice(1)
-
-    if (!target) {
-      return
-    }
-
-    return decodeEncodedScheme(target)
+    return readQueryTarget(url)
   },
 })

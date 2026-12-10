@@ -1,4 +1,4 @@
-import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createUnwrapper, readQueryTarget } from '../utils.js'
 
 const pathRegex = /^\/[^/]+\/outgoing$/i
 
@@ -12,12 +12,6 @@ export const unwrapDeviantartOutgoing = createUnwrapper({
       return
     }
 
-    const target = url.search.slice(1)
-
-    if (!target) {
-      return
-    }
-
-    return decodeEncodedScheme(target)
+    return readQueryTarget(url)
   },
 })

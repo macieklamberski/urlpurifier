@@ -99,6 +99,22 @@ export type QueryUnwrapperConfig = UnwrapperBaseConfig &
     index?: number // The value of a repeated param to read, such as -1 for the last
   }
 
+// A regex source a module joins into its own regex with `new RegExp`: an http scheme with its
+// colon raw or percent-encoded once or twice.
+export const encodedSchemePattern = 'https?(?::|%(?:25)?3a)'
+
+// A regex source a module joins into its own regex with `new RegExp`: one character of a base64url
+// token.
+export const base64UrlCharPattern = String.raw`[\w-]`
+
+// A regex source a module joins into its own regex with `new RegExp`: a 32-digit hex id, such as an
+// MD5 hash.
+export const hexIdPattern = '[0-9a-f]{32}'
+
+// A regex source a module joins into its own regex with `new RegExp`: a uuid, 36 hex digits and
+// hyphens in any order.
+export const uuidPattern = '[0-9a-f-]{36}'
+
 export const httpSchemeRegex = /^https?:/i
 export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
@@ -114,6 +130,30 @@ export const decodeEncodedScheme = (value: string): string => {
   }
 
   return decodePercent(value)
+}
+
+// The whole query as the target, written unencoded, so a raw one is taken verbatim and an encoded
+// one is decoded by `decodeEncodedScheme`.
+export const readQueryTarget = (url: URL): string | undefined => {
+  const target = url.search.slice(1)
+
+  if (!target) {
+    return
+  }
+
+  return decodeEncodedScheme(target)
+}
+
+// The rest of the query after the first match of `carrier`, for a target that comes last and
+// unencoded, so its own `&` params and escapes belong to it, decoded by `decodeEncodedScheme`.
+export const readQueryTail = (url: URL, carrier: RegExp): string | undefined => {
+  const match = carrier.exec(url.search)
+
+  if (!match) {
+    return
+  }
+
+  return decodeEncodedScheme(url.search.slice(match.index + match[0].length))
 }
 
 const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
@@ -351,7 +391,7 @@ export const readDecodedParamTarget = (
   return target
 }
 
-const lastSchemeRegex = /^.*https?(?::|%(?:25)?3a)./i
+const lastSchemeRegex = new RegExp(`^.*${encodedSchemePattern}.`, 'i')
 
 // The `source` group of a path regex whose lazy `.*?` searches for a source scheme after a prefix.
 // Matching only up to the last scheme keeps one ahead of every prefix the regex tries, so it never
