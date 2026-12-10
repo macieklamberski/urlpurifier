@@ -77,4 +77,16 @@ describe('unwrapChartable', () => {
 
     expect(unwrapChartable(value)).toBeUndefined()
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedValues = [
+    'https://chtbl.com/track/http%3A%2F%2Fexample.com%2F574473%2Faudio--418670.mp3',
+    'https://chtbl.com/track/http%253A%252F%252Fexample.com%252F574473%252Faudio--418670.mp3',
+  ]
+
+  it.each(encodedValues)('should decode an encoded target without an id in %s', (value) => {
+    const expected = 'http://example.com/574473/audio--418670.mp3'
+
+    expect(unwrapChartable(new URL(value))).toBe(expected)
+  })
 })

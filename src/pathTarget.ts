@@ -1,11 +1,13 @@
-import { decodePercent } from 'trousse'
 import type { UrlUnwrapper } from './types.js'
 import {
   createUnwrapper,
-  decodeEncodedScheme,
+  decodePathTarget,
   httpSchemeRegex,
+  isEncodedPathTarget,
   type UnwrapperBaseConfig,
 } from './utils.js'
+
+export { decodePathTarget, isEncodedPathTarget }
 
 // What a target without a scheme forwards to: https, http or the link's own. Without a scheme
 // given, `purifyUrl` gives it https.
@@ -19,25 +21,6 @@ export type PathUnwrapperConfig = UnwrapperBaseConfig & {
 const leadingSlashesRegex = /^\/+/
 // An archived scheme never has a dot, so `www.example.com:80/` reads as a host with a port.
 const archivedSchemeRegex = /^[a-z][a-z\d+-]*:/i
-const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
-const encodedSlashesRegex = /^https?(?:%(?:25)?3A|:)%(?:25)?2F/i
-
-// A path target whose scheme and slashes are percent-encoded, once or twice, as in
-// `https%3A%2F%2F`, `https:%2F%2F` or `https%253A%252F%252F`, so its own query is encoded inside
-// it. A target with its colon alone encoded, `https%3A//`, keeps its query raw in the url's own.
-export const isEncodedPathTarget = (target: string): boolean => {
-  return encodedSlashesRegex.test(target)
-}
-
-// A path target whose scheme is percent-encoded, as `isEncodedPathTarget` reads it or with its
-// colon alone encoded, decoded. Any other target is returned as written.
-export const decodePathTarget = (target: string): string => {
-  if (!encodedPathSchemeRegex.test(target)) {
-    return target
-  }
-
-  return decodeEncodedScheme(decodePercent(target))
-}
 
 // A target written in the url's path, as a module's own regex captures it, decoded by
 // `decodePathTarget`. A raw target takes the url's own query, since its query lands there. An

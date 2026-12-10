@@ -81,6 +81,7 @@ export type UnwrapperBaseConfig = UnwrapperHosts & {
   match?: RegExp // Narrows the hosts above to those it matches, while the hosts feed the host index
   foldWww?: false // A host and its `www.` form are different services, so `hosts` match as listed
   ignoreLinkFragment?: boolean // The link opens a page or an image, or the page reads the fragment
+  targets?: { encoded?: boolean } // Retries with the url's first encoded target decoded
 }
 
 export type UnwrapperConfig = UnwrapperBaseConfig & {
@@ -99,6 +100,7 @@ export type QueryUnwrapperConfig = UnwrapperBaseConfig &
   }
 
 export const httpSchemeRegex = /^https?:/i
+export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 const dottedHostRegex = /[^.]\.[^.]/
 const schemeRegex = /^(?:https?:|[a-z][a-z\d+.-]*:\/\/)/i
@@ -112,6 +114,69 @@ export const decodeEncodedScheme = (value: string): string => {
   }
 
   return decodePercent(value)
+}
+
+const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
+const encodedTargetRegex = /https?(?:%(?:25)?3A|:%(?:25)?2F)/i
+const encodedSlashesRegex = /^https?(?:%(?:25)?3A|:)%(?:25)?2F/i
+const rawQueryEndRegex = /[&?]/
+
+// A path target whose scheme and slashes are percent-encoded, once or twice, as in
+// `https%3A%2F%2F`, `https:%2F%2F` or `https%253A%252F%252F`, so its own query is encoded inside
+// it. A target with its colon alone encoded, `https%3A//`, keeps its query raw in the url's own.
+export const isEncodedPathTarget = (target: string): boolean => {
+  return encodedSlashesRegex.test(target)
+}
+
+// A path target whose scheme is percent-encoded, as `isEncodedPathTarget` reads it or with its
+// colon alone encoded, decoded. Any other target is returned as written.
+export const decodePathTarget = (target: string): string => {
+  if (!encodedPathSchemeRegex.test(target)) {
+    return target
+  }
+
+  return decodeEncodedScheme(decodePercent(target))
+}
+
+// The url with its first percent-encoded target decoded, or undefined when it holds none. A target
+// in the path with its slashes encoded holds its own query and fragment, so the link's query is
+// dropped. One with its colon alone encoded keeps the link's query. A target in the query ends at
+// the first raw `&` or `?`, and the rest stays as written. The url parser drops a decoded tab or
+// line feed, so a target holding a control character gets no retry.
+const decodeEncodedTarget = (url: URL): URL | undefined => {
+  const pathStart = url.pathname.search(encodedTargetRegex)
+
+  if (pathStart !== -1) {
+    const target = url.pathname.slice(pathStart)
+    const decoded = decodePathTarget(target)
+    const search = isEncodedPathTarget(target) ? '' : url.search
+    const hash = decoded.includes('#') ? '' : url.hash
+
+    if (controlCharactersRegex.test(decoded)) {
+      return
+    }
+
+    return parseUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`)
+  }
+
+  const queryStart = url.search.search(encodedTargetRegex)
+
+  if (queryStart === -1) {
+    return
+  }
+
+  const tail = url.search.slice(queryStart)
+  const end = tail.search(rawQueryEndRegex)
+  const encoded = end === -1 ? tail : tail.slice(0, end)
+  const rest = end === -1 ? '' : tail.slice(end)
+  const decoded = `${url.search.slice(0, queryStart)}${decodePathTarget(encoded)}${rest}`
+  const hash = decoded.includes('#') ? '' : url.hash
+
+  if (controlCharactersRegex.test(decoded)) {
+    return
+  }
+
+  return parseUrl(`${url.origin}${url.pathname}${decoded}${hash}`)
 }
 
 const unencodedTargetRegex = /^(?:https?:\/|\/\/|[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?\/)/iu
@@ -448,7 +513,8 @@ const registerHosts = (
 // `subdomains` of the domains given, or on `brands` on any tld beside any of those, or on every
 // host with `anyHost`, on a path ending in `lastSegment` when given, and on a host `match` matches
 // when given. The target takes the link's fragment per `appendLinkFragment`, unless
-// `ignoreLinkFragment` is set.
+// `ignoreLinkFragment` is set. With `targets.encoded`, a url `unwrap` finds nothing in is tried
+// once more with its first encoded target decoded.
 export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
   const hosts =
     config.hosts === undefined || config.foldWww === false
@@ -513,13 +579,23 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
       return
     }
 
-    const target = config.unwrap(url)
+    let source = url
+    let target = config.unwrap(url)
+
+    if (!target && config.targets?.encoded) {
+      const decoded = decodeEncodedTarget(url)
+
+      if (decoded) {
+        source = decoded
+        target = config.unwrap(decoded)
+      }
+    }
 
     if (!target || config.ignoreLinkFragment) {
       return target
     }
 
-    return appendLinkFragment(url, target)
+    return appendLinkFragment(source, target)
   }
 
   registerHosts(unwrap, config, hosts)

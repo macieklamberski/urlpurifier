@@ -9,5 +9,6 @@ const feedPrefixRegex = /^\/(?=(?:https?:\/*)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapSubscribeOnAndroid = createPathUnwrapper({
   hosts: 'subscribeonandroid.com',
+  targets: { encoded: true },
   prefix: feedPrefixRegex,
 })

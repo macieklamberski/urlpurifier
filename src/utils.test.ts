@@ -6,6 +6,7 @@ import {
   createUnwrapper,
   getBrandLabels,
   getLastSegment,
+  httpSchemeRegex,
   isFoldedHostOf,
   readDecodedParamTarget,
   readParamTarget,
@@ -1000,6 +1001,77 @@ describe('createUnwrapper', () => {
     const expected = 'https://example.org/post'
 
     expect(unwrapIgnoring(value)).toBe(expected)
+  })
+
+  describe('targets.encoded', () => {
+    const getRawPathTarget: UrlUnwrapper = (url) => {
+      const target = url.pathname.slice('/go/'.length)
+
+      if (!httpSchemeRegex.test(target)) {
+        return
+      }
+
+      return `${target}${url.search}`
+    }
+    const unwrapEncoded = createUnwrapper({
+      hosts: 'redirect.example.com',
+      targets: { encoded: true },
+      unwrap: getRawPathTarget,
+    })
+
+    it('should return undefined for an encoded target when not set', () => {
+      const unwrapRaw = createUnwrapper({ hosts: 'redirect.example.com', unwrap: getRawPathTarget })
+      const value = new URL('https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpost')
+
+      expect(unwrapRaw(value)).toBeUndefined()
+    })
+
+    it('should decode an encoded target', () => {
+      const value = new URL('https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpost')
+      const expected = 'https://example.org/post'
+
+      expect(unwrapEncoded(value)).toBe(expected)
+    })
+
+    it('should drop the link query after an encoded target in the path', () => {
+      const value = new URL(
+        'https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpost%3Fid%3D5?utm_source=feed',
+      )
+      const expected = 'https://example.org/post?id=5'
+
+      expect(unwrapEncoded(value)).toBe(expected)
+    })
+
+    it('should prefer the encoded fragment of the target over the link fragment', () => {
+      const value = new URL(
+        'https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpost%23intro#comments',
+      )
+      const expected = 'https://example.org/post#intro'
+
+      expect(unwrapEncoded(value)).toBe(expected)
+    })
+
+    it('should keep the link fragment after an encoded target without one', () => {
+      const value = new URL(
+        'https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpost#comments',
+      )
+      const expected = 'https://example.org/post#comments'
+
+      expect(unwrapEncoded(value)).toBe(expected)
+    })
+
+    it('should keep the link query after a target with its colon alone encoded', () => {
+      const value = new URL('https://redirect.example.com/go/https%3A//example.org/post?id=5')
+      const expected = 'https://example.org/post?id=5'
+
+      expect(unwrapEncoded(value)).toBe(expected)
+    })
+
+    it('should return undefined for an encoded target holding a line feed', () => {
+      const value = new URL('https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpo%0Ast')
+
+      expect(unwrapEncoded(value)).toBeUndefined()
+    })
   })
 })
 

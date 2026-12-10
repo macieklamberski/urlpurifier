@@ -41,4 +41,32 @@ describe('unwrapAllblog', () => {
 
     expect(unwrapAllblog(value)).toBeUndefined()
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedValues = [
+    'http://link.allblog.net/9376153/http%3A%2F%2Fblog.example.com%2Fyang456%2F140049328619',
+    'http://link.allblog.net/9376153/http%253A%252F%252Fblog.example.com%252Fyang456%252F140049328619',
+  ]
+
+  it.each(encodedValues)('should decode an encoded target after the post id in %s', (value) => {
+    const expected = 'http://blog.example.com/yang456/140049328619'
+
+    expect(unwrapAllblog(new URL(value))).toBe(expected)
+  })
+
+  it('should decode an encoded target with its colon left raw', () => {
+    const value = new URL(
+      'http://link.allblog.net/9376153/http:%2F%2Fblog.example.com%2Fyang456%2F140049328619',
+    )
+    const expected = 'http://blog.example.com/yang456/140049328619'
+
+    expect(unwrapAllblog(value)).toBe(expected)
+  })
+
+  it('should keep the link query after a target with its colon alone encoded', () => {
+    const value = new URL('http://link.allblog.net/9376153/https%3A//blog.example.com/yang456?q=1')
+    const expected = 'https://blog.example.com/yang456?q=1'
+
+    expect(unwrapAllblog(value)).toBe(expected)
+  })
 })

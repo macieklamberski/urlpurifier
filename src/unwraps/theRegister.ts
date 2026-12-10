@@ -11,5 +11,6 @@ const prefixRegex =
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapTheRegister = createPathUnwrapper({
   hosts: 'go.theregister.com',
+  targets: { encoded: true },
   prefix: prefixRegex,
 })

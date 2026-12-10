@@ -12,6 +12,7 @@ const noIdPrefixRegex = /^\/track\/(?=https?:\/)/i
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapChartable = createUnwrapper({
   hosts: ['chtbl.com', 'chrt.fm'],
+  targets: { encoded: true },
   unwrap: (url) => {
     return readPathTarget(url, trackPrefixRegex) ?? readPathTarget(url, noIdPrefixRegex)
   },

@@ -11,6 +11,7 @@ const clickPathRegex =
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapMailstat = createUnwrapper({
   hosts: 'mailstat.us',
+  targets: { encoded: true },
   unwrap: (url) => {
     const match = clickPathRegex.exec(url.pathname)
 

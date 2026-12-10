@@ -7,5 +7,6 @@ const linkPrefixRegex = /^\/\d+\/(?=https?:\/)/i
 // the target.
 export const unwrapAllblog = createPathUnwrapper({
   hosts: 'link.allblog.net',
+  targets: { encoded: true },
   prefix: linkPrefixRegex,
 })

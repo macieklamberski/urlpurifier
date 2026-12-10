@@ -187,4 +187,67 @@ describe('unwrapPodtrac', () => {
 
     expect(unwrapPodtrac(value)).toBe(expected)
   })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedQueryValues = [
+    'http://www.podtrac.com/pts/redirect.mp3?http%3A%2F%2Fexample.com%2Fpodcast%2FTREKSF_141.mp3',
+    'http://www.podtrac.com/pts/redirect.mp3?http%253A%252F%252Fexample.com%252Fpodcast%252FTREKSF_141.mp3',
+  ]
+
+  it.each(encodedQueryValues)('should decode an encoded target in the query in %s', (value) => {
+    const expected = 'http://example.com/podcast/TREKSF_141.mp3'
+
+    expect(unwrapPodtrac(new URL(value))).toBe(expected)
+  })
+
+  // Constructed: no link in the walk carries an encoded target.
+  const encodedGluedValues = [
+    'https://dts.podtrac.com/redirect.mp3https%3A%2F%2Fexample.com%2Fdd%2F7c%2F2c%2F4b98cd420f.mp3',
+    'https://dts.podtrac.com/redirect.mp3https%253A%252F%252Fexample.com%252Fdd%252F7c%252F2c%252F4b98cd420f.mp3',
+  ]
+
+  it.each(encodedGluedValues)(
+    'should decode an encoded target with no slash after the extension in %s',
+    (value) => {
+      const expected = 'https://example.com/dd/7c/2c/4b98cd420f.mp3'
+
+      expect(unwrapPodtrac(new URL(value))).toBe(expected)
+    },
+  )
+
+  it('should decode an encoded target with no slash after the extension on www.podtrac.com', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3https%3A%2F%2Fexample.com%2Fepisodes%2FHopinions144.mp3',
+    )
+    const expected = 'https://example.com/episodes/Hopinions144.mp3'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
+
+  it('should keep the raw query after an encoded target in the query as written', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3?http%3A%2F%2Fexample.com%2Fpodcast%2FTREKSF_141.mp3&ref=a%26b',
+    )
+    const expected = 'http://example.com/podcast/TREKSF_141.mp3&ref=a%26b'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
+
+  it('should keep the raw query after an encoded target ending at a raw question mark', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3?https%3A%2F%2Fexample.com%2Fe.mp3?ref=a%26b',
+    )
+    const expected = 'https://example.com/e.mp3?ref=a%26b'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
+
+  it('should keep the link fragment after an encoded target in the query', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3?https%3A%2F%2Fexample.com%2Fe.mp3#lf',
+    )
+    const expected = 'https://example.com/e.mp3#lf'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
 })

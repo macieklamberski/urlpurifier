@@ -18,6 +18,7 @@ const playPrefixRegex = /^\/[^/]*\//
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapPodtrac = createUnwrapper({
   hosts: ['dts.podtrac.nytimes.com', 'dts.podtrac.com', 'play.podtrac.com', ...ptsHosts],
+  targets: { encoded: true },
   unwrap: (url) => {
     // The New York Times host answers 301 to https://dts.podtrac.com, so its targets get https.
     if (isFoldedHostOf(url, 'dts.podtrac.nytimes.com')) {
