@@ -51,7 +51,7 @@ const readFixtureUrls = (): Array<string> => {
   const urls: Array<string> = []
   // The glob yields files in filesystem order, which differs between machines.
   const testFiles = [
-    ...new Glob('unwraps/*.test.ts').scanSync({ cwd: import.meta.dirname, absolute: true }),
+    ...new Glob('unwrappers/*.test.ts').scanSync({ cwd: import.meta.dirname, absolute: true }),
   ].sort((a, b) => a.localeCompare(b))
 
   for (const file of testFiles) {
