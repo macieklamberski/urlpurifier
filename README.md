@@ -36,7 +36,7 @@ purifyUrl(url) // => 'https://example.com/post'
 
 ## Unwrappers
 
-There are more than 400 unwrappers, each in its own file in [src/unwraps](src/unwraps), with a comment naming the service and the URL shape it handles. Each is exported on its own and belongs to one category. The categories split by what unwrapping takes away from someone, which is what decides whether you want it:
+There are more than 400 unwrappers, each in its own file in [src/unwrappers](src/unwrappers), with a comment naming the service and the URL shape it handles. Each is exported on its own and belongs to one category. The categories split by what unwrapping takes away from someone, which is what decides whether you want it:
 
 | Category | Export | Unwrapping removes | Default |
 | --- | --- | --- | :---: |

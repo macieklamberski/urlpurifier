@@ -6,11 +6,11 @@ import {
   sessionIdParams,
 } from './defaults.js'
 import * as deprecated from './deprecated.js'
-import { unwrapBsky } from './unwraps/bsky.js'
-import { unwrapFacebook } from './unwraps/facebook.js'
-import { unwrapInstagram } from './unwraps/instagram.js'
-import { unwrapThreads } from './unwraps/threads.js'
-import { unwrapYoutube } from './unwraps/youtube.js'
+import { unwrapBsky } from './unwrappers/bsky.js'
+import { unwrapFacebook } from './unwrappers/facebook.js'
+import { unwrapInstagram } from './unwrappers/instagram.js'
+import { unwrapThreads } from './unwrappers/threads.js'
+import { unwrapYoutube } from './unwrappers/youtube.js'
 import { createQueryUnwrapper } from './utils.js'
 
 const newNames: Record<string, unknown> = {

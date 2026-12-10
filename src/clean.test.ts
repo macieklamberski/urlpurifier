@@ -3,11 +3,11 @@ import { decodeBase64, getQueryParam } from 'trousse'
 import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
 import type { TrackingParam, TrackingValueTest, UrlUnwrapper } from './types.js'
-import { unwrapChartable } from './unwraps/chartable.js'
-import { unwrapEmbedly } from './unwraps/embedly.js'
-import { unwrapGoogle } from './unwraps/google.js'
-import { unwrapOp3 } from './unwraps/op3.js'
-import { unwrapWebArchive } from './unwraps/webArchive.js'
+import { unwrapChartable } from './unwrappers/chartable.js'
+import { unwrapEmbedly } from './unwrappers/embedly.js'
+import { unwrapGoogle } from './unwrappers/google.js'
+import { unwrapOp3 } from './unwrappers/op3.js'
+import { unwrapWebArchive } from './unwrappers/webArchive.js'
 import {
   createQueryUnwrapper,
   createUnwrapper,
