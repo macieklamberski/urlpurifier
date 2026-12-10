@@ -1,7 +1,7 @@
 import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern } from '../utils.js'
 
-const sourcePathRegex = /^\/dynamic\/image\/.*?(?<source>https?(?::|%(?:25)?3a).+)$/i
+const sourcePathRegex = new RegExp(`^/dynamic/image/.*?(?<source>${encodedSchemePattern}.+)$`, 'i')
 
 // dev.to image optimizer (media2.dev.to/dynamic/image/<options>/<source>).
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.

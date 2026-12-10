@@ -1,8 +1,9 @@
 import { decodePercent } from 'trousse'
 import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper } from '../utils.js'
+import { googleTldPattern } from './google.js'
 
-const googleAmpHostRegex = /^(?:www\.)?google\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)$/
+const googleAmpHostRegex = new RegExp(String.raw`^(?:www\.)?google\.${googleTldPattern}$`)
 const httpsPathRegex = /^\/amp\/s\/(?<target>.+)$/i
 const httpPathRegex = /^\/amp\/(?!s\/)(?<target>.+)$/i
 

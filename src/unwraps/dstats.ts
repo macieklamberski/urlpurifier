@@ -1,10 +1,10 @@
 import { readPathTarget } from '../pathTarget.js'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper, encodedSchemePattern } from '../utils.js'
 
 const hosts = 'dstats.net'
 
 // The target keeps its scheme, as in /download/http://example.com/file.pdf.
-const downloadPrefixRegex = /^\/download\/(?=https?(?::|%(?:25)?3a))/i
+const downloadPrefixRegex = new RegExp(`^/download/(?=${encodedSchemePattern})`, 'i')
 
 const extractDownload = createQueryUnwrapper({
   hosts,

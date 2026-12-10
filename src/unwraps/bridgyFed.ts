@@ -1,7 +1,7 @@
 import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern } from '../utils.js'
 
-const pathRegex = /^\/r\/(?<target>https?(?::|%(?:25)?3a).+)$/i
+const pathRegex = new RegExp(`^/r/(?<target>${encodedSchemePattern}.+)$`, 'i')
 
 // Bridgy Fed redirect for a bridged post or profile (fed.brid.gy/r/<target>, also bsky.brid.gy
 // and web.brid.gy). A browser gets a 301 to the target.

@@ -1,7 +1,7 @@
 import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern } from '../utils.js'
 
-const sourcePathRegex = /^\/.*?(?<source>https?(?::|%(?:25)?3a).+)$/i
+const sourcePathRegex = new RegExp(`^/.*?(?<source>${encodedSchemePattern}.+)$`, 'i')
 
 // Podigee image resizer for podcast art (images.podigee-cdn.net/<options>/<source>).
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.

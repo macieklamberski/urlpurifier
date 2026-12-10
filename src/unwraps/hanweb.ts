@@ -1,9 +1,11 @@
 import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern } from '../utils.js'
 
 // The converter path, then the target host, with a doubled slash or the target's scheme kept.
-const tunisPrefixRegex =
-  /^\/tunis\/(?=\/?(?:https?(?::|%(?:25)?3a)(?:\/|%(?:25)?2f)+)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/|%(?:25)?2f|$))/i
+const tunisPrefixRegex = new RegExp(
+  String.raw`^/tunis/(?=/?(?:${encodedSchemePattern}(?:/|%(?:25)?2f)+)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/|%(?:25)?2f|$))`,
+  'i',
+)
 
 // HanWEB Simplified Chinese converter (<host>[:<port>]/TuniS/<target host>/<path>), which serves
 // a page converted from Traditional Chinese. Hong Kong government and public sites run it on a

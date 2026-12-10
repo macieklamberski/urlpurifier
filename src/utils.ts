@@ -99,6 +99,10 @@ export type QueryUnwrapperConfig = UnwrapperBaseConfig &
     index?: number // The value of a repeated param to read, such as -1 for the last
   }
 
+// A regex source a module joins into its own regex with `new RegExp`: an http scheme with its
+// colon raw or percent-encoded once or twice.
+export const encodedSchemePattern = 'https?(?::|%(?:25)?3a)'
+
 export const httpSchemeRegex = /^https?:/i
 export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
@@ -375,7 +379,7 @@ export const readDecodedParamTarget = (
   return target
 }
 
-const lastSchemeRegex = /^.*https?(?::|%(?:25)?3a)./i
+const lastSchemeRegex = new RegExp(`^.*${encodedSchemePattern}.`, 'i')
 
 // The `source` group of a path regex whose lazy `.*?` searches for a source scheme after a prefix.
 // Matching only up to the last scheme keeps one ahead of every prefix the regex tries, so it never

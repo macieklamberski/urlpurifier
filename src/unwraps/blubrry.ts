@@ -1,9 +1,12 @@
 import { createPathUnwrapper } from '../pathTarget.js'
+import { encodedSchemePattern } from '../utils.js'
 
 // The show slug, an optional one-letter segment, and then the target, which starts with a scheme
 // or a host. A path with no host after the show is a file Blubrry hosts itself.
-const showPrefixRegex =
-  /^\/[^/]+\/(?:[bps]\/)?(?=\/*(?:https?(?::|%(?:25)?3a)|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?\/))/i
+const showPrefixRegex = new RegExp(
+  String.raw`^/[^/]+/(?:[bps]/)?(?=/*(?:${encodedSchemePattern}|[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?/))`,
+  'i',
+)
 
 const hosts = ['media.blubrry.com', 'media.rawvoice.com', 'media.techpodcasts.com']
 
