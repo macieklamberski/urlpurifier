@@ -45,6 +45,13 @@ describe('unwrapLocWebArchive', () => {
     expect(unwrapLocWebArchive(value)).toBe(expected)
   })
 
+  it('should extract the target from a capture calendar', () => {
+    const value = new URL('http://webarchive.loc.gov/all/20160401000000*/http://example.com')
+    const expected = 'http://example.com'
+
+    expect(unwrapLocWebArchive(value)).toBe(expected)
+  })
+
   it('should keep the query and fragment of the target', () => {
     const value = new URL(
       'https://webarchive.loc.gov/all/20100407191015/http://www.example.edu/page.php?id=7#authors',
