@@ -1,28 +1,11 @@
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
-
-const deepLinkPathRegex = /^\/deep_link\/\d+(?:\/\d+)?$/i
-
-const extractDeepLink = createQueryUnwrapper({
-  hosts: 'go.isclix.com',
-  params: ['url'],
-})
-
-const extractAffiliateLink = createQueryUnwrapper({
-  hosts: 'invol.co',
-  path: '/aff_m',
-  params: ['url'],
-})
+import { createQueryUnwrapper } from '../utils.js'
 
 // Involve Asia affiliate deep link (go.isclix.com/deep_link/<id>[/<id>]?url=<target>, and
 // invol.co/aff_m?offer_id=<id>&aff_id=<id>&url=<target>).
 // Opt-in: unwrapping drops the publisher's commission.
-export const unwrapInvolveAsia = createUnwrapper({
-  hosts: ['go.isclix.com', 'invol.co'],
-  unwrap: (url) => {
-    if (deepLinkPathRegex.test(url.pathname)) {
-      return extractDeepLink(url)
-    }
-
-    return extractAffiliateLink(url)
-  },
+export const unwrapInvolveAsia = createQueryUnwrapper({
+  shapes: [
+    { hosts: 'go.isclix.com', path: /^\/deep_link\/\d+(?:\/\d+)?$/i, params: 'url' },
+    { hosts: 'invol.co', path: '/aff_m', params: 'url' },
+  ],
 })

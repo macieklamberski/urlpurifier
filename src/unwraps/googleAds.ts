@@ -1,39 +1,5 @@
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 import { googleHostRegex } from './google.js'
-
-const extractors = [
-  createQueryUnwrapper({
-    brands: 'google',
-    match: googleHostRegex,
-    path: ['/aclk', '/pagead/iclk'],
-    params: ['adurl'],
-  }),
-  createQueryUnwrapper({
-    hosts: 'syndicatedsearch.goog',
-    path: '/aclk',
-    params: ['adurl'],
-  }),
-  createQueryUnwrapper({
-    hosts: 'googleadservices.com',
-    path: '/pagead/aclk',
-    params: ['adurl'],
-  }),
-  createQueryUnwrapper({
-    hosts: ['adclick.g.doubleclick.net', 'googleads.g.doubleclick.net'],
-    path: '/aclk',
-    params: ['adurl'],
-  }),
-  createQueryUnwrapper({
-    hosts: ['googleads.g.doubleclick.net', 'pagead2.googlesyndication.com'],
-    path: '/pagead/iclk',
-    params: ['adurl'],
-  }),
-  createQueryUnwrapper({
-    hosts: ['ad.doubleclick.net', 'adclick.g.doubleclick.net', 'googleads.g.doubleclick.net'],
-    path: '/pcs/click',
-    params: ['adurl'],
-  }),
-]
 
 // Google Ads click redirect (google.<TLD>/aclk?adurl=<target>,
 // {google.<TLD>,googleads.g.doubleclick.net}/pagead/iclk?adurl=<target>,
@@ -43,22 +9,30 @@ const extractors = [
 // {adclick,googleads}.g.doubleclick.net/aclk?adurl=<target>,
 // {ad,adclick.g,googleads.g}.doubleclick.net/pcs/click?adurl=<target>).
 // Opt-in: unwrapping removes the click attribution.
-export const unwrapGoogleAds = createUnwrapper({
-  // The extractors check the exact hosts, these register them in the host index.
-  brands: 'google',
-  domains: [
-    'doubleclick.net',
-    'googleadservices.com',
-    'googlesyndication.com',
-    'syndicatedsearch.goog',
+export const unwrapGoogleAds = createQueryUnwrapper({
+  shapes: [
+    {
+      brands: 'google',
+      match: googleHostRegex,
+      path: ['/aclk', '/pagead/iclk'],
+      params: 'adurl',
+    },
+    { hosts: 'syndicatedsearch.goog', path: '/aclk', params: 'adurl' },
+    { hosts: 'googleadservices.com', path: '/pagead/aclk', params: 'adurl' },
+    {
+      hosts: ['adclick.g.doubleclick.net', 'googleads.g.doubleclick.net'],
+      path: '/aclk',
+      params: 'adurl',
+    },
+    {
+      hosts: ['googleads.g.doubleclick.net', 'pagead2.googlesyndication.com'],
+      path: '/pagead/iclk',
+      params: 'adurl',
+    },
+    {
+      hosts: ['ad.doubleclick.net', 'adclick.g.doubleclick.net', 'googleads.g.doubleclick.net'],
+      path: '/pcs/click',
+      params: 'adurl',
+    },
   ],
-  unwrap: (url) => {
-    for (const extract of extractors) {
-      const target = extract(url)
-
-      if (target) {
-        return target
-      }
-    }
-  },
 })
