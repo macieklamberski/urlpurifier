@@ -1,6 +1,7 @@
 import { createQueryUnwrapper } from '../utils.js'
+import { googleTldPattern } from './google.js'
 
-const scholarHostRegex = /^scholar\.google\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)$/
+const scholarHostRegex = new RegExp(String.raw`^scholar\.google\.${googleTldPattern}$`)
 
 // Google Scholar search-result redirect (scholar.google.<TLD>/scholar_url?url=<target>), also
 // Scholar Alert links that carry the target in q (/scholar_url?hl=<lang>&q=<target>&scisig=<sig>).

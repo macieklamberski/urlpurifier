@@ -1,7 +1,10 @@
 import { decodeBase64Url, isString, parseJson } from 'trousse'
-import { createUnwrapper } from '../utils.js'
+import { base64UrlCharPattern, createUnwrapper } from '../utils.js'
 
-const redirectPathRegex = /^\/redirect\/2\/(?<payload>[A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/i
+const redirectPathRegex = new RegExp(
+  String.raw`^/redirect/2/(?<payload>${base64UrlCharPattern}+)\.${base64UrlCharPattern}+$`,
+  'i',
+)
 
 // Substack email click redirect (substack.com/redirect/2/<base64url JSON>.<signature>), the target
 // in the JSON's e field.

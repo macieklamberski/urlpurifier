@@ -53,4 +53,10 @@ describe('unwrapEbuzzing', () => {
 
     expect(unwrapEbuzzing(value)).toBeUndefined()
   })
+
+  it('should scan a long run of dots in the first target segment in linear time', () => {
+    const value = new URL(`http://www.ebuzzing.com/rd/123_45/${'a.'.repeat(100000)}:`)
+
+    expect(unwrapEbuzzing(value)).toBeUndefined()
+  })
 })

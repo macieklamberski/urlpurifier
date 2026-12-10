@@ -74,4 +74,10 @@ describe('unwrapSubscribeRu', () => {
 
     expect(unwrapSubscribeRu(value)).toBeUndefined()
   })
+
+  it('should scan a long run of dots in the first target segment in linear time', () => {
+    const value = new URL(`http://redirect.subscribe.ru/_/-/${'a.'.repeat(100000)}:`)
+
+    expect(unwrapSubscribeRu(value)).toBeUndefined()
+  })
 })

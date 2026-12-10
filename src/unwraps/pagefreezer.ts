@@ -1,12 +1,12 @@
-import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
+import { resolveArchivedTarget } from '../pathTarget.js'
+import { createUnwrapper, isFoldedHostOf, readParamTarget, uuidPattern } from '../utils.js'
 
 // The collection, then a dd-mm-yyyyTHH:MM capture time.
 const publicPathRegex =
   /^\/(?:browse|content)\/[^/]+\/\d{2}-\d{2}-\d{4}T\d{2}:\d{2}\/(?<target>.+)$/i
 
 // The web archive browser takes the archive id in the path and the target in `url`.
-const browsePathRegex = /^\/en-US\/wa\/browse\/[0-9a-f-]{36}$/i
+const browsePathRegex = new RegExp(`^/en-US/wa/browse/${uuidPattern}$`, 'i')
 
 // PageFreezer public web archive snapshot (public<n>.pagefreezer.com/{browse,content}/<collection>/
 // <capture time>/<target> and us.pagefreezer.com/en-US/wa/browse/<archive id>?url=<target>).
@@ -29,6 +29,6 @@ export const unwrapPagefreezer = createUnwrapper({
       return
     }
 
-    return addArchivedScheme(resolvePathTarget(url, match.groups.target))
+    return resolveArchivedTarget(url, match.groups.target)
   },
 })

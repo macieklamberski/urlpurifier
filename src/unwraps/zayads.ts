@@ -1,6 +1,7 @@
 import { createPathUnwrapper } from '../pathTarget.js'
+import { base64UrlCharPattern } from '../utils.js'
 
-const campaignPrefixRegex = /^\/[\w-]{22}\//
+const campaignPrefixRegex = new RegExp(`^/${base64UrlCharPattern}{22}/`)
 
 // ZayAds download measurement prefix (track.zayads.ru/<campaign id>/<target>), where the
 // campaign id is 22 base64url characters and the target keeps its scheme.
