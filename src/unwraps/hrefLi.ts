@@ -1,4 +1,4 @@
-import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createUnwrapper, readQueryTarget } from '../utils.js'
 
 // href.li referrer stripper (href.li/?<target>), which Tumblr wraps outbound links in, both
 // on its own and nested inside a t.umblr.com redirect. The target is the whole query string
@@ -10,12 +10,6 @@ export const unwrapHrefLi = createUnwrapper({
       return
     }
 
-    const target = url.search.slice(1)
-
-    if (!target) {
-      return
-    }
-
-    return decodeEncodedScheme(target)
+    return readQueryTarget(url)
   },
 })

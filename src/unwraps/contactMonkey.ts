@@ -1,5 +1,5 @@
 import { isAnyOf } from 'trousse'
-import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createUnwrapper, readQueryTail } from '../utils.js'
 
 const carrierRegex = /[?&]cm_destination=/i
 
@@ -14,14 +14,6 @@ export const unwrapContactMonkey = createUnwrapper({
       return
     }
 
-    // The target comes last and unencoded, so its own `&` params belong to it and the whole raw
-    // tail is the target.
-    const match = carrierRegex.exec(url.search)
-
-    if (!match) {
-      return
-    }
-
-    return decodeEncodedScheme(url.search.slice(match.index + match[0].length))
+    return readQueryTail(url, carrierRegex)
   },
 })

@@ -1,7 +1,7 @@
-import { resolvePathTarget } from '../pathTarget.js'
+import { createPathUnwrapper } from '../pathTarget.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
-const legacyTargetRegex = /^\/l\/[\w-]+[/;]\/*(?<target>[^/].*)$/i
+const legacyPrefixRegex = /^\/l\/[\w-]+[/;]/i
 
 const hosts = [
   'l.facebook.com',
@@ -30,19 +30,12 @@ const extractShim = createQueryUnwrapper({
   params: ['u'],
 })
 
-const extractLegacy = createUnwrapper({
+// A target with its scheme kept is percent-encoded once, twice or half-encoded as `https%3A//`.
+// Facebook's leaving page and its 302 into l.php both gave a target without a scheme `http://`.
+const extractLegacy = createPathUnwrapper({
   hosts: ['facebook.com', 'l.facebook.com'],
-  unwrap: (url) => {
-    const match = legacyTargetRegex.exec(url.pathname)
-
-    if (!match?.groups) {
-      return
-    }
-
-    // A target with its scheme kept is percent-encoded once, twice or half-encoded as `https%3A//`.
-    // Facebook's leaving page and its 302 into l.php both gave a target without a scheme `http://`.
-    return resolvePathTarget(url, match.groups.target, 'http')
-  },
+  prefix: legacyPrefixRegex,
+  scheme: 'http',
 })
 
 // Meta link shim (l.facebook.com/l.php?u=<target>, also lm., www., upload., m., web., pt-br.,

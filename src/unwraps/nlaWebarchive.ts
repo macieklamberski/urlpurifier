@@ -1,4 +1,4 @@
-import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
+import { resolveArchivedTarget } from '../pathTarget.js'
 import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 const hosts = ['webarchive.nla.gov.au', 'web.archive.org.au']
@@ -37,6 +37,6 @@ export const unwrapNlaWebarchive = createUnwrapper({
       return
     }
 
-    return addArchivedScheme(resolvePathTarget(url, match.groups.target))
+    return resolveArchivedTarget(url, match.groups.target)
   },
 })

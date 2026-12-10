@@ -1,4 +1,4 @@
-import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
+import { resolveArchivedTarget } from '../pathTarget.js'
 import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 // Legacy replay on wayback.vefsafn.is: a 14-digit timestamp after the wayback prefix.
@@ -30,6 +30,6 @@ export const unwrapVefsafn = createUnwrapper({
       return
     }
 
-    return addArchivedScheme(resolvePathTarget(url, match.groups.target))
+    return resolveArchivedTarget(url, match.groups.target)
   },
 })
