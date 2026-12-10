@@ -84,4 +84,22 @@ describe('unwrapGooglePlusShare', () => {
 
     expect(unwrapGooglePlusShare(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://plus.google.com/share?url=https%3A%2F%2Fwww.example.net%2Fmy-solo-show-opens-to-the-public-on-august-29th-2018%2F&#038;t=My%20Solo%20Show%20Opens%20to%20the%20Public',
+    )
+    const expected = 'https://www.example.net/my-solo-show-opens-to-the-public-on-august-29th-2018/'
+
+    expect(unwrapGooglePlusShare(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://plus.google.com/share?url=https%3A%2F%2Fwww.example.net%2Fmy-solo-show-opens-to-the-public-on-august-29th-2018%2F&url=https%3A%2F%2Fwww.example.net%2F',
+    )
+    const expected = 'https://www.example.net/my-solo-show-opens-to-the-public-on-august-29th-2018/'
+
+    expect(unwrapGooglePlusShare(value)).toBe(expected)
+  })
 })

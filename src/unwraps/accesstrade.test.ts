@@ -165,4 +165,40 @@ describe('unwrapAccesstrade', () => {
 
     expect(unwrapAccesstrade(value)).toBeUndefined()
   })
+
+  it('should keep the link fragment on a target without one', () => {
+    const value = new URL(
+      'https://h.accesstrade.net/sp/cc?rk=0100kid000giug&url=https%3A%2F%2Fwww.example.jp%2Fstatic%2Fonestop.php#change',
+    )
+    const expected = 'https://www.example.jp/static/onestop.php#change'
+
+    expect(unwrapAccesstrade(value)).toBe(expected)
+  })
+
+  it("should keep the target's own fragment over the link's", () => {
+    const value = new URL(
+      'https://h.accesstrade.net/sp/cc?rk=0100kid000giug&url=https%3A%2F%2Fwww.example.jp%2Fstatic%2Fonestop.php%23change#top',
+    )
+    const expected = 'https://www.example.jp/static/onestop.php#change'
+
+    expect(unwrapAccesstrade(value)).toBe(expected)
+  })
+
+  it('should match the path in any case', () => {
+    const value = new URL(
+      'https://h.accesstrade.net/SP/CC?rk=0100kid000giug&url=https%3A%2F%2Fwww.example.jp%2Fstatic%2Fonestop.php',
+    )
+    const expected = 'https://www.example.jp/static/onestop.php'
+
+    expect(unwrapAccesstrade(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://h.accesstrade.net/sp/cc?rk=0100kid000giug&url=https%3A%2F%2Fwww.example.jp%2Fstatic%2Fonestop.php&url=https%3A%2F%2Fwww.example.jp%2F',
+    )
+    const expected = 'https://www.example.jp/static/onestop.php'
+
+    expect(unwrapAccesstrade(value)).toBe(expected)
+  })
 })

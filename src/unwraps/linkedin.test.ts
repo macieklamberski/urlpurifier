@@ -214,4 +214,40 @@ describe('unwrapLinkedin', () => {
 
     expect(unwrapLinkedin(value)).toBeUndefined()
   })
+
+  it('should keep the link fragment on a target without one', () => {
+    const value = new URL(
+      'https://www.linkedin.com/safety/go/?url=https%3A%2F%2Flnkd%2Ein%2FdqXqMEq8&#38;urlhash=A5An&#38;isSdui=true',
+    )
+    const expected = 'https://lnkd.in/dqXqMEq8#38;urlhash=A5An&#38;isSdui=true'
+
+    expect(unwrapLinkedin(value)).toBe(expected)
+  })
+
+  it("should keep the target's own fragment over the link's", () => {
+    const value = new URL(
+      'https://www.linkedin.com/company/example/redirect?url=http%3A%2F%2Fwww%2Eexample%2Ecom%2Fes_es%2Fevents%2Fforum2016%2Ehtml%23partners&urlhash=E5g2#top',
+    )
+    const expected = 'http://www.example.com/es_es/events/forum2016.html#partners'
+
+    expect(unwrapLinkedin(value)).toBe(expected)
+  })
+
+  it('should match the path in any case', () => {
+    const value = new URL(
+      'https://www.linkedin.com/Safety/Go/?url=https%3A%2F%2Flnkd%2Ein%2FdqXqMEq8&urlhash=A5An',
+    )
+    const expected = 'https://lnkd.in/dqXqMEq8'
+
+    expect(unwrapLinkedin(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://www.linkedin.com/safety/go/?url=https%3A%2F%2Flnkd%2Ein%2FdqXqMEq8&url=https%3A%2F%2Fwww.example.com%2F&urlhash=A5An',
+    )
+    const expected = 'https://lnkd.in/dqXqMEq8'
+
+    expect(unwrapLinkedin(value)).toBe(expected)
+  })
 })

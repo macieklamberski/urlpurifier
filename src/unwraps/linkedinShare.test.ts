@@ -188,4 +188,22 @@ describe('unwrapLinkedinShare', () => {
   it('should register its hosts so the host index skips it on other hosts', () => {
     expect(unwrapperHosts.has(unwrapLinkedinShare)).toBe(true)
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://www.linkedin.com/shareArticle?url=https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/&#038;title=Plant%20Pay%20Portal&#038;summary=&#038;source=',
+    )
+    const expected = 'https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/'
+
+    expect(unwrapLinkedinShare(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://www.linkedin.com/shareArticle?mini=true&url=https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/&url=https://blogs.example.edu/',
+    )
+    const expected = 'https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/'
+
+    expect(unwrapLinkedinShare(value)).toBe(expected)
+  })
 })

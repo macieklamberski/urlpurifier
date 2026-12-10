@@ -108,4 +108,22 @@ describe('unwrapShareOpenly', () => {
 
     expect(unwrapShareOpenly(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://shareopenly.org/share/?url=https%3A%2F%2Fexample.com%2Fpost%2F&#038;text=New%20post',
+    )
+    const expected = 'https://example.com/post/'
+
+    expect(unwrapShareOpenly(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://shareopenly.org/share/?url=https%3A%2F%2Fexample.com%2Fpost%2F&url=https%3A%2F%2Fexample.com%2F',
+    )
+    const expected = 'https://example.com/post/'
+
+    expect(unwrapShareOpenly(value)).toBe(expected)
+  })
 })

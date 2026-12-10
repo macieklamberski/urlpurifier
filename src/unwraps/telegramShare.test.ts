@@ -104,4 +104,22 @@ describe('unwrapTelegramShare', () => {
 
     expect(unwrapTelegramShare(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://t.me/share/url?url=https://example.it/progetto-per-lautoimpiego-iscrizioni-aperte/&#038;text=Progetto%20per%20l%E2%80%99Autoimpiego',
+    )
+    const expected = 'https://example.it/progetto-per-lautoimpiego-iscrizioni-aperte/'
+
+    expect(unwrapTelegramShare(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://t.me/share/url?url=https://example.it/progetto-per-lautoimpiego-iscrizioni-aperte/&url=https://example.it/',
+    )
+    const expected = 'https://example.it/progetto-per-lautoimpiego-iscrizioni-aperte/'
+
+    expect(unwrapTelegramShare(value)).toBe(expected)
+  })
 })

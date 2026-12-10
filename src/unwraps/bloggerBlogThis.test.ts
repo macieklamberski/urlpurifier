@@ -113,4 +113,22 @@ describe('unwrapBloggerBlogThis', () => {
 
     expect(unwrapBloggerBlogThis(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://www.blogger.com/blog_this.pyra?t&u=https%3A%2F%2Fexample.com%2Fnew-blog-f1pace-com%2F&n=New+site%3A+F1pace.com&#39;,&#39;blogger&#39;,&#39;1364982454&#39;);',
+    )
+    const expected = 'https://example.com/new-blog-f1pace-com/'
+
+    expect(unwrapBloggerBlogThis(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated u params', () => {
+    const value = new URL(
+      'https://www.blogger.com/blog_this.pyra?t&u=https%3A%2F%2Fexample.com%2Fnew-blog-f1pace-com%2F&u=https%3A%2F%2Fexample.com%2F',
+    )
+    const expected = 'https://example.com/new-blog-f1pace-com/'
+
+    expect(unwrapBloggerBlogThis(value)).toBe(expected)
+  })
 })

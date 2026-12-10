@@ -51,4 +51,40 @@ describe('unwrapBitrix', () => {
 
     expect(unwrapBitrix(value)).toBeUndefined()
   })
+
+  it('should keep the link fragment on a target without one', () => {
+    const value = new URL(
+      'https://www.example.ru/bitrix/redirect.php?goto=https://directory.example.com&#8221;',
+    )
+    const expected = 'https://directory.example.com#8221;'
+
+    expect(unwrapBitrix(value)).toBe(expected)
+  })
+
+  it("should keep the target's own fragment over the link's", () => {
+    const value = new URL(
+      'https://www.example.ru/bitrix/redirect.php?goto=https%3A%2F%2Fwww.example.com%2Fcatalog%2F%23filter#top',
+    )
+    const expected = 'https://www.example.com/catalog/#filter'
+
+    expect(unwrapBitrix(value)).toBe(expected)
+  })
+
+  it('should match the path in any case', () => {
+    const value = new URL(
+      'https://www.example.ru/BITRIX/REDIRECT.PHP?goto=https://www.example.com/catalog/',
+    )
+    const expected = 'https://www.example.com/catalog/'
+
+    expect(unwrapBitrix(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated goto params', () => {
+    const value = new URL(
+      'https://www.example.ru/bitrix/redirect.php?goto=https://www.example.com/catalog/&goto=https://www.example.com/',
+    )
+    const expected = 'https://www.example.com/catalog/'
+
+    expect(unwrapBitrix(value)).toBe(expected)
+  })
 })

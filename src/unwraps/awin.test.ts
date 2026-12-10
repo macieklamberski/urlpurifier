@@ -91,4 +91,40 @@ describe('unwrapAwin', () => {
 
     expect(unwrapAwin(value)).toBe(expected)
   })
+
+  it('should keep the link fragment on a target without one', () => {
+    const value = new URL(
+      'https://www.awin1.com/cread.php?awinmid=14336&awinaffid=613179&platform=sl&ued=https://www.example.de/p/barfussschuh-C1375184925/#variationId=1375185791',
+    )
+    const expected = 'https://www.example.de/p/barfussschuh-C1375184925/#variationId=1375185791'
+
+    expect(unwrapAwin(value)).toBe(expected)
+  })
+
+  it("should keep the target's own fragment over the link's", () => {
+    const value = new URL(
+      'https://www.awin1.com/cread.php?awinmid=14336&awinaffid=613179&platform=sl&ued=https://www.example.de/p/barfussschuh-C1375184925/%23variationId%3D1375185791#top',
+    )
+    const expected = 'https://www.example.de/p/barfussschuh-C1375184925/#variationId=1375185791'
+
+    expect(unwrapAwin(value)).toBe(expected)
+  })
+
+  it('should match the path in any case', () => {
+    const value = new URL(
+      'https://www.awin1.com/CREAD.PHP?awinmid=14336&awinaffid=613179&platform=sl&ued=https://www.example.de/p/barfussschuh-C1375184925/',
+    )
+    const expected = 'https://www.example.de/p/barfussschuh-C1375184925/'
+
+    expect(unwrapAwin(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated ued params', () => {
+    const value = new URL(
+      'https://www.awin1.com/cread.php?awinmid=14336&awinaffid=613179&platform=sl&ued=https://www.example.de/p/barfussschuh-C1375184925/&ued=https://www.example.de/',
+    )
+    const expected = 'https://www.example.de/p/barfussschuh-C1375184925/'
+
+    expect(unwrapAwin(value)).toBe(expected)
+  })
 })

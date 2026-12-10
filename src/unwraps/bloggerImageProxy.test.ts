@@ -116,4 +116,22 @@ describe('unwrapBloggerImageProxy', () => {
 
     expect(unwrapBloggerImageProxy(value)).toBe(expected)
   })
+
+  it('should match the path in any case', () => {
+    const value = new URL(
+      'https://images-blogger-opensocial.googleusercontent.com/GADGETS/PROXY?url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapBloggerImageProxy(value)).toBe(expected)
+  })
+
+  it('should read the last of repeated url params', () => {
+    const value = new URL(
+      'https://images-blogger-opensocial.googleusercontent.com/gadgets/proxy?url=https%3A%2F%2Fcdn.example.com%2Fthumb.jpg&container=blogger&url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapBloggerImageProxy(value)).toBe(expected)
+  })
 })
