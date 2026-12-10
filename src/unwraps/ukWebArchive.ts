@@ -1,9 +1,11 @@
 import { createPathUnwrapper } from '../pathTarget.js'
 
-// The snapshot is a 14-digit timestamp with an optional replay modifier.
-const prefixRegex = /^\/wayback\/(?:en\/)?archive\/\d{14}(?:mp_)?\//i
+// The snapshot is a 14-digit timestamp with an optional replay modifier, or `*` for the capture
+// calendar.
+const prefixRegex = /^\/wayback\/(?:en\/)?archive\/\d{14}(?:mp_|\*)?\//i
 
-// UK Web Archive snapshot (www.webarchive.org.uk/wayback/[en/]archive/<timestamp>[mp_]/<target>).
+// UK Web Archive snapshot (www.webarchive.org.uk/wayback/[en/]archive/<timestamp>[mp_|*]/
+// <target>).
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapUkWebArchive = createPathUnwrapper({
   hosts: 'webarchive.org.uk',

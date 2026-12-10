@@ -72,12 +72,13 @@ describe('unwrapUkWebArchive', () => {
     expect(unwrapUkWebArchive(value)).toBeUndefined()
   })
 
-  it('should return undefined for a wildcard timestamp', () => {
+  it('should extract the target from a capture calendar', () => {
     const value = new URL(
-      'http://www.webarchive.org.uk/wayback/archive/20150401120000*/http://www.example.co.uk/about/',
+      'http://www.webarchive.org.uk/wayback/archive/20080410100107*/http://www.example.com/',
     )
+    const expected = 'http://www.example.com/'
 
-    expect(unwrapUkWebArchive(value)).toBeUndefined()
+    expect(unwrapUkWebArchive(value)).toBe(expected)
   })
 
   it('should keep the wrapper for a non-http target', () => {
