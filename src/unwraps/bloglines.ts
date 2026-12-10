@@ -1,9 +1,9 @@
 import { isAnyOf } from 'trousse'
 import { createPathUnwrapper, decodePathTarget, isEncodedPathTarget } from '../pathTarget.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern, readParamTarget } from '../utils.js'
 
 const formPathRegex = /^\/sub\/?$/i
-const rawFeedPrefixRegex = /^\/sub\/(?=https?(?::|%3a))/i
+const rawFeedPrefixRegex = new RegExp(`^/sub/(?=${encodedSchemePattern})`, 'i')
 const encodedFeedPathRegex = /^\/sub\/(?<target>https?%.+)$/i
 
 const hosts = 'bloglines.com'

@@ -63,6 +63,15 @@ describe('unwrapCloudflareImages', () => {
     expect(unwrapCloudflareImages(value)).toBe(expected)
   })
 
+  it('should extract a twice-encoded source from a passthrough url', () => {
+    const value = new URL(
+      'https://assets.example.com/cdn-cgi/plain/https%253A%252F%252Fcdn.example.com%252Fwp-content%252Fuploads%252Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/wp-content/uploads/photo.jpg'
+
+    expect(unwrapCloudflareImages(value)).toBe(expected)
+  })
+
   it('should return undefined for a passthrough url with a relative source', () => {
     const value = new URL('https://assets.example.com/cdn-cgi/plain/uploads/photo.jpg')
 
