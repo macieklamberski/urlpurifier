@@ -9,4 +9,5 @@ const prefixRegex = /^\/(?:all|legacy|congressional-record)\/\d{14}\//i
 export const unwrapLocWebArchive = createPathUnwrapper({
   hosts: 'webarchive.loc.gov',
   prefix: prefixRegex,
+  scheme: 'http', // The replay forwards a target stored with no scheme to its http url
 })

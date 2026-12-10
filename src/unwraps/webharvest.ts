@@ -9,4 +9,5 @@ const prefixRegex = /^\/(?:peth\d{2}|congress\d+th)\/\d{14}\//i
 export const unwrapWebharvest = createPathUnwrapper({
   hosts: 'webharvest.gov',
   prefix: prefixRegex,
+  scheme: 'http', // The replay forwards a target stored with no scheme to its http url
 })
