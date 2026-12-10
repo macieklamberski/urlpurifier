@@ -1,4 +1,4 @@
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const mimecastPathRegex = /^\/s\/[^/]+$/i
 
@@ -6,15 +6,10 @@ const mimecastPathRegex = /^\/s\/[^/]+$/i
 // url.<region>.m.mimecastprotect.com/s/<id>?url=<target>).
 // The ?domain=<host> form is left wrapped: Mimecast keeps the target's path on its server.
 // Opt-in: unwrapping skips the gateway's click-time check of the target.
-export const unwrapMimecast = createUnwrapper({
+export const unwrapMimecast = createQueryUnwrapper({
   subdomains: ['mimecast.com', 'mimecastprotect.com'],
   match:
     /^(?:protect-[a-z]{2,3}\.mimecast\.com|url\.(?:au|ca|de|jer|uk|us|usb|za)\.m\.mimecastprotect\.com)$/,
-  unwrap: (url) => {
-    if (!mimecastPathRegex.test(url.pathname)) {
-      return
-    }
-
-    return readParamTarget(url, 'url')
-  },
+  path: mimecastPathRegex,
+  params: ['url'],
 })

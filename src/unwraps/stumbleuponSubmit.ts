@@ -1,4 +1,4 @@
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const pathRegex = /^\/(?:submit(?:\.php)?|refer\.php|badge\/?)$/i
 
@@ -6,14 +6,9 @@ const pathRegex = /^\/(?:submit(?:\.php)?|refer\.php|badge\/?)$/i
 // /badge/, on www., bare and badge.stumbleupon.com), which redirects to Mix's share form with the
 // same url=.
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
-export const unwrapStumbleuponSubmit = createUnwrapper({
+export const unwrapStumbleuponSubmit = createQueryUnwrapper({
   hosts: ['stumbleupon.com', 'badge.stumbleupon.com'],
+  path: pathRegex,
+  params: ['url'],
   ignoreLinkFragment: true,
-  unwrap: (url) => {
-    if (!pathRegex.test(url.pathname)) {
-      return
-    }
-
-    return readParamTarget(url, 'url')
-  },
 })
