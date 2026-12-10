@@ -1,10 +1,10 @@
 import { createPathUnwrapper } from '../pathTarget.js'
 
 // The snapshot is a 14-digit timestamp with an optional replay modifier, or `+` for the latest.
-const prefixRegex = /^(?:\/ukgwa)?\/(?:\d{14}(?:mp_)?|\+)\//i
+const prefixRegex = /^(?:\/ukgwa)?\/(?:\d{14}(?:mp_|tf_|uo_)?|\+)\//i
 
-// UK Government Web Archive snapshot (webarchive.nationalarchives.gov.uk/[ukgwa/]<timestamp>[mp_]/
-// <target>, or `+` for the latest), with or without the target's scheme.
+// UK Government Web Archive snapshot (webarchive.nationalarchives.gov.uk/[ukgwa/]
+// <timestamp>[mp_|tf_|uo_]/<target>, or `+` for the latest), with or without the target's scheme.
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapUkgwa = createPathUnwrapper({
   hosts: 'webarchive.nationalarchives.gov.uk',
