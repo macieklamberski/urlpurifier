@@ -8,5 +8,5 @@ const prefixRegex = /^\/wayback\/(?:en\/)?archive\/\d{14}(?:mp_)?\//i
 export const unwrapUkWebArchive = createPathUnwrapper({
   hosts: 'webarchive.org.uk',
   prefix: prefixRegex,
-  scheme: 'http', // The replay forwards a target stored with no scheme to its http url
+  scheme: 'http',
 })

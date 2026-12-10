@@ -9,5 +9,5 @@ const prefixRegex = /^\/web\/\d{14}\//i
 export const unwrapBacLacWebArchive = createPathUnwrapper({
   hosts: 'webarchiveweb.wayback.bac-lac.canada.ca',
   prefix: prefixRegex,
-  scheme: 'http', // The replay forwards a target stored with no scheme to its http url
+  scheme: 'http',
 })
