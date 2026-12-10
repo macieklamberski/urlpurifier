@@ -27,6 +27,14 @@ describe('unwrapUnhcrWebArchive', () => {
     expect(unwrapUnhcrWebArchive(value)).toBe(expected)
   })
 
+  it('should extract the target from a frame replay', () => {
+    const value =
+      'https://webarchive.archive.unhcr.org/20221005190232if_/https:/www.refworld.org.es/pdfid/5d890efe4.pdf'
+    const expected = 'https://www.refworld.org.es/pdfid/5d890efe4.pdf'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapUnhcrWebArchive] })).toBe(expected)
+  })
+
   it('should keep the query and fragment of the target', () => {
     const value = new URL(
       'https://webarchive.archive.unhcr.org/20230519120741/https://www.example.org/cgi-bin/texis?docid=5757#top',
