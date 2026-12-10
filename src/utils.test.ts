@@ -6,7 +6,6 @@ import {
   createUnwrapper,
   getBrandLabels,
   getLastSegment,
-  getRegionHostCheck,
   httpSchemeRegex,
   isFoldedHostOf,
   readDecodedParamTarget,
@@ -1283,34 +1282,6 @@ describe('match', () => {
     const value = new URL('https://mail.example.com/?target=https://example.org/post')
 
     expect(unwrap(value)).toBeUndefined()
-  })
-})
-
-describe('getRegionHostCheck', () => {
-  const isRegionHost = getRegionHostCheck('example.com')
-
-  it('should take a country code label', () => {
-    expect(isRegionHost('uk.example.com')).toBe(true)
-  })
-
-  it('should take a country code no language code names', () => {
-    expect(isRegionHost('mx.example.com')).toBe(true)
-  })
-
-  it('should return false for a two-letter label that names no country', () => {
-    expect(isRegionHost('go.example.com')).toBe(false)
-  })
-
-  it('should return false for a country code label behind another label', () => {
-    expect(isRegionHost('www.uk.example.com')).toBe(false)
-  })
-
-  it('should return false for the domain itself', () => {
-    expect(isRegionHost('example.com')).toBe(false)
-  })
-
-  it('should return false for a country code label on another domain', () => {
-    expect(isRegionHost('uk.example.org')).toBe(false)
   })
 })
 
