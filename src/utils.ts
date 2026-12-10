@@ -116,6 +116,30 @@ export const decodeEncodedScheme = (value: string): string => {
   return decodePercent(value)
 }
 
+// The whole query as the target, written unencoded, so a raw one is taken verbatim and an encoded
+// one is decoded by `decodeEncodedScheme`.
+export const readQueryTarget = (url: URL): string | undefined => {
+  const target = url.search.slice(1)
+
+  if (!target) {
+    return
+  }
+
+  return decodeEncodedScheme(target)
+}
+
+// The rest of the query after the first match of `carrier`, for a target that comes last and
+// unencoded, so its own `&` params and escapes belong to it, decoded by `decodeEncodedScheme`.
+export const readQueryTail = (url: URL, carrier: RegExp): string | undefined => {
+  const match = carrier.exec(url.search)
+
+  if (!match) {
+    return
+  }
+
+  return decodeEncodedScheme(url.search.slice(match.index + match[0].length))
+}
+
 const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
 const encodedTargetRegex = /https?(?:%(?:25)?3A|:%(?:25)?2F)/i
 const encodedSlashesRegex = /^https?(?:%(?:25)?3A|:)%(?:25)?2F/i

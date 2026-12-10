@@ -1,4 +1,4 @@
-import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
+import { resolveArchivedTarget } from '../pathTarget.js'
 import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
 
 // The collection, then a dd-mm-yyyyTHH:MM capture time.
@@ -29,6 +29,6 @@ export const unwrapPagefreezer = createUnwrapper({
       return
     }
 
-    return addArchivedScheme(resolvePathTarget(url, match.groups.target))
+    return resolveArchivedTarget(url, match.groups.target)
   },
 })

@@ -82,6 +82,12 @@ export const addArchivedScheme = (target: string): string => {
   return `http://${target}`
 }
 
+// A snapshot's target, as a replay module's own regex captures it, read by `resolvePathTarget`
+// and given http by `addArchivedScheme` when it has no scheme.
+export const resolveArchivedTarget = (url: URL, target: string): string => {
+  return addArchivedScheme(resolvePathTarget(url, target))
+}
+
 // An unwrapper for a target glued into the path behind a prefix, read by `readPathTarget` with
 // `scheme`.
 export const createPathUnwrapper = (config: PathUnwrapperConfig): UrlUnwrapper => {

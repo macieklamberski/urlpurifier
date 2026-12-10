@@ -1,4 +1,4 @@
-import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
+import { resolveArchivedTarget } from '../pathTarget.js'
 import { createUnwrapper, isFoldedHostOf } from '../utils.js'
 
 // A 14-digit timestamp after the web prefix.
@@ -23,6 +23,6 @@ export const unwrapNdlWarp = createUnwrapper({
 
     // WARP's redirect of a scheme-less persistent id names http, as in
     // WE11.jsp?originalUrl=http://, and such an id now redirects to the scheme-less snapshot.
-    return addArchivedScheme(resolvePathTarget(url, path))
+    return resolveArchivedTarget(url, path)
   },
 })
