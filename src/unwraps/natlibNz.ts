@@ -9,4 +9,5 @@ const prefixRegex = /^\/webarchive\/\d{14}\//i
 export const unwrapNatlibNz = createPathUnwrapper({
   hosts: 'ndhadeliver.natlib.govt.nz',
   prefix: prefixRegex,
+  scheme: 'http',
 })

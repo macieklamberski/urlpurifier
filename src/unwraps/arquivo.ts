@@ -8,4 +8,5 @@ const prefixRegex = /^\/wayback\/\d{14}\//i
 export const unwrapArquivo = createPathUnwrapper({
   hosts: 'arquivo.pt',
   prefix: prefixRegex,
+  scheme: 'http',
 })
