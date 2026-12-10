@@ -103,4 +103,22 @@ describe('unwrapWykop', () => {
 
     expect(unwrapWykop(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://wykop.pl/dodaj/link?url=https%3A%2F%2Fexample.com%2Fpost%2F&#038;title=New%20post',
+    )
+    const expected = 'https://example.com/post/'
+
+    expect(unwrapWykop(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://wykop.pl/dodaj/link?url=https%3A%2F%2Fexample.com%2Fpost%2F&url=https%3A%2F%2Fexample.com%2F',
+    )
+    const expected = 'https://example.com/post/'
+
+    expect(unwrapWykop(value)).toBe(expected)
+  })
 })

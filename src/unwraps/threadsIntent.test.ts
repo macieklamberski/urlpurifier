@@ -107,4 +107,22 @@ describe('unwrapThreadsIntent', () => {
 
     expect(unwrapThreadsIntent(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://threads.net/intent/post?url=https://example.com/halloween-party-playbook-2026/&#038;text=The%20Halloween%20Party%20Playbook%3A%202026%20Edition',
+    )
+    const expected = 'https://example.com/halloween-party-playbook-2026/'
+
+    expect(unwrapThreadsIntent(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://threads.net/intent/post?url=https://example.com/halloween-party-playbook-2026/&url=https://example.com/',
+    )
+    const expected = 'https://example.com/halloween-party-playbook-2026/'
+
+    expect(unwrapThreadsIntent(value)).toBe(expected)
+  })
 })

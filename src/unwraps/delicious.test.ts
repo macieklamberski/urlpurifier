@@ -93,4 +93,22 @@ describe('unwrapDelicious', () => {
 
     expect(unwrapDelicious(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'http://del.icio.us/post?url=https://example.com/2026/11/25/converse-shai-002-sample/&title=Here&#039;s',
+    )
+    const expected = 'https://example.com/2026/11/25/converse-shai-002-sample/'
+
+    expect(unwrapDelicious(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'http://del.icio.us/post?url=https://example.com/2026/11/25/converse-shai-002-sample/&url=https://example.com/',
+    )
+    const expected = 'https://example.com/2026/11/25/converse-shai-002-sample/'
+
+    expect(unwrapDelicious(value)).toBe(expected)
+  })
 })

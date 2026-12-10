@@ -103,4 +103,22 @@ describe('unwrapDiggSubmit', () => {
 
     expect(unwrapDiggSubmit(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'http://digg.com/submit?url=http://www.example.org/the-value-of-the-most-holy-rosary-for-the-family/&#038;title=The',
+    )
+    const expected = 'http://www.example.org/the-value-of-the-most-holy-rosary-for-the-family/'
+
+    expect(unwrapDiggSubmit(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'http://digg.com/submit?url=http://www.example.org/the-value-of-the-most-holy-rosary-for-the-family/&url=http://www.example.org/',
+    )
+    const expected = 'http://www.example.org/the-value-of-the-most-holy-rosary-for-the-family/'
+
+    expect(unwrapDiggSubmit(value)).toBe(expected)
+  })
 })

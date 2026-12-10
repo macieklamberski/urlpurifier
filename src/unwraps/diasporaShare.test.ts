@@ -103,4 +103,22 @@ describe('unwrapDiasporaShare', () => {
 
     expect(unwrapDiasporaShare(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://share.diasporafoundation.org/?url=https%3A%2F%2Fwww.example.org%2Fblog%2F2018%2F10%2Factivity-pub-stream-from-rss%2F&#038;title=Activity%20Pub%20Stream%20From%20RSS',
+    )
+    const expected = 'https://www.example.org/blog/2018/10/activity-pub-stream-from-rss/'
+
+    expect(unwrapDiasporaShare(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://share.diasporafoundation.org/?url=https%3A%2F%2Fwww.example.org%2Fblog%2F2018%2F10%2Factivity-pub-stream-from-rss%2F&url=https%3A%2F%2Fwww.example.org%2F',
+    )
+    const expected = 'https://www.example.org/blog/2018/10/activity-pub-stream-from-rss/'
+
+    expect(unwrapDiasporaShare(value)).toBe(expected)
+  })
 })

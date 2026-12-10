@@ -105,4 +105,22 @@ describe('unwrapTechnoratiFaves', () => {
 
     expect(unwrapTechnoratiFaves(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'http://www.technorati.com/faves/?add=http%3A%2F%2Fexample.hu%2F%2Fcikk%2F520295&#39;,',
+    )
+    const expected = 'http://example.hu//cikk/520295'
+
+    expect(unwrapTechnoratiFaves(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated add params', () => {
+    const value = new URL(
+      'http://www.technorati.com/faves/?add=http%3A%2F%2Fexample.hu%2F%2Fcikk%2F520295&add=http%3A%2F%2Fexample.hu%2F',
+    )
+    const expected = 'http://example.hu//cikk/520295'
+
+    expect(unwrapTechnoratiFaves(value)).toBe(expected)
+  })
 })

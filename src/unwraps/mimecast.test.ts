@@ -215,4 +215,40 @@ describe('unwrapMimecast', () => {
   it('should register its hosts so the host index skips it on other hosts', () => {
     expect(unwrapperHosts.has(unwrapMimecast)).toBe(true)
   })
+
+  it('should keep the link fragment on a target without one', () => {
+    const value = new URL(
+      'https://protect-us.mimecast.com/s/abc123?url=https%3A%2F%2Fexample.com%2Farticle&token=xyz#comments',
+    )
+    const expected = 'https://example.com/article#comments'
+
+    expect(unwrapMimecast(value)).toBe(expected)
+  })
+
+  it("should keep the target's own fragment over the link's", () => {
+    const value = new URL(
+      'https://protect-us.mimecast.com/s/abc123?url=https%3A%2F%2Fexample.com%2Farticle%23section&token=xyz#comments',
+    )
+    const expected = 'https://example.com/article#section'
+
+    expect(unwrapMimecast(value)).toBe(expected)
+  })
+
+  it('should match the path in any case', () => {
+    const value = new URL(
+      'https://protect-us.mimecast.com/S/abc123?url=https%3A%2F%2Fexample.com%2Farticle&token=xyz',
+    )
+    const expected = 'https://example.com/article'
+
+    expect(unwrapMimecast(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://protect-us.mimecast.com/s/abc123?url=https%3A%2F%2Fexample.com%2Farticle&url=https%3A%2F%2Fexample.com%2F&token=xyz',
+    )
+    const expected = 'https://example.com/article'
+
+    expect(unwrapMimecast(value)).toBe(expected)
+  })
 })

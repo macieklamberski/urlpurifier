@@ -79,4 +79,40 @@ describe('unwrapProofpointV2', () => {
 
     expect(unwrapProofpointV2(value)).toBe(expected)
   })
+
+  it('should keep the link fragment on a target without one', () => {
+    const value = new URL(
+      'https://urldefense.proofpoint.com/v2/url?u=https-3A__example.com_article&d=DwMFAg&c=abc#comments',
+    )
+    const expected = 'https://example.com/article#comments'
+
+    expect(unwrapProofpointV2(value)).toBe(expected)
+  })
+
+  it("should keep the target's own fragment over the link's", () => {
+    const value = new URL(
+      'https://urldefense.proofpoint.com/v2/url?u=https-3A__example.slideroom.com_-23_login_program_90690&d=DwMFaQ&c=abc#comments',
+    )
+    const expected = 'https://example.slideroom.com/#/login/program/90690'
+
+    expect(unwrapProofpointV2(value)).toBe(expected)
+  })
+
+  it('should match the path in any case', () => {
+    const value = new URL(
+      'https://urldefense.proofpoint.com/V2/URL?u=https-3A__example.com_article&d=DwMFAg&c=abc',
+    )
+    const expected = 'https://example.com/article'
+
+    expect(unwrapProofpointV2(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated u params', () => {
+    const value = new URL(
+      'https://urldefense.proofpoint.com/v2/url?u=https-3A__example.com_article&u=https-3A__example.com_&d=DwMFAg&c=abc',
+    )
+    const expected = 'https://example.com/article'
+
+    expect(unwrapProofpointV2(value)).toBe(expected)
+  })
 })

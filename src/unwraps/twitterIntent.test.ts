@@ -126,4 +126,22 @@ describe('unwrapTwitterIntent', () => {
 
     expect(unwrapTwitterIntent(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'http://x.com/share?url=https://example.com/feed/&#038;text=Fundaci%C3%B3n%20Loyola%2079%20realiza%20jornada%20de%20siembra',
+    )
+    const expected = 'https://example.com/feed/'
+
+    expect(unwrapTwitterIntent(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://twitter.com/intent/tweet?url=https://example.com/node/1&url=https://example.com/&hashtags=Hashtag',
+    )
+    const expected = 'https://example.com/node/1'
+
+    expect(unwrapTwitterIntent(value)).toBe(expected)
+  })
 })

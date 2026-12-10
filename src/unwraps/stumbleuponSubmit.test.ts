@@ -119,4 +119,22 @@ describe('unwrapStumbleuponSubmit', () => {
 
     expect(unwrapStumbleuponSubmit(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'http://www.stumbleupon.com/submit?url=https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/&#038;title=Plant%20Pay%20Portal',
+    )
+    const expected = 'https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/'
+
+    expect(unwrapStumbleuponSubmit(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'http://www.stumbleupon.com/submit?url=https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/&url=https://blogs.example.edu/',
+    )
+    const expected = 'https://blogs.example.edu/entnemdept/2026/03/10/plant-pay-portal/'
+
+    expect(unwrapStumbleuponSubmit(value)).toBe(expected)
+  })
 })

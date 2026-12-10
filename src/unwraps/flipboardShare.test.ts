@@ -115,4 +115,22 @@ describe('unwrapFlipboardShare', () => {
 
     expect(unwrapFlipboardShare(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'https://share.flipboard.com/bookmarklet/popout?url=https%3A%2F%2Fexample.com%2Fnew-blog-f1pace-com%2F&title=New+site%3A+F1pace.com&#39;,&#39;flipboard&#39;,&#39;1364982454&#39;);',
+    )
+    const expected = 'https://example.com/new-blog-f1pace-com/'
+
+    expect(unwrapFlipboardShare(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'https://share.flipboard.com/bookmarklet/popout?url=https%3A%2F%2Fexample.com%2Fnew-blog-f1pace-com%2F&url=https%3A%2F%2Fexample.com%2F',
+    )
+    const expected = 'https://example.com/new-blog-f1pace-com/'
+
+    expect(unwrapFlipboardShare(value)).toBe(expected)
+  })
 })

@@ -96,4 +96,22 @@ describe('unwrapMeneameSubmit', () => {
 
     expect(unwrapMeneameSubmit(value)).toBeUndefined()
   })
+
+  it('should drop the link fragment', () => {
+    const value = new URL(
+      'http://meneame.net/submit.php?url=http://www.example.es/noticia/226937/cosecha/castanas/crece/gracias/lluvias/&#039;',
+    )
+    const expected = 'http://www.example.es/noticia/226937/cosecha/castanas/crece/gracias/lluvias/'
+
+    expect(unwrapMeneameSubmit(value)).toBe(expected)
+  })
+
+  it('should read the first of repeated url params', () => {
+    const value = new URL(
+      'http://meneame.net/submit.php?url=http://www.example.es/noticia/226937/cosecha/castanas/crece/gracias/lluvias/&url=http://www.example.es/',
+    )
+    const expected = 'http://www.example.es/noticia/226937/cosecha/castanas/crece/gracias/lluvias/'
+
+    expect(unwrapMeneameSubmit(value)).toBe(expected)
+  })
 })
