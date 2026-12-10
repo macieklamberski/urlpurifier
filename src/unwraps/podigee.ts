@@ -1,20 +1,12 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, encodedSchemePattern } from '../utils.js'
+import { createPathUnwrapper } from '../pathTarget.js'
+import { encodedSchemePattern } from '../utils.js'
 
-const sourcePathRegex = new RegExp(`^/.*?(?<source>${encodedSchemePattern}.+)$`, 'i')
+const sourcePrefixRegex = new RegExp(`^/.*?(?=${encodedSchemePattern}.+$)`, 'i')
 
 // Podigee image resizer for podcast art (images.podigee-cdn.net/<options>/<source>).
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
-export const unwrapPodigee = createUnwrapper({
+export const unwrapPodigee = createPathUnwrapper({
   subdomains: 'podigee-cdn.net',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
-    const source = sourcePathRegex.exec(url.pathname)?.groups?.source
-
-    if (!source) {
-      return
-    }
-
-    return resolvePathTarget(url, source)
-  },
+  prefix: sourcePrefixRegex,
 })

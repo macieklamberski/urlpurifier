@@ -1,19 +1,11 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, encodedSchemePattern } from '../utils.js'
+import { createPathUnwrapper } from '../pathTarget.js'
+import { encodedSchemePattern } from '../utils.js'
 
-const pathRegex = new RegExp(`^/r/(?<target>${encodedSchemePattern}.+)$`, 'i')
+const redirectPrefixRegex = new RegExp(`^/r/(?=${encodedSchemePattern}.+$)`, 'i')
 
 // Bridgy Fed redirect for a bridged post or profile (fed.brid.gy/r/<target>, also bsky.brid.gy
 // and web.brid.gy). A browser gets a 301 to the target.
-export const unwrapBridgyFed = createUnwrapper({
+export const unwrapBridgyFed = createPathUnwrapper({
   hosts: ['fed.brid.gy', 'bsky.brid.gy', 'web.brid.gy'],
-  unwrap: (url) => {
-    const match = pathRegex.exec(url.pathname)
-
-    if (!match?.groups?.target) {
-      return
-    }
-
-    return resolvePathTarget(url, match.groups.target)
-  },
+  prefix: redirectPrefixRegex,
 })

@@ -1,24 +1,15 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createPathUnwrapper } from '../pathTarget.js'
 
 // The target follows the message and link ids unencoded, often with a single slash after the
 // scheme.
-const clickPathRegex =
-  /^\/tr\/(?:t\/[a-z0-9]+\/[a-z0-9]+|t2\/[a-z0-9]+\/[a-z0-9]+\/\d+)\/(?<target>https?:.*)$/i
+const clickPrefixRegex =
+  /^\/tr\/(?:t\/[a-z0-9]+\/[a-z0-9]+|t2\/[a-z0-9]+\/[a-z0-9]+\/\d+)\/(?=https?:.*$)/i
 
 // Mailstat email click tracker (mailstat.us/tr/t/<id>/<link>/<target>, also
 // /tr/t2/<id>/<id>/<n>/<target>).
 // Opt-in: unwrapping removes the sender's click count.
-export const unwrapMailstat = createUnwrapper({
+export const unwrapMailstat = createPathUnwrapper({
   hosts: 'mailstat.us',
   targets: { encoded: true },
-  unwrap: (url) => {
-    const match = clickPathRegex.exec(url.pathname)
-
-    if (!match?.groups) {
-      return
-    }
-
-    return resolvePathTarget(url, match.groups.target)
-  },
+  prefix: clickPrefixRegex,
 })
