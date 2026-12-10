@@ -16,7 +16,9 @@ import {
   isHostname,
   isHostOf,
   isHostOrSubdomainOf,
+  isHttpUrl,
   isIpAddress,
+  isPresent,
   isRegion,
   isString,
   isSubdomainOf,
@@ -104,7 +106,23 @@ export type QueryUnwrapperConfig = UnwrapperBaseConfig &
     path?: string | RegExp | ReadonlyArray<string>
     params: string | ReadonlyArray<string>
     index?: number // The value of a repeated param to read, such as -1 for the last
+    requireHttp?: boolean // A value counts only when it parses as an http url, before any repair
   }
+
+type OmitEach<Type, Key extends PropertyKey> = Type extends unknown ? Omit<Type, Key> : never
+
+// One host, path and param entry of `shapes`, whose link fragment the whole unwrapper decides.
+export type QueryShape = OmitEach<QueryUnwrapperConfig, 'ignoreLinkFragment' | 'targets'>
+
+export type QueryShapesConfig = {
+  shapes: ReadonlyArray<QueryShape>
+  ignoreLinkFragment?: boolean // The link opens a page or an image, or the page reads the fragment
+}
+
+export type CreateQueryUnwrapper = {
+  (config: QueryShapesConfig): UrlUnwrapper
+  (config: QueryUnwrapperConfig): UrlUnwrapper
+}
 
 // A regex source a module joins into its own regex with `new RegExp`: an http scheme with its
 // colon raw or percent-encoded once or twice.
@@ -680,14 +698,51 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
   return unwrap
 }
 
+// The first target any of `shapes` finds, each shape keeping its own host and path check. The host
+// index takes every shape's hosts, or none when one shape registers none, so it never skips a host
+// a shape matches.
+const createQueryShapesUnwrapper = (config: QueryShapesConfig): UrlUnwrapper => {
+  const extractors = config.shapes.map((shape) => {
+    return createQueryUnwrapper({ ...shape, ignoreLinkFragment: true })
+  })
+
+  const unwrap = createUnwrapper({
+    anyHost: true,
+    ignoreLinkFragment: config.ignoreLinkFragment,
+    unwrap: (url) => {
+      for (const extract of extractors) {
+        const target = extract(url)
+
+        if (target) {
+          return target
+        }
+      }
+    },
+  })
+
+  const keys = extractors.map((extract) => unwrapperHosts.get(extract))
+
+  if (keys.every(isPresent)) {
+    unwrapperHosts.set(unwrap, [...new Set(keys.flat())])
+  }
+
+  return unwrap
+}
+
 // An unwrapper for the target in the first of `params` that holds one, as `readParamTarget` reads
 // it, or `readDecodedParamTarget` with `decode`, on a url on the hosts `createUnwrapper` takes, and
 // on `path` when given: an exact path or a list, compared in any case, or a regex. A value the
 // readers skip, such as an app's own `myapp://open`, a relative path such as `/local/page` or a
 // title, moves on to the next param. A host with no scheme, or with a port as `example.com:8080/`,
-// is repaired.
-export const createQueryUnwrapper = (config: QueryUnwrapperConfig): UrlUnwrapper => {
-  const { path, params, index, decode, plus, ...options } = config
+// is repaired, unless `requireHttp` is set: then a value moves on unless it already parses as an
+// http url, as `isHttpUrl` reads it, which an `anyHost` module needs to tell its carrier from
+// another site's param. With `shapes`, each entry is such an unwrapper of its own, tried in order.
+export const createQueryUnwrapper: CreateQueryUnwrapper = (config) => {
+  if ('shapes' in config) {
+    return createQueryShapesUnwrapper(config)
+  }
+
+  const { path, params, index, decode, plus, requireHttp, ...options } = config
 
   const isOnPath = (url: URL): boolean => {
     if (!path) {
@@ -714,9 +769,11 @@ export const createQueryUnwrapper = (config: QueryUnwrapperConfig): UrlUnwrapper
           ? readDecodedParamTarget(url, param, decode, { index })
           : readParamTarget(url, param, { index, plus })
 
-        if (target) {
-          return target
+        if (!target || (requireHttp && !isHttpUrl(target))) {
+          continue
         }
+
+        return target
       }
     },
   })

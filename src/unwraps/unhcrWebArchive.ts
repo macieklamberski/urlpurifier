@@ -9,4 +9,5 @@ const prefixRegex = /^\/\d{14}\//
 export const unwrapUnhcrWebArchive = createPathUnwrapper({
   hosts: 'webarchive.archive.unhcr.org',
   prefix: prefixRegex,
+  scheme: 'http',
 })

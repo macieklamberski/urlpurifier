@@ -25,6 +25,51 @@ describe('unwrapUcoz', () => {
     expect(unwrapUcoz(value)).toBe(expected)
   })
 
+  it('should extract the target of the outbound link redirect', () => {
+    const value = new URL(
+      'https://games-site.3dn.ru/go?http://forum.example.org/externalredirect.php?url=http://www.example.com',
+    )
+    const expected = 'http://forum.example.org/externalredirect.php?url=http://www.example.com'
+
+    expect(unwrapUcoz(value)).toBe(expected)
+  })
+
+  it('should keep every param of a raw target in the outbound link redirect', () => {
+    const value = new URL(
+      'https://sport-site.clan.su/go?http://vk.com/away.php?to=http%3A%2F%2Fexample.com&post=-78131358_3',
+    )
+    const expected = 'http://vk.com/away.php?to=http%3A%2F%2Fexample.com&post=-78131358_3'
+
+    expect(unwrapUcoz(value)).toBe(expected)
+  })
+
+  it('should extract the outbound link redirect target on a brand domain site', () => {
+    const value = new URL(
+      'https://life-site.ucoz.ru/go?https://www.google.com/url?q=http://example.com/category/',
+    )
+    const expected = 'https://www.google.com/url?q=http://example.com/category/'
+
+    expect(unwrapUcoz(value)).toBe(expected)
+  })
+
+  it('should return undefined for the outbound link redirect without a query', () => {
+    const value = new URL('https://games-site.3dn.ru/go')
+
+    expect(unwrapUcoz(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a path below the outbound link redirect', () => {
+    const value = new URL('https://games-site.3dn.ru/go/news?http://www.example.com')
+
+    expect(unwrapUcoz(value)).toBeUndefined()
+  })
+
+  it('should return undefined for the outbound link redirect shape on another host', () => {
+    const value = new URL('https://www.example.com/go?http://www.example.org/')
+
+    expect(unwrapUcoz(value)).toBeUndefined()
+  })
+
   it('should return undefined for a path of the site', () => {
     const value = new URL('https://city-site.ucoz.com/news/2026-01-01-1')
 

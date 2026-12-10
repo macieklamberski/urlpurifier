@@ -189,6 +189,53 @@ describe('createQueryUnwrapper', () => {
     })
   })
 
+  describe('requireHttp', () => {
+    const extract = createQueryUnwrapper({
+      anyHost: true,
+      params: ['url', 'fallback'],
+      requireHttp: true,
+    })
+
+    it('should skip a value without a scheme for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=www.example.com/page&fallback=https://example.com/app',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should return undefined when no value has an http scheme', () => {
+      const value = new URL('https://redirect.example.com/?url=www.example.com/page')
+
+      expect(extract(value)).toBeUndefined()
+    })
+
+    it('should count a value with an encoded https scheme', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=www.example.com/page&fallback=https%253A%252F%252Fexample.com%252Fapp',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should skip a decoded value without a scheme for the next param', () => {
+      const extract = createQueryUnwrapper({
+        anyHost: true,
+        params: ['url', 'fallback'],
+        decode: decodeBase64,
+        requireHttp: true,
+      })
+      const value = new URL(
+        'https://redirect.example.com/?url=d3d3LmV4YW1wbGUuY29tL3BhZ2U=&fallback=aHR0cHM6Ly9leGFtcGxlLmNvbS9hcHA=',
+      )
+      const expected = 'https://example.com/app'
+
+      expect(extract(value)).toBe(expected)
+    })
+  })
+
   it('should match hosts given as an array', () => {
     const extract = createQueryUnwrapper({
       hosts: ['a.example.com', 'b.example.com'],
@@ -777,9 +824,84 @@ describe('createQueryUnwrapper', () => {
       expect(extractOwned(value)).toBe(expected)
     })
   })
+
+  describe('shapes', () => {
+    const extract = createQueryUnwrapper({
+      shapes: [
+        { hosts: 'redirect.example.com', path: '/out', params: 'url' },
+        { hosts: 'redirect.example.com', path: '/out', params: 'target' },
+        { hosts: 'click.example.com', path: '/c', params: 'u' },
+      ],
+    })
+
+    it('should extract the target of the first shape', () => {
+      const value = new URL('https://redirect.example.com/out?url=https%3A%2F%2Fexample.com%2Fpost')
+      const expected = 'https://example.com/post'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should extract the target of a later shape on another host', () => {
+      const value = new URL('https://click.example.com/c?u=https%3A%2F%2Fexample.com%2Fpost')
+      const expected = 'https://example.com/post'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should move on to the next shape when a shape finds no target', () => {
+      const value = new URL(
+        'https://redirect.example.com/out?target=https%3A%2F%2Fexample.com%2Fpost',
+      )
+      const expected = 'https://example.com/post'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should keep the link fragment on the target', () => {
+      const value = new URL('https://click.example.com/c?u=https%3A%2F%2Fexample.com%2Fpost#top')
+      const expected = 'https://example.com/post#top'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should drop the link fragment with ignoreLinkFragment', () => {
+      const extractOwned = createQueryUnwrapper({
+        shapes: [{ hosts: 'share.example.com', path: '/share', params: 'url' }],
+        ignoreLinkFragment: true,
+      })
+      const value = new URL('https://share.example.com/share?url=https://example.com/post#top')
+      const expected = 'https://example.com/post'
+
+      expect(extractOwned(value)).toBe(expected)
+    })
+  })
 })
 
 describe('createQueryUnwrapper host index', () => {
+  it('should register the hosts of every shape once', () => {
+    const unwrap = createQueryUnwrapper({
+      shapes: [
+        { hosts: 'redirect.example.com', params: 'url' },
+        { hosts: 'redirect.example.com', params: 'target' },
+        { domains: 'example.org', params: 'u' },
+      ],
+    })
+    const expected = ['redirect.example.com', 'www.redirect.example.com', '.example.org']
+
+    expect(unwrapperHosts.get(unwrap)).toEqual(expected)
+  })
+
+  it('should register no hosts when a shape registers none', () => {
+    const unwrap = createQueryUnwrapper({
+      shapes: [
+        { hosts: 'redirect.example.com', params: 'url' },
+        { hosts: clickHostRegex, params: 'u' },
+      ],
+    })
+
+    expect(unwrapperHosts.get(unwrap)).toBeUndefined()
+  })
+
   it('should register the hosts of a domain', () => {
     const unwrap = createQueryUnwrapper({ domains: 'example.com', params: ['target'] })
 

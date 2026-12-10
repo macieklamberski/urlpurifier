@@ -3,9 +3,9 @@ import { purifyUrl } from '../clean.js'
 import { unwrapUnescoWebArchive } from './unescoWebArchive.js'
 
 describe('unwrapUnescoWebArchive', () => {
-  it('should give https to a target without a scheme', () => {
+  it('should give http to a target without a scheme', () => {
     const value = 'https://webarchive.unesco.org/web/20200101000000/www.example.com/page'
-    const expected = 'https://www.example.com/page'
+    const expected = 'http://www.example.com/page'
 
     expect(purifyUrl(value, { unwrappers: [unwrapUnescoWebArchive] })).toBe(expected)
   })

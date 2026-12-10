@@ -1,38 +1,17 @@
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
-
-const redirectPathRegex = /^\/api\/v\d+\/(?:client_)?redirect\/?$/i
-
-const linkPathRegex = /^\/link\/?$/i
-
-const redirectHosts = ['narrativ.com', 'api.narrativ.com', 'events.release.narrativ.com']
-const linkHosts = ['howl.link', 'howl.me', 'shop-links.co']
-
-const extractTarget = createQueryUnwrapper({
-  hosts: redirectHosts,
-  params: ['url'],
-})
-
-const extractLinkTarget = createQueryUnwrapper({
-  hosts: linkHosts,
-  params: ['url'],
-})
+import { createQueryUnwrapper } from '../utils.js'
 
 // Narrativ affiliate redirect (api.narrativ.com/api/v0/{client_redirect,redirect}/?url=<target>) on
 // narrativ.com, api.narrativ.com and events.release.narrativ.com, and its Howl commerce link
 // (howl.link/link?url=<target>, also /link/, howl.me and shop-links.co).
 // Opt-in: unwrapping drops the publisher's commission. Real-time auction bidding routes the click,
 // so `url` may not be where it lands.
-export const unwrapNarrativ = createUnwrapper({
-  hosts: [...redirectHosts, ...linkHosts],
-  unwrap: (url) => {
-    if (linkPathRegex.test(url.pathname)) {
-      return extractLinkTarget(url)
-    }
-
-    if (!redirectPathRegex.test(url.pathname)) {
-      return
-    }
-
-    return extractTarget(url)
-  },
+export const unwrapNarrativ = createQueryUnwrapper({
+  shapes: [
+    { hosts: ['howl.link', 'howl.me', 'shop-links.co'], path: /^\/link\/?$/i, params: 'url' },
+    {
+      hosts: ['narrativ.com', 'api.narrativ.com', 'events.release.narrativ.com'],
+      path: /^\/api\/v\d+\/(?:client_)?redirect\/?$/i,
+      params: 'url',
+    },
+  ],
 })

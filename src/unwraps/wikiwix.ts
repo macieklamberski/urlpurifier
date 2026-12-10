@@ -1,29 +1,13 @@
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
-
-const hosts = ['archive.wikiwix.com', 'wikiwix.com']
-
-const extractCacheTarget = createQueryUnwrapper({
-  hosts,
-  path: '/cache/',
-  params: ['url'],
-  ignoreLinkFragment: true,
-})
-
-// wikiwix.com answers /cache/index2.php with a 404.
-const extractIndexTarget = createQueryUnwrapper({
-  hosts: 'archive.wikiwix.com',
-  path: '/cache/index2.php',
-  params: ['url'],
-  ignoreLinkFragment: true,
-})
+import { createQueryUnwrapper } from '../utils.js'
 
 // Wikiwix archive snapshot (archive.wikiwix.com/cache/?url=<target> or /cache/index2.php?url=
 // <target>, and wikiwix.com/cache/?url=<target>).
 // Opt-in: unwrapping returns the live page, not the copy.
-export const unwrapWikiwix = createUnwrapper({
-  hosts,
+export const unwrapWikiwix = createQueryUnwrapper({
   ignoreLinkFragment: true,
-  unwrap: (url) => {
-    return extractCacheTarget(url) ?? extractIndexTarget(url)
-  },
+  shapes: [
+    { hosts: ['archive.wikiwix.com', 'wikiwix.com'], path: '/cache/', params: 'url' },
+    // wikiwix.com answers /cache/index2.php with a 404.
+    { hosts: 'archive.wikiwix.com', path: '/cache/index2.php', params: 'url' },
+  ],
 })

@@ -3,10 +3,10 @@ import { purifyUrl } from '../clean.js'
 import { unwrapBacLacWebArchive } from './bacLacWebArchive.js'
 
 describe('unwrapBacLacWebArchive', () => {
-  it('should give https to a target without a scheme', () => {
+  it('should give http to a target without a scheme', () => {
     const value =
       'https://webarchiveweb.wayback.bac-lac.canada.ca/web/20200101000000/www.example.com/page'
-    const expected = 'https://www.example.com/page'
+    const expected = 'http://www.example.com/page'
 
     expect(purifyUrl(value, { unwrappers: [unwrapBacLacWebArchive] })).toBe(expected)
   })

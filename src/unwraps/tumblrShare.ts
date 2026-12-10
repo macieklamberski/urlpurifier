@@ -1,26 +1,16 @@
-import { isAnyOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
-const linkPathRegex = /^\/share\/link\/?$/i
+const hosts = 'tumblr.com'
 
 // Tumblr share (tumblr.com/share?u=<target> or ?canonicalUrl=, /share/link?url=, and
 // /widgets/share/tool?canonicalUrl=, or ?url= when canonicalUrl is empty, on www. and bare
 // tumblr.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
-export const unwrapTumblrShare = createUnwrapper({
-  hosts: 'tumblr.com',
+export const unwrapTumblrShare = createQueryUnwrapper({
   ignoreLinkFragment: true,
-  unwrap: (url) => {
-    if (isAnyOf(url.pathname, '/share')) {
-      return readParamTarget(url, 'u') ?? readParamTarget(url, 'canonicalUrl')
-    }
-
-    if (linkPathRegex.test(url.pathname)) {
-      return readParamTarget(url, 'url')
-    }
-
-    if (isAnyOf(url.pathname, '/widgets/share/tool')) {
-      return readParamTarget(url, 'canonicalUrl') ?? readParamTarget(url, 'url')
-    }
-  },
+  shapes: [
+    { hosts, path: '/share', params: ['u', 'canonicalUrl'] },
+    { hosts, path: /^\/share\/link\/?$/i, params: 'url' },
+    { hosts, path: '/widgets/share/tool', params: ['canonicalUrl', 'url'] },
+  ],
 })

@@ -87,6 +87,15 @@ describe('unwrapHatenaBookmark', () => {
       expect(unwrapHatenaBookmark(value)).toBe(expected)
     })
 
+    it('should drop the link fragment after a twice-encoded page', () => {
+      const value = new URL(
+        'http://b.hatena.ne.jp/entry/http%253A%252F%252Fexample.com%252Fhamhamham000%252Fentry-11037312955.html#comments',
+      )
+      const expected = 'http://example.com/hamhamham000/entry-11037312955.html'
+
+      expect(unwrapHatenaBookmark(value)).toBe(expected)
+    })
+
     it('should decode the page with an unencoded path tail', () => {
       const value = new URL(
         'http://b.hatena.ne.jp/entry/https%3A%2F%2Fwww.example.com%2Fentry%2F20180302/feed',
