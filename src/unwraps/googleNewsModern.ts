@@ -1,8 +1,11 @@
 import { decodeBase64UrlBinary } from 'trousse'
 import { decodePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { base64UrlCharPattern, createUnwrapper } from '../utils.js'
 
-const articleIdRegex = /^\/(?:__i\/rss\/rd\/|rss\/)?articles\/(?<id>[\w-]+)$/i
+const articleIdRegex = new RegExp(
+  `^/(?:__i/rss/rd/|rss/)?articles/(?<id>${base64UrlCharPattern}+)$`,
+  'i',
+)
 // Protobuf framing around the destination URL: 0x08 0x13 + length-prefixed
 // string, terminated by 0xd2 0x01. Control bytes are part of the protocol.
 // `3[aA]`, since an `i` flag would also fold the `\xd2` framing byte.

@@ -1,8 +1,11 @@
 import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper, hexIdPattern } from '../utils.js'
 
 // The target follows `realurl=` in the path unencoded, often with a single slash after the scheme.
-const clickPathRegex = /^\/(?:t\/[a-z]+|track)\/[0-9a-f]{32}\/\d+\/realurl=(?<target>https?:.*)$/i
+const clickPathRegex = new RegExp(
+  String.raw`^/(?:t/[a-z]+|track)/${hexIdPattern}/\d+/realurl=(?<target>https?:.*)$`,
+  'i',
+)
 
 // Symplicity email click tracker (ct.symplicity.com/t/<office>/<32 hex>/<n>/realurl=<target>, also
 // <school>-csm.symplicity.com/track/<32 hex>/<n>/realurl=<target>).
