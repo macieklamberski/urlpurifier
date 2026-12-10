@@ -92,6 +92,15 @@ describe('unwrapTheRegister', () => {
     expect(unwrapTheRegister(new URL(value))).toBe(expected)
   })
 
+  it('should keep the link query and fragment after a target with its colon alone encoded', () => {
+    const value = new URL(
+      'https://go.theregister.com/feed/https%3A//www.theregister.com/page?a=1&b=2#frag',
+    )
+    const expected = 'https://www.theregister.com/page?a=1&b=2#frag'
+
+    expect(unwrapTheRegister(value)).toBe(expected)
+  })
+
   it('should return undefined for an encoded target without a scheme', () => {
     const value = new URL(
       'https://go.theregister.com/feed/www.theregister.com%2F2024%2F03%2F08%2Fmicrosoft_confirms_russian_spies_stole%2F',

@@ -232,4 +232,22 @@ describe('unwrapPodtrac', () => {
 
     expect(unwrapPodtrac(value)).toBe(expected)
   })
+
+  it('should keep the raw query after an encoded target ending at a raw question mark', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3?https%3A%2F%2Fexample.com%2Fe.mp3?ref=a%26b',
+    )
+    const expected = 'https://example.com/e.mp3?ref=a%26b'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
+
+  it('should keep the link fragment after an encoded target in the query', () => {
+    const value = new URL(
+      'http://www.podtrac.com/pts/redirect.mp3?https%3A%2F%2Fexample.com%2Fe.mp3#lf',
+    )
+    const expected = 'https://example.com/e.mp3#lf'
+
+    expect(unwrapPodtrac(value)).toBe(expected)
+  })
 })

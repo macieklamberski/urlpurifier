@@ -138,6 +138,7 @@ describe('unwrapGoogleNewsModern', () => {
   const encodedTargets = [
     'https%3A%2F%2Fexample.com%2Farticle',
     'https%253A%252F%252Fexample.com%252Farticle',
+    'https%3a%2f%2fexample.com%2farticle',
   ]
 
   it.each(encodedTargets)('should decode the encoded target %s', (target) => {

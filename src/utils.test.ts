@@ -1050,6 +1050,22 @@ describe('createUnwrapper', () => {
 
       expect(unwrapEncoded(value)).toBe(expected)
     })
+
+    it('should keep the link fragment after an encoded target without one', () => {
+      const value = new URL(
+        'https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpost#comments',
+      )
+      const expected = 'https://example.org/post#comments'
+
+      expect(unwrapEncoded(value)).toBe(expected)
+    })
+
+    it('should keep the link query after a target with its colon alone encoded', () => {
+      const value = new URL('https://redirect.example.com/go/https%3A//example.org/post?id=5')
+      const expected = 'https://example.org/post?id=5'
+
+      expect(unwrapEncoded(value)).toBe(expected)
+    })
   })
 })
 
