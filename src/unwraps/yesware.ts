@@ -1,8 +1,11 @@
 import { resolvePathTarget } from '../pathTarget.js'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper, hexIdPattern } from '../utils.js'
 
-const trackPathRegex = /^\/tt\/[\da-f]{40}\/[\da-f]{32}\/[\da-f]{32}\/(?<target>.+)$/i
-const linkPathRegex = /^\/tl\/[\da-f]{40}\/[\da-f]{32}\/[\da-f]{32}$/i
+const trackPathRegex = new RegExp(
+  String.raw`^/tt/[\da-f]{40}/${hexIdPattern}/${hexIdPattern}/(?<target>.+)$`,
+  'i',
+)
+const linkPathRegex = new RegExp(String.raw`^/tl/[\da-f]{40}/${hexIdPattern}/${hexIdPattern}$`, 'i')
 
 const hosts = 't.yesware.com'
 

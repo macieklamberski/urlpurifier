@@ -1,7 +1,10 @@
 import { decodeBase64Url } from 'trousse'
-import { createUnwrapper } from '../utils.js'
+import { base64UrlCharPattern, createUnwrapper } from '../utils.js'
 
-const pathRegex = /^(?:\/[^/]+)*\/RU=(?<encoded>[\w-]+)(?:\/R[A-Z]=[^/]*)*(?:;.*)?$/i
+const pathRegex = new RegExp(
+  `^(?:/[^/]+)*/RU=(?<encoded>${base64UrlCharPattern}+)(?:/R[A-Z]=[^/]*)*(?:;.*)?$`,
+  'i',
+)
 
 // Yahoo! JAPAN click redirect (rdsig.yahoo.co.jp/.../RV=1/RU=<base64url target>/RS=...). The
 // target ends the path or comes before /RK=, /RS= or ;_ylt=.
