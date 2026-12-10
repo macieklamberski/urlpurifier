@@ -105,16 +105,6 @@ describe('unwrapLinkedinShare', () => {
     expect(unwrapLinkedinShare(value)).toBe(expected)
   })
 
-  it('should extract the target on a country host no language code names', () => {
-    // Constructed from the live probe: mx.linkedin.com answered like uk.linkedin.com.
-    const value = new URL(
-      'https://mx.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fexample.com%2Fpost',
-    )
-    const expected = 'https://example.com/post'
-
-    expect(unwrapLinkedinShare(value)).toBe(expected)
-  })
-
   it('should match the path in any case', () => {
     const value = new URL(
       'https://www.linkedin.com/sharearticle?url=https%3A%2F%2Fexample.com%2Fpost',

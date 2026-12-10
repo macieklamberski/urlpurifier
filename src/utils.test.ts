@@ -6,6 +6,7 @@ import {
   createUnwrapper,
   getBrandLabels,
   getLastSegment,
+  getRegionHostCheck,
   httpSchemeRegex,
   isFoldedHostOf,
   readDecodedParamTarget,
@@ -18,6 +19,7 @@ import {
 const exampleSubdomainRegex = /\.example\.com$/
 const clickPathRegex = /^\/click\/\d+$/
 const clickHostRegex = /^click\d+\.example\.com$/
+const wwwHostRegex = /^www\.example\.com$/
 const lowercasePathRegex = /^\/[a-z]+$/
 const redirectHostRegex = /^redirect\.example\.com$/
 
@@ -1124,6 +1126,69 @@ describe('match', () => {
     const value = new URL('https://www.example.com/?target=https://example.org/post')
 
     expect(unwrap(value)).toBeUndefined()
+  })
+
+  it('should run the body on a host a host check takes', () => {
+    const unwrap = createUnwrapper({
+      domains: 'example.com',
+      match: (host) => host.startsWith('click'),
+      unwrap: getTarget,
+    })
+    const value = new URL('https://CLICK7.example.com./?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should run the body on a host any entry of a list takes', () => {
+    const unwrap = createUnwrapper({
+      domains: 'example.com',
+      match: [wwwHostRegex, clickHostRegex],
+      unwrap: getTarget,
+    })
+    const value = new URL('https://click7.example.com/?target=https://example.org/post')
+    const expected = 'https://example.org/post'
+
+    expect(unwrap(value)).toBe(expected)
+  })
+
+  it('should return undefined on a host no entry of a list takes', () => {
+    const unwrap = createUnwrapper({
+      domains: 'example.com',
+      match: [wwwHostRegex, (host) => host.startsWith('click')],
+      unwrap: getTarget,
+    })
+    const value = new URL('https://mail.example.com/?target=https://example.org/post')
+
+    expect(unwrap(value)).toBeUndefined()
+  })
+})
+
+describe('getRegionHostCheck', () => {
+  const isRegionHost = getRegionHostCheck('example.com')
+
+  it('should take a country code label', () => {
+    expect(isRegionHost('uk.example.com')).toBe(true)
+  })
+
+  it('should take a country code no language code names', () => {
+    expect(isRegionHost('mx.example.com')).toBe(true)
+  })
+
+  it('should return false for a two-letter label that names no country', () => {
+    expect(isRegionHost('go.example.com')).toBe(false)
+  })
+
+  it('should return false for a country code label behind another label', () => {
+    expect(isRegionHost('www.uk.example.com')).toBe(false)
+  })
+
+  it('should return false for the domain itself', () => {
+    expect(isRegionHost('example.com')).toBe(false)
+  })
+
+  it('should return false for a country code label on another domain', () => {
+    expect(isRegionHost('uk.example.org')).toBe(false)
   })
 })
 
