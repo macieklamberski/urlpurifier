@@ -1,5 +1,5 @@
-import { decodeBase64Url, isAnyOf } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget, readParamTarget } from '../utils.js'
+import { decodeBase64Url } from 'trousse'
+import { createQueryUnwrapper } from '../utils.js'
 
 export const hosts = [
   'bing.com',
@@ -24,17 +24,9 @@ const decodeClickValue = (value: string): string | undefined => {
 // - search result (www.bing.com/ck/a?u=a1<base64url>). The `u` parameter is a base64url-encoded
 //   URL prefixed by a two-byte version marker (`a1`, `a2`, ...).
 // - news click (www.bing.com/news/apiclick.aspx?url=<target>), the item link in Bing News RSS.
-export const unwrapBing = createUnwrapper({
-  hosts,
-  unwrap: (url) => {
-    if (isAnyOf(url.pathname, '/news/apiclick.aspx')) {
-      return readParamTarget(url, 'url')
-    }
-
-    if (!isAnyOf(url.pathname, '/ck/a')) {
-      return
-    }
-
-    return readDecodedParamTarget(url, 'u', decodeClickValue)
-  },
+export const unwrapBing = createQueryUnwrapper({
+  shapes: [
+    { hosts, path: '/news/apiclick.aspx', params: 'url' },
+    { hosts, path: '/ck/a', params: 'u', decode: decodeClickValue },
+  ],
 })

@@ -1,15 +1,7 @@
 import { decodeBase64Url, isString, parseJson } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, readDecodedParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const hosts = ['go.mnsvc.com', 'mandrillapp.com']
-
-const clickPathRegex = /^\/track\/click\/\d+\/[^/]+$/i
-
-const extractClickPhp = createQueryUnwrapper({
-  hosts,
-  path: '/track/click.php',
-  params: ['url'],
-})
 
 // The p param is base64url JSON whose own p field is a JSON string holding the target as url.
 const decodePayload = (value: string): string | undefined => {
@@ -25,19 +17,9 @@ const decodePayload = (value: string): string | undefined => {
 // also /track/click/<account>/<target host>?p=<base64url JSON>), also a sender's custom tracking
 // domain such as go.mnsvc.com.
 // Opt-in: unwrapping removes the sender's click count.
-export const unwrapMandrill = createUnwrapper({
-  hosts,
-  unwrap: (url) => {
-    const target = extractClickPhp(url)
-
-    if (target) {
-      return target
-    }
-
-    if (!clickPathRegex.test(url.pathname)) {
-      return
-    }
-
-    return readDecodedParamTarget(url, 'p', decodePayload)
-  },
+export const unwrapMandrill = createQueryUnwrapper({
+  shapes: [
+    { hosts, path: '/track/click.php', params: 'url' },
+    { hosts, path: /^\/track\/click\/\d+\/[^/]+$/i, params: 'p', decode: decodePayload },
+  ],
 })
