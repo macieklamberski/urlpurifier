@@ -40,6 +40,7 @@ import { unwrapAnonymouse } from './unwraps/anonymouse.js'
 import { unwrapAnonymTo } from './unwraps/anonymTo.js'
 import { unwrapAntennaPod } from './unwraps/antennaPod.js'
 import { unwrapAnytimePlayer } from './unwraps/anytimePlayer.js'
+import { unwrapAolImage } from './unwraps/aolImage.js'
 import { unwrapAppsflyerOnelink } from './unwraps/appsflyerOnelink.js'
 import { unwrapApptrkr } from './unwraps/apptrkr.js'
 import { unwrapArchiveToday } from './unwraps/archiveToday.js'
@@ -121,6 +122,7 @@ import { unwrapDigikala } from './unwraps/digikala.js'
 import { unwrapDiigoPost } from './unwraps/diigoPost.js'
 import { unwrapDirectMail } from './unwraps/directMail.js'
 import { unwrapDisqus } from './unwraps/disqus.js'
+import { unwrapDisqusImage } from './unwraps/disqusImage.js'
 import { unwrapDmmAffiliate } from './unwraps/dmmAffiliate.js'
 import { unwrapDognet } from './unwraps/dognet.js'
 import { unwrapDouban } from './unwraps/douban.js'
@@ -974,11 +976,13 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
 // Image proxies and resizers: unwrapping swaps the resized or optimized copy for the original image.
 export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapAmpCacheImage,
+  unwrapAolImage,
   unwrapBloggerImageProxy,
   unwrapBrightspot,
   unwrapCloudflareImages,
   unwrapCloudinaryFetch,
   unwrapDevToImage,
+  unwrapDisqusImage,
   unwrapDuckduckgoImage,
   unwrapGmailImage,
   unwrapHatenaImage,
