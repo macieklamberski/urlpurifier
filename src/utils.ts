@@ -100,6 +100,7 @@ export type QueryUnwrapperConfig = UnwrapperBaseConfig &
   }
 
 export const httpSchemeRegex = /^https?:/i
+export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 const dottedHostRegex = /[^.]\.[^.]/
 const schemeRegex = /^(?:https?:|[a-z][a-z\d+.-]*:\/\/)/i
@@ -140,7 +141,8 @@ export const decodePathTarget = (target: string): string => {
 // The url with its first percent-encoded target decoded, or undefined when it holds none. A target
 // in the path with its slashes encoded holds its own query and fragment, so the link's query is
 // dropped. One with its colon alone encoded keeps the link's query. A target in the query ends at
-// the first raw `&` or `?`, and the rest stays as written.
+// the first raw `&` or `?`, and the rest stays as written. The url parser drops a decoded tab or
+// line feed, so a target holding a control character gets no retry.
 const decodeEncodedTarget = (url: URL): URL | undefined => {
   const pathStart = url.pathname.search(encodedTargetRegex)
 
@@ -149,6 +151,10 @@ const decodeEncodedTarget = (url: URL): URL | undefined => {
     const decoded = decodePathTarget(target)
     const search = isEncodedPathTarget(target) ? '' : url.search
     const hash = decoded.includes('#') ? '' : url.hash
+
+    if (controlCharactersRegex.test(decoded)) {
+      return
+    }
 
     return parseUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`)
   }
@@ -165,6 +171,10 @@ const decodeEncodedTarget = (url: URL): URL | undefined => {
   const rest = end === -1 ? '' : tail.slice(end)
   const decoded = `${url.search.slice(0, queryStart)}${decodePathTarget(encoded)}${rest}`
   const hash = decoded.includes('#') ? '' : url.hash
+
+  if (controlCharactersRegex.test(decoded)) {
+    return
+  }
 
   return parseUrl(`${url.origin}${url.pathname}${decoded}${hash}`)
 }

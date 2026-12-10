@@ -1066,6 +1066,12 @@ describe('createUnwrapper', () => {
 
       expect(unwrapEncoded(value)).toBe(expected)
     })
+
+    it('should return undefined for an encoded target holding a line feed', () => {
+      const value = new URL('https://redirect.example.com/go/https%3A%2F%2Fexample.org%2Fpo%0Ast')
+
+      expect(unwrapEncoded(value)).toBeUndefined()
+    })
   })
 })
 

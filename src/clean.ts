@@ -12,6 +12,7 @@ import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import { sessionIdParams } from './tracking/session.js'
 import type { PurifyUrlOptions, TrackingEntry, TrackingParam, UrlUnwrapper } from './types.js'
 import {
+  controlCharactersRegex,
   getBrandLabels,
   getLastSegment,
   getWwwPair,
@@ -282,8 +283,6 @@ const deleteTrackingParams = (url: URL, trackingParams: ReadonlyArray<TrackingPa
 
   url.search = keptPairs.join('&')
 }
-
-const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
 
 // Drops a target that holds a control character, then repairs a scheme such as
 // `http:// https://host` and a host such as `example.com)` through `repairTarget`.
