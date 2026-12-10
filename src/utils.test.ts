@@ -211,9 +211,9 @@ describe('createQueryUnwrapper', () => {
 
     it('should count a value with an encoded https scheme', () => {
       const value = new URL(
-        'https://redirect.example.com/?url=https%253A%252F%252Fexample.com%252F',
+        'https://redirect.example.com/?url=www.example.com/page&fallback=https%253A%252F%252Fexample.com%252Fapp',
       )
-      const expected = 'https://example.com/'
+      const expected = 'https://example.com/app'
 
       expect(extract(value)).toBe(expected)
     })
