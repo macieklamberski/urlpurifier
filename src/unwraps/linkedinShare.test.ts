@@ -145,6 +145,15 @@ describe('unwrapLinkedinShare', () => {
     expect(unwrapLinkedinShare(value)).toBeUndefined()
   })
 
+  it('should return undefined for a two-letter host that names no country', () => {
+    // go.linkedin.com does not resolve, where every country code host does.
+    const value = new URL(
+      'https://go.linkedin.com/shareArticle?url=https%3A%2F%2Fexample.com%2Fpost',
+    )
+
+    expect(unwrapLinkedinShare(value)).toBeUndefined()
+  })
+
   it('should return undefined for a lookalike country host', () => {
     const value = new URL(
       'https://ukxlinkedin.com/shareArticle?url=https%3A%2F%2Fexample.com%2Fpost',

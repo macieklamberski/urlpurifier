@@ -12,12 +12,14 @@ import {
   imageExtensions,
   installerExtensions,
   isAnyOf,
+  isFunction,
   isHostname,
   isHostOf,
   isHostOrSubdomainOf,
   isHttpUrl,
   isIpAddress,
   isPresent,
+  isRegion,
   isString,
   isSubdomainOf,
   type Pattern,
@@ -79,8 +81,13 @@ export type UnwrapperHosts =
       brands?: never
     }
 
+// A host entry a function decides, given the host in lowercase without its trailing dot.
+export type HostCheck = (host: string) => boolean
+
+export type HostMatch = RegExp | HostCheck
+
 export type UnwrapperBaseConfig = UnwrapperHosts & {
-  match?: RegExp // Narrows the hosts above to those it matches, while the hosts feed the host index
+  match?: HostMatch | ReadonlyArray<HostMatch> // Narrows the hosts above to those any entry takes
   foldWww?: false // A host and its `www.` form are different services, so `hosts` match as listed
   ignoreLinkFragment?: boolean // The link opens a page or an image, or the page reads the fragment
   targets?: { encoded?: boolean } // Retries with the url's first encoded target decoded
@@ -439,6 +446,32 @@ export const normalizeHost = (hostname: string): string => {
   return host.endsWith('.') ? host.slice(0, -1) : host
 }
 
+// A host check for a country code label in front of `domain`, as `uk.linkedin.com`, through
+// trousse's `isRegion`, so a label that names no country, as `go`, is no host.
+export const getRegionHostCheck = /* #__NO_SIDE_EFFECTS__ */ (domain: string): HostCheck => {
+  const suffix = `.${domain}`
+
+  return (host) => {
+    if (!host.endsWith(suffix)) {
+      return false
+    }
+
+    const label = host.slice(0, -suffix.length)
+
+    return !label.includes('.') && isRegion(label)
+  }
+}
+
+// Whether any entry of `match` takes the url's host: a regex as `isHostOf` reads it, a host check
+// on the host as `normalizeHost` gives it.
+const isMatchedHost = (url: URL, match: HostMatch | ReadonlyArray<HostMatch>): boolean => {
+  const entries = isFunction(match) || match instanceof RegExp ? [match] : match
+
+  return entries.some((entry) =>
+    isFunction(entry) ? entry(normalizeHost(url.hostname)) : isHostOf(url, entry),
+  )
+}
+
 // The hostnames a factory unwrapper can match, read by `applyUnwrappers` to skip it on any other
 // host. A domain whose subdomains match registers as `.domain`, a brand as `brand.*`. Only
 // lowercase ascii hosts register, and a folded host is lowercased: the index compares them as
@@ -580,7 +613,7 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
       : foldWwwHosts(config.hosts)
 
   const isOnHost = (url: URL): boolean => {
-    if (config.match && !isHostOf(url, config.match)) {
+    if (config.match && !isMatchedHost(url, config.match)) {
       return false
     }
 
