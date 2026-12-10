@@ -1565,6 +1565,14 @@ describe('repairTarget', () => {
     expect(repairTarget(value)).toBe(expected)
   })
 
+  it('should repair a chain of escaped ampersands', () => {
+    const value =
+      'https://play.example.com/store/apps/details?id=com.example.game&amp;amp;amp;hl=fr'
+    const expected = 'https://play.example.com/store/apps/details?id=com.example.game&hl=fr'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
   it.each(nonUrlTargets)('should return undefined for %s', (value) => {
     expect(repairTarget(value)).toBeUndefined()
   })
