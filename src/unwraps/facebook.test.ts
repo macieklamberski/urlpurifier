@@ -148,6 +148,20 @@ describe('unwrapFacebook', () => {
     expect(unwrapFacebook(value)).toBe(expected)
   })
 
+  it('should extract a target without a scheme after a semicolon in the legacy path', () => {
+    const value = new URL('http://www.facebook.com/l/92723;www.example.com/page?id=1')
+    const expected = 'http://www.example.com/page?id=1'
+
+    expect(unwrapFacebook(value)).toBe(expected)
+  })
+
+  it('should skip the extra slashes before a target in the legacy path', () => {
+    const value = new URL('http://www.facebook.com/l/mAQFYlx2o//www.example.com/page')
+    const expected = 'http://www.example.com/page'
+
+    expect(unwrapFacebook(value)).toBe(expected)
+  })
+
   it('should decode an encoded target in the legacy path', () => {
     const value = new URL(
       'https://www.facebook.com/l/tAQGrQpNyAQGcNugK26MJo6I7u13EWjMs-gm8qDRbwkVYhQ/https%3A%2F%2Fwww.paypal.com%2Fcgi-bin%2Fwebscr%3Fcmd%3D_s-xclick%26hosted_button_id%3DQNGYF76RFWAHC',
