@@ -1,4 +1,4 @@
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper } from '../utils.js'
 
 const hosts = [
   'h.accesstrade.net',
@@ -14,13 +14,8 @@ const pathRegex = /^\/(?:sp\/cc|at\/c\.html|adv\.php|deep_link\/\d+(?:\/\d+)?)$/
 // Accesstrade affiliate redirect (h.accesstrade.net/sp/cc?url=<target>, /at/c.html, /adv.php and
 // /deep_link/<id>, on the Japanese, Vietnamese and Thai hosts).
 // Opt-in: unwrapping drops the publisher's commission.
-export const unwrapAccesstrade = createUnwrapper({
+export const unwrapAccesstrade = createQueryUnwrapper({
   hosts,
-  unwrap: (url) => {
-    if (!pathRegex.test(url.pathname)) {
-      return
-    }
-
-    return readParamTarget(url, 'url')
-  },
+  path: pathRegex,
+  params: ['url'],
 })
