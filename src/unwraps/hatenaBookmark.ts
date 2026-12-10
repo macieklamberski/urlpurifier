@@ -1,12 +1,11 @@
 import { isAnyOf } from 'trousse'
-import { resolvePathTarget } from '../pathTarget.js'
+import { isEncodedPathTarget, resolvePathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper, encodedSchemePattern, readParamTarget } from '../utils.js'
 
 const formPathRegex = /^\/(?:entry|add|entry\/panel)\/?$/i
-const schemePathRegex = /^\/entry\/(?<target>https?(?::|%3a).+)$/i
+const schemePathRegex = new RegExp(`^/entry/(?<target>${encodedSchemePattern}.+)$`, 'i')
 const hostPathRegex = /^\/entry\/(?<secure>s\/)?(?<target>[^/.]+(?:\.[^/.]+)+(?:\/.*)?)$/i
-const encodedPathRegex = /^\/entry\/(?<target>https?(?:%3a|:)%2f.*)$/i
 
 const hosts = 'b.hatena.ne.jp'
 
@@ -44,11 +43,11 @@ export const unwrapHatenaBookmark = createUnwrapper({
       return readParamTarget(url, 'url')
     }
 
-    const encodedTarget = encodedPathRegex.exec(url.pathname)?.groups?.target
+    const target = schemePathRegex.exec(url.pathname)?.groups?.target
 
     // An encoded page holds its own query and fragment, so the link's are Hatena's own.
-    if (encodedTarget) {
-      return resolvePathTarget(url, encodedTarget)
+    if (target && isEncodedPathTarget(target)) {
+      return resolvePathTarget(url, target)
     }
 
     return extractEntry(url)

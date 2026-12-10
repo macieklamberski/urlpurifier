@@ -75,6 +75,13 @@ describe('unwrapBloglines', () => {
       expect(unwrapBloglines(value)).toBe(expected)
     })
 
+    it('should extract a feed with only its scheme colon twice-encoded', () => {
+      const value = new URL('http://www.bloglines.com/sub/http%253A//example.com/feed')
+      const expected = 'http://example.com/feed'
+
+      expect(unwrapBloglines(value)).toBe(expected)
+    })
+
     it('should keep the wrapper for an encoded feed without a host', () => {
       const value = 'http://www.bloglines.com/sub/https%3A%2F%2F'
 
