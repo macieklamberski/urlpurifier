@@ -14,8 +14,8 @@ import type {
   PurifyUrlOptions,
   TrackingEntry,
   TrackingParam,
-  UnwrapOptions,
   UrlUnwrapper,
+  UrlUnwrapperOptions,
 } from './types.js'
 import {
   controlCharactersRegex,
@@ -295,7 +295,7 @@ const deleteTrackingParams = (url: URL, trackingParams: ReadonlyArray<TrackingPa
 const cleanTarget = (
   target: string | undefined,
   base: string,
-  options: UnwrapOptions,
+  options: UrlUnwrapperOptions,
 ): string | undefined => {
   if (!target) {
     return
@@ -509,7 +509,7 @@ const applyUnwrappers = (
   written: URL,
   unwrappers: ReadonlyArray<UrlUnwrapper>,
   index: UnwrapperIndex | undefined,
-  options: UnwrapOptions,
+  options: UrlUnwrapperOptions,
 ): string | undefined => {
   const url = unescapeAmpersands(written)
 
@@ -619,7 +619,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const trackingParams = options?.trackingParams ?? defaultTrackingParams
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
-  const unwrapOptions: UnwrapOptions = { repairUrlFn: options?.repairUrlFn }
+  const unwrapOptions: UrlUnwrapperOptions = { repairUrlFn: options?.repairUrlFn }
 
   const parsed = parseUrl(url)
 

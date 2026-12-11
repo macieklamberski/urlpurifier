@@ -1,5 +1,5 @@
 import { isAnyOf, parseUrl } from 'trousse'
-import type { UnwrapOptions } from '../types.js'
+import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const servicePathRegex = /^\/add_to\/[^/]+$/i
@@ -7,7 +7,7 @@ const menuPaths = ['/share', '/share_save']
 
 // The target of a share menu page, read from `?linkurl=` or, as the share button writes it, from
 // `#url=`, which the page's script reads and the server never sees.
-const getMenuTarget = (url: URL, options: UnwrapOptions): string | undefined => {
+const getMenuTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
   const target = readParamTarget(url, 'linkurl', options)
 
   if (target) {

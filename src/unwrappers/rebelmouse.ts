@@ -1,5 +1,5 @@
 import { encodePathSegment, getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
-import type { UnwrapOptions } from '../types.js'
+import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const playerPath = '/res/scraper/embed/'
@@ -9,7 +9,7 @@ const digitsRegex = /^\d+$/
 
 // The frame writes `jwplayer_video_url` into a script tag on the publisher's own host. It names
 // the script with or without its scheme, and a path alone would name the publisher's own script.
-const readScriptTarget = (url: URL, options: UnwrapOptions): string | undefined => {
+const readScriptTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
   const target = readParamTarget(url, 'jwplayer_video_url', options)
 
   if (!target || !isHttpUrl(target.startsWith('//') ? `https:${target}` : target)) {
@@ -19,7 +19,7 @@ const readScriptTarget = (url: URL, options: UnwrapOptions): string | undefined 
   return target
 }
 
-const readPlayerTarget = (url: URL, options: UnwrapOptions): string | undefined => {
+const readPlayerTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
   if (getQueryParam(url, 'jwplayer_video_url')) {
     return readScriptTarget(url, options)
   }

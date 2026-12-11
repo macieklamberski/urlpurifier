@@ -30,7 +30,7 @@ import {
   subtitleExtensions,
   videoExtensions,
 } from 'trousse'
-import type { RepairUrlFn, UnwrapOptions, UrlUnwrapper } from './types.js'
+import type { RepairUrlFn, UrlUnwrapper, UrlUnwrapperOptions } from './types.js'
 
 type HostList = Pattern | ReadonlyArray<Pattern>
 
@@ -94,7 +94,7 @@ export type UnwrapperBaseConfig = UnwrapperHosts & {
 }
 
 export type UnwrapperConfig = UnwrapperBaseConfig & {
-  unwrap: (url: URL, options: UnwrapOptions) => string | undefined
+  unwrap: (url: URL, options: UrlUnwrapperOptions) => string | undefined
 }
 
 // `decode` reads the raw value with its `+` kept, so `plus` is read only without it.
@@ -370,7 +370,7 @@ export const repairTarget = (
   return checkTarget(resolveUrl(repairUrlFn(target, base), base))
 }
 
-type ParamTargetOptions = UnwrapOptions & {
+type ParamTargetOptions = UrlUnwrapperOptions & {
   index?: number // The value of a repeated param to read, such as -1 for the last
   plus?: PlusReading
 }

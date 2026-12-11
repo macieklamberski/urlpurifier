@@ -4,13 +4,13 @@ export type RepairUrlFn = (url: string, base?: string) => string
 
 // What `purifyUrl` passes to every unwrapper. A target is repaired with `repairUrlFn`, trousse's
 // `repairUrl` when it is not given.
-export type UnwrapOptions = {
+export type UrlUnwrapperOptions = {
   repairUrlFn?: RepairUrlFn
 }
 
 // Extracts the wrapped target URL when the given URL matches a known
 // redirect or tracking wrapper. Returns undefined when it does not apply.
-export type UrlUnwrapper = (url: URL, options?: UnwrapOptions) => string | undefined
+export type UrlUnwrapper = (url: URL, options?: UrlUnwrapperOptions) => string | undefined
 
 // Answers whether a param's decoded value is tracking, given the url's hostname without `www.`.
 export type TrackingValueTest = (value: string, host: string) => boolean

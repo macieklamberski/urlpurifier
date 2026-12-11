@@ -51,8 +51,8 @@ export type {
   TrackingEntry,
   TrackingParam,
   TrackingValueTest,
-  UnwrapOptions,
   UrlUnwrapper,
+  UrlUnwrapperOptions,
 } from './types.js'
 export { unwrap2performant } from './unwrappers/2performant.js'
 export { unwrap4pda } from './unwrappers/4pda.js'
