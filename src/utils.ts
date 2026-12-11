@@ -301,9 +301,10 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
-// The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://` in front when a
-// target whose host is written dotted but with no scheme fails, as `%20www.example.com/ep.mp3` or
-// `www.example.com:/ep.mp3` do. A repair that carries userinfo or keeps a junk host is no target:
+// The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
+// in front when a target whose host is written dotted but with no scheme fails, as
+// `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
+// `base`, the wrapper's site. A repair that carries userinfo or keeps a junk host is no target:
 // not a hostname such as `,ccam.cc`, no dot between two labels, or a file extension. A title
 // written as a dotted host with a colon, such as `P.L.Travers:`, still reads as one.
 export const repairTarget = (target: string, base?: string): string | undefined => {
