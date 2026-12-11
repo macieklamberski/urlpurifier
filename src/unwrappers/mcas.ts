@@ -3,8 +3,8 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 // The suffix each cloud's proxy appends to every target host.
 const proxySuffixes = ['.mcas.ms', '.mcas-gov.us', '.mcas-gov.ms']
 
-// The target's host name: after a scheme's `//`, or from the start without one, up to its path, query,
-// fragment or port.
+// The target's host name: after a scheme's `//`, or from the start without one, up to its path,
+// query, fragment or port.
 const targetNameRegex = /(?<=^(?:[a-z][a-z\d+.-]*:)?\/\/|^(?![a-z][a-z\d+.-]*:))[^/?#:@]+/i
 
 const hosts = ['mcas-proxyweb.mcas.ms', 'mcas-proxyweb.mcas-gov.us', 'mcas-proxyweb.mcas-gov.ms']
