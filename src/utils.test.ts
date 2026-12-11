@@ -1543,6 +1543,13 @@ describe('repairTarget', () => {
     expect(repairTarget(value, 'https://example.com')).toBe(expected)
   })
 
+  it('should keep the host of a target written behind a slash beside a base', () => {
+    const value = '/https://www.example.org/post'
+    const expected = 'https://www.example.org/post'
+
+    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
   it('should read a target with no scheme as a host beside a base', () => {
     const value = 'www.example.org/post'
     const expected = 'https://www.example.org/post'
