@@ -232,12 +232,13 @@ describe('unwrapAmazonAffiliate', () => {
     expect(unwrapAmazonAffiliate(value)).toBe(expected)
   })
 
-  it('should return undefined for a store redirect on a bare Amazon domain', () => {
+  it('should extract the location param of a store redirect on a bare Amazon domain', () => {
     const value = new URL(
       'https://amazon.co.uk/gp/redirect.html?location=https%3A%2F%2Fexample.com%2Fpage',
     )
+    const expected = 'https://example.com/page'
 
-    expect(unwrapAmazonAffiliate(value)).toBeUndefined()
+    expect(unwrapAmazonAffiliate(value)).toBe(expected)
   })
 
   it('should return undefined for a store redirect on another Amazon subdomain', () => {
