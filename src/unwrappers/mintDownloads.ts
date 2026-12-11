@@ -11,5 +11,4 @@ export const unwrapMintDownloads = createQueryUnwrapper({
   lastSegment: 'download.php',
   path: pathRegex,
   params: 'file',
-  requireHttp: true,
 })

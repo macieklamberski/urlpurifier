@@ -202,6 +202,8 @@ const unwrapExample = createQueryUnwrapper({
 
 `createParamExtractor` and `ParamExtractorConfig`, the names before 3.0, still work. Both are deprecated, removed in 4.0.0.
 
+The `requireHttp` option still works and changes nothing, since every param read already skips a value the url repair can't read. It is deprecated, removed in 4.0.0.
+
 ### `createPathUnwrapper(config)`
 
 Builds an unwrapper for a target glued into the path behind a prefix, as podcast analytics services do. It takes the same host keys as `createUnwrapper`, `anyHost` and `match` included:

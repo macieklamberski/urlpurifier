@@ -13,5 +13,4 @@ export const unwrapDasBlog = createQueryUnwrapper({
   params: 'url',
   // A nested unencoded counter repeats `url`, and the first value is the inner counter cut short.
   index: -1,
-  requireHttp: true,
 })

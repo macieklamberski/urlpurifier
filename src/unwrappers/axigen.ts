@@ -9,5 +9,4 @@ export const unwrapAxigen = createQueryUnwrapper({
   lastSegment: 'redir.hsp',
   path: '/redir.hsp',
   params: 'url',
-  requireHttp: true,
 })

@@ -9,5 +9,4 @@ export const unwrapEulerian = createQueryUnwrapper({
   anyHost: true,
   path: pathRegex,
   params: 'eurl',
-  requireHttp: true,
 })

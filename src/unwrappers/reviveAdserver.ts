@@ -45,12 +45,6 @@ export const unwrapReviveAdserver = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'dest', options)
-
-    if (!isHttpTarget(target, options)) {
-      return
-    }
-
-    return target
+    return readParamTarget(url, 'dest', options)
   },
 })

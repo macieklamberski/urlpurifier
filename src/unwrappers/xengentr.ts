@@ -9,5 +9,4 @@ export const unwrapXengentr = createQueryUnwrapper({
   path: '/yonlendirme',
   params: 'to',
   decode: decodeBase64,
-  requireHttp: true,
 })

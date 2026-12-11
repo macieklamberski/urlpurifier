@@ -1,6 +1,6 @@
 import { getQueryParam } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const pathRegex = /^(?:\/[^/]+)*\/media\/oembed$/i
 
@@ -23,12 +23,6 @@ export const unwrapDrupalOembed = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'url', { ...options, index: -1 })
-
-    if (!isHttpTarget(target, options)) {
-      return
-    }
-
-    return target
+    return readParamTarget(url, 'url', { ...options, index: -1 })
   },
 })

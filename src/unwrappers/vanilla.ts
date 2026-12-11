@@ -11,5 +11,4 @@ export const unwrapVanilla = createQueryUnwrapper({
   path: pathRegex,
   // Older Vanilla versions spell the carrier `Target`, which the case-blind read covers.
   params: 'target',
-  requireHttp: true,
 })

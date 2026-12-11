@@ -13,5 +13,4 @@ export const unwrapFeedStatistics = createQueryUnwrapper({
   path: pathRegex,
   params: 'feed-stats-url',
   decode: decodeBase64,
-  requireHttp: true,
 })

@@ -10,5 +10,4 @@ export const unwrapSalsa = createQueryUnwrapper({
   lastSegment: 'track.jsp',
   path: paths,
   params: 'url',
-  requireHttp: true,
 })

@@ -1,6 +1,6 @@
 import { hasQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // HasOffers (TUNE) affiliate click on any host
 // (<network>.go2cloud.org/aff_c?offer_id=<id>&aff_id=<id>&url=<target>).
@@ -13,12 +13,6 @@ export const unwrapHasoffers = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'url', options)
-
-    if (!isHttpTarget(target, options)) {
-      return
-    }
-
-    return target
+    return readParamTarget(url, 'url', options)
   },
 })

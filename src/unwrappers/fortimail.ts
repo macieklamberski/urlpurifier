@@ -1,6 +1,6 @@
 import { hasQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // Fortinet FortiMail URL click protection on any host
 // (<gateway host>/fmlurlsvc/?fewReq=<token>&url=<target>).
@@ -14,12 +14,6 @@ export const unwrapFortimail = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'url', options)
-
-    if (!isHttpTarget(target, options)) {
-      return
-    }
-
-    return target
+    return readParamTarget(url, 'url', options)
   },
 })

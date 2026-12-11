@@ -11,5 +11,4 @@ export const unwrapInvisionNoExternalLinks = createQueryUnwrapper({
   lastSegment: 'redirect',
   path: pathRegex,
   params: 'to',
-  requireHttp: true,
 })

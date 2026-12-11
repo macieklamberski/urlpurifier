@@ -14,5 +14,4 @@ export const unwrapInvisionImageProxy = createQueryUnwrapper({
   ignoreLinkFragment: true,
   path: pathRegex,
   params: 'img',
-  requireHttp: true,
 })

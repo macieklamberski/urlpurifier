@@ -1,6 +1,6 @@
 import { decodeBase64, hasQueryParam } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readDecodedParamTarget } from '../utils/targets.js'
+import { readDecodedParamTarget } from '../utils/targets.js'
 
 // The exit tracker at the blog root or under one blog folder.
 const pathRegex = /^(?:\/[^/]+)?\/exit\.php$/i
@@ -17,10 +17,6 @@ export const unwrapSerendipity = createUnwrapper({
       return
     }
 
-    const target = readDecodedParamTarget(url, 'url', decodeBase64, options)
-
-    if (isHttpTarget(target, options)) {
-      return target
-    }
+    return readDecodedParamTarget(url, 'url', decodeBase64, options)
   },
 })
