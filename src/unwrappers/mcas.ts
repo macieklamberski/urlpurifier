@@ -1,8 +1,11 @@
-import { parseUrl } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, repairTarget } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
 // The suffix each cloud's proxy appends to every target host.
 const proxySuffixes = ['.mcas.ms', '.mcas-gov.us', '.mcas-gov.ms']
+
+// The target's host: after a scheme's `//`, or from the start without one, up to its path, query,
+// fragment or port.
+const hostRegex = /(?<=^(?:[a-z][a-z\d+.-]*:)?\/\/|^(?![a-z][a-z\d+.-]*:))[^/?#:@]+/i
 
 const hosts = ['mcas-proxyweb.mcas.ms', 'mcas-proxyweb.mcas-gov.us', 'mcas-proxyweb.mcas-gov.ms']
 
@@ -25,20 +28,12 @@ export const unwrapMcas = createUnwrapper({
       return
     }
 
-    // The url repair gives a target with no scheme the one the suffix strip needs to parse it.
-    const target = parseUrl(repairTarget(value))
-
-    if (!target) {
-      return
-    }
-
     // The proxy appends its suffix to every target host, which only answers inside the session.
-    const suffix = proxySuffixes.find((proxySuffix) => target.hostname.endsWith(proxySuffix))
+    // The host is read as text, so a target with no scheme keeps it for the repair after.
+    return value.replace(hostRegex, (host) => {
+      const suffix = proxySuffixes.find((proxySuffix) => host.toLowerCase().endsWith(proxySuffix))
 
-    if (suffix) {
-      target.hostname = target.hostname.slice(0, -suffix.length)
-    }
-
-    return target.href
+      return suffix ? host.slice(0, -suffix.length) : host
+    })
   },
 })

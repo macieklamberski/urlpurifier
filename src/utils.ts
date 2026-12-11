@@ -146,6 +146,7 @@ export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 const dottedHostRegex = /[^.]\.[^.]/
 const schemeRegex = /^(?:https?:|[a-z][a-z\d+.-]*:\/\/)/i
+const sitePathRegex = /^\/(?!\/)/
 const hostEndRegex = /[/?#]/
 
 // A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`, or `https:%2F%2F`
@@ -306,7 +307,7 @@ const fileExtensions = new Set(
 // `www.example.com:/ep.mp3` do. A repair that carries userinfo or keeps a junk host is no target:
 // not a hostname such as `,ccam.cc`, no dot between two labels, or a file extension. A title
 // written as a dotted host with a colon, such as `P.L.Travers:`, still reads as one.
-export const repairTarget = (target: string): string | undefined => {
+export const repairTarget = (target: string, base?: string): string | undefined => {
   const retryBehindHttps = (): string | undefined => {
     const host = target.split(hostEndRegex, 1)[0]
 
@@ -324,7 +325,11 @@ export const repairTarget = (target: string): string | undefined => {
     return retried.href
   }
 
-  const repaired = resolveUrl(repairUrl(target)) ?? retryBehindHttps()
+  // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
+  const repaired =
+    base && sitePathRegex.test(target)
+      ? resolveUrl(repairUrl(target, base), base)
+      : (resolveUrl(repairUrl(target)) ?? retryBehindHttps())
   const parsed = parseUrl(repaired)
 
   if (!repaired || !parsed) {
