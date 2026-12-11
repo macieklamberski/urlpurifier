@@ -4,7 +4,6 @@ import type { UrlUnwrapper } from './types.js'
 import {
   createQueryUnwrapper,
   createUnwrapper,
-  getBrandHostCheck,
   getBrandLabels,
   getLastSegment,
   httpSchemeRegex,
@@ -1483,41 +1482,6 @@ describe('getLastSegment', () => {
     const expected = 'go.php'
 
     expect(getLastSegment(value)).toBe(expected)
-  })
-})
-
-const wwwLabelRegex = /^(?:www\.)?$/
-
-describe('getBrandHostCheck', () => {
-  const isBrandHost = getBrandHostCheck('example', wwwLabelRegex)
-
-  it('should take the brand on .com', () => {
-    expect(isBrandHost('www.example.com')).toBe(true)
-  })
-
-  it('should take the brand on a country ending', () => {
-    expect(isBrandHost('example.de')).toBe(true)
-  })
-
-  it('should take the brand on a country ending behind a second level', () => {
-    expect(isBrandHost('example.co.uk')).toBe(true)
-    expect(isBrandHost('example.com.tr')).toBe(true)
-  })
-
-  it('should return false for a three-letter ending that names no country', () => {
-    expect(isBrandHost('example.xyz')).toBe(false)
-  })
-
-  it('should return false for a generic ending other than .com', () => {
-    expect(isBrandHost('example.net')).toBe(false)
-  })
-
-  it('should return false for labels the check does not take', () => {
-    expect(isBrandHost('mail.example.de')).toBe(false)
-  })
-
-  it('should return false for another brand ending in the same letters', () => {
-    expect(isBrandHost('myexample.de')).toBe(false)
   })
 })
 

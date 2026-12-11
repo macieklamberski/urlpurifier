@@ -1,6 +1,6 @@
 import { isAnyOf, startsWithAnyOf } from 'trousse'
 import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, getBrandHostCheck, readParamTarget } from '../utils.js'
+import { brandEndingPattern, createUnwrapper, readParamTarget } from '../utils.js'
 
 const amazonPathRegex = /^\/x\/c\/[^/]+\/(?<target>https?:\/\/.+)$/i
 const storeRedirectPathRegex = /^\/gp\/redirect\.html(?:\/ref=.+)?$/i
@@ -17,10 +17,9 @@ const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
 export const unwrapAmazonAffiliate = createUnwrapper({
   brands: 'amazon',
   subdomains: 'amazon-adsystem.com',
-  match: [
-    getBrandHostCheck('amazon', /^(?:www|smile|affiliate-program)\.$/),
-    /^(?:aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/,
-  ],
+  match: new RegExp(
+    String.raw`^(?:(?:www|smile|affiliate-program)\.amazon\.${brandEndingPattern}|aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$`,
+  ),
   unwrap: (url) => {
     if (startsWithAnyOf(url.hostname, storeSubdomains)) {
       let target: string | undefined

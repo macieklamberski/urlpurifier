@@ -1,5 +1,5 @@
 import { getSubdomain } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, getBrandHostCheck } from '../utils.js'
+import { brandEndingPattern, createQueryUnwrapper, createUnwrapper } from '../utils.js'
 
 // turbopages.org answers 404 as of 2026-09-27, so only archived feeds carry its links.
 const turbopagesPathRegex = /^\/[^/]+\/s\/(?<path>.+)$/i
@@ -26,7 +26,9 @@ const extractTurboTarget = createQueryUnwrapper({
 export const unwrapYandexTurbo = createUnwrapper({
   brands: 'yandex',
   domains: 'turbopages.org',
-  match: [getBrandHostCheck('yandex', /^(?:www\.)?$/), /^(?:.+\.)?turbopages\.org$/],
+  match: new RegExp(
+    String.raw`^(?:(?:www\.)?yandex\.${brandEndingPattern}|(?:.+\.)?turbopages\.org)$`,
+  ),
   unwrap: (url) => {
     const turbopagesSubdomain = getSubdomain(url, 'turbopages.org')
     const isTurbopagesHost = turbopagesSubdomain !== undefined
