@@ -1,4 +1,4 @@
-import { isAnyOf, startsWithAnyOf } from 'trousse'
+import { isAnyOf, isHostOf } from 'trousse'
 import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
@@ -6,7 +6,7 @@ const amazonPathRegex = /^\/x\/c\/[^/]+\/(?<target>https?:\/\/.+)$/i
 const storeRedirectPathRegex = /^\/gp\/redirect\.html(?:\/ref=.+)?$/i
 const sponsoredRedirectPathRegex = /^\/gp\/slredirect\/picassoRedirect\.html\/ref=.+$/i
 
-const storeSubdomains = ['www.', 'smile.', 'affiliate-program.']
+const storePrefixRegex = /^(?:(?:www|smile|affiliate-program)\.)?amazon\./
 const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
 
 // Amazon affiliate click tracker (aax-<region>.amazon-adsystem.com and aax-us-iad.amazon.com,
@@ -17,12 +17,9 @@ const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
 export const unwrapAmazonAffiliate = createUnwrapper({
   brands: 'amazon',
   subdomains: 'amazon-adsystem.com',
-  match: [
-    /^(?:www|smile|affiliate-program)\.amazon\./,
-    /^(?:aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/,
-  ],
+  match: [storePrefixRegex, /^(?:aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/],
   unwrap: (url, options) => {
-    if (startsWithAnyOf(url.hostname, storeSubdomains)) {
+    if (isHostOf(url, storePrefixRegex)) {
       let target: string | undefined
 
       if (storeRedirectPathRegex.test(url.pathname)) {
