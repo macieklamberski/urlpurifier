@@ -19,9 +19,9 @@ const extractLinkTarget = createQueryUnwrapper({
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapYesware = createUnwrapper({
   hosts,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (linkPathRegex.test(url.pathname)) {
-      return extractLinkTarget(url)
+      return extractLinkTarget(url, options)
     }
 
     const match = trackPathRegex.exec(url.pathname)

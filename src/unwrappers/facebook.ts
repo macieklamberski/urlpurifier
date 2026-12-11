@@ -44,7 +44,7 @@ const extractLegacy = createPathUnwrapper({
 // bare and l.facebook.com, where a target without a scheme gets `http://`.
 export const unwrapFacebook = createUnwrapper({
   hosts,
-  unwrap: (url) => {
-    return extractLinkPhp(url) ?? extractShim(url) ?? extractLegacy(url)
+  unwrap: (url, options) => {
+    return extractLinkPhp(url, options) ?? extractShim(url, options) ?? extractLegacy(url, options)
   },
 })

@@ -17,8 +17,8 @@ const extractQueryLink = createQueryUnwrapper({
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapTracdelight = createUnwrapper({
   hosts,
-  unwrap: (url) => {
-    const target = extractQueryLink(url)
+  unwrap: (url, options) => {
+    const target = extractQueryLink(url, options)
 
     if (target) {
       return target

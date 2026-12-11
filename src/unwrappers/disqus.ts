@@ -20,17 +20,17 @@ const stripSignature = (value: string): string => {
 // disq.us/?url=<target>).
 export const unwrapDisqus = createUnwrapper({
   hosts: 'disq.us',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, paths)) {
       return
     }
 
     // A root-form target is unsigned and can itself end in a colon and 27 characters.
     if (!isAnyOf(url.pathname, '/url')) {
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
-    const target = readParamTarget(url, 'url')
+    const target = readParamTarget(url, 'url', options)
 
     if (target) {
       return stripSignature(target)
@@ -38,6 +38,6 @@ export const unwrapDisqus = createUnwrapper({
 
     // A target with no path, as in `http://example.com:<signature>`, reads as a bad port until the
     // signature is cut off.
-    return readDecodedParamTarget(url, 'url', stripSignature)
+    return readDecodedParamTarget(url, 'url', stripSignature, options)
   },
 })

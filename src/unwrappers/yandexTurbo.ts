@@ -27,14 +27,14 @@ export const unwrapYandexTurbo = createUnwrapper({
   brands: 'yandex',
   domains: 'turbopages.org',
   match: /^(?:(?:www\.)?yandex\.(?:com\.tr|[a-z]{2,3})|(?:.+\.)?turbopages\.org)$/,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const turbopagesSubdomain = getSubdomain(url, 'turbopages.org')
     const isTurbopagesHost = turbopagesSubdomain !== undefined
 
     // The Turbo view runs on Yandex alone, and a host such as yandex.turbopages.org carries the
     // brand.
     if (!isTurbopagesHost) {
-      const turboTarget = extractTurboTarget(url)
+      const turboTarget = extractTurboTarget(url, options)
 
       if (turboTarget) {
         return turboTarget

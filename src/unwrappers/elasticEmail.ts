@@ -7,12 +7,12 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapElasticEmail = createUnwrapper({
   anyHost: true,
   lastSegment: 'click',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/tracking/click') || !hasQueryParam(url, 'msgid')) {
       return
     }
 
-    const target = readParamTarget(url, 'target')
+    const target = readParamTarget(url, 'target', options)
 
     if (!target || !isHttpUrl(target)) {
       return

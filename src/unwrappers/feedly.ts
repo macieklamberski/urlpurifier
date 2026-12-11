@@ -16,9 +16,9 @@ const fragmentPaths = ['/', '/index.html', '/home']
 export const unwrapFeedly = createUnwrapper({
   hosts: ['feedly.com', 'cloud.feedly.com'],
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isAnyOf(url.pathname, paramPath)) {
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
     const pathMatch = feedPathRegex.exec(url.pathname)

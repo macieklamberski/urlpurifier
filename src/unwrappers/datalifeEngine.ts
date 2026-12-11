@@ -7,7 +7,7 @@ import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
 export const unwrapDatalifeEngine = createUnwrapper({
   anyHost: true,
   lastSegment: ['go.php', 'index.php'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const isEngineGo = isAnyOf(url.pathname, '/engine/go.php')
     const isIndexGo = isAnyOf(url.pathname, '/index.php') && getQueryParam(url, 'do') === 'go'
 
@@ -15,7 +15,7 @@ export const unwrapDatalifeEngine = createUnwrapper({
       return
     }
 
-    const target = readDecodedParamTarget(url, 'url', decodeBase64)
+    const target = readDecodedParamTarget(url, 'url', decodeBase64, options)
 
     if (target && isHttpUrl(target)) {
       return target

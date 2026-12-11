@@ -16,8 +16,8 @@ const extractTracker = createQueryUnwrapper({
 export const unwrapNetaffiliation = createUnwrapper({
   anyHost: true,
   lastSegment: ['', 'trk.php'],
-  unwrap: (url) => {
-    const target = extractTracker(url)
+  unwrap: (url, options) => {
+    const target = extractTracker(url, options)
 
     if (target) {
       return target
@@ -28,7 +28,7 @@ export const unwrapNetaffiliation = createUnwrapper({
       return
     }
 
-    const redirect = readParamTarget(url, 'redir')
+    const redirect = readParamTarget(url, 'redir', options)
 
     if (!redirect || !isHttpUrl(redirect)) {
       return

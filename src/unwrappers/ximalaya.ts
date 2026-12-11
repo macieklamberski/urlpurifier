@@ -15,12 +15,12 @@ const extractTarget = createQueryUnwrapper({
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapXimalaya = createUnwrapper({
   hosts,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!filePathRegex.test(url.pathname)) {
       return
     }
 
-    const target = extractTarget(url)
+    const target = extractTarget(url, options)
 
     if (!target) {
       return

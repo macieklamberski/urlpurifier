@@ -7,22 +7,22 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapFriendFeed = createUnwrapper({
   hosts: 'friendfeed.com',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isAnyOf(url.pathname, '/share')) {
-      return readParamTarget(url, 'url') ?? readParamTarget(url, 'link')
+      return readParamTarget(url, 'url', options) ?? readParamTarget(url, 'link', options)
     }
 
     // The bookmarklet frame's script reads its fragment, which the server never sees.
     if (isAnyOf(url.pathname, '/share/bookmarklet/frame')) {
       const fragment = parseUrl(`?${url.hash.slice(1)}`, url)
 
-      return fragment && readParamTarget(fragment, 'url')
+      return fragment && readParamTarget(fragment, 'url', options)
     }
 
     if (url.pathname !== '/') {
       return
     }
 
-    return readParamTarget(url, 'url')
+    return readParamTarget(url, 'url', options)
   },
 })

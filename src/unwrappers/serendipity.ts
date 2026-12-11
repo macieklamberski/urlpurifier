@@ -11,12 +11,12 @@ const pathRegex = /^(?:\/[^/]+)?\/exit\.php$/i
 export const unwrapSerendipity = createUnwrapper({
   anyHost: true,
   lastSegment: 'exit.php',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!pathRegex.test(url.pathname) || !hasQueryParam(url, 'entry_id')) {
       return
     }
 
-    const target = readDecodedParamTarget(url, 'url', decodeBase64)
+    const target = readDecodedParamTarget(url, 'url', decodeBase64, options)
 
     if (target && isHttpUrl(target)) {
       return target

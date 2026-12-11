@@ -11,7 +11,7 @@ const idRegex = /^T?H\|(?:\d+|teste)\|\d+\|\d+$/
 export const unwrapLocaweb = createUnwrapper({
   anyHost: true,
   lastSegment: 'registra_clique.php',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (
       !isAnyOf(url.pathname, '/registra_clique.php') ||
       !idRegex.test(getQueryParam(url, 'id') ?? '')
@@ -19,6 +19,6 @@ export const unwrapLocaweb = createUnwrapper({
       return
     }
 
-    return readParamTarget(url, 'url')
+    return readParamTarget(url, 'url', options)
   },
 })

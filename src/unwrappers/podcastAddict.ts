@@ -20,12 +20,12 @@ const extractRawFeed = createUnwrapper({ hosts, unwrap: readFeed })
 export const unwrapPodcastAddict = createUnwrapper({
   hosts,
   ignoreLinkFragment: true, // A raw feed takes it through `extractRawFeed`
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     // An encoded feed holds its own query and fragment, so the link's are Podcast Addict's own.
     if (encodedFeedPathRegex.test(url.pathname)) {
-      return readFeed(url)
+      return readFeed(url, options)
     }
 
-    return extractRawFeed(url)
+    return extractRawFeed(url, options)
   },
 })

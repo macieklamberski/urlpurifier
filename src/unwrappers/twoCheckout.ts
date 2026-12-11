@@ -8,7 +8,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapTwoCheckout = createUnwrapper({
   anyHost: true,
   lastSegment: 'affiliate.php',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/affiliate.php')) {
       return
     }
@@ -17,7 +17,7 @@ export const unwrapTwoCheckout = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'PATH')
+    const target = readParamTarget(url, 'PATH', options)
 
     if (!target || !isHttpUrl(target)) {
       return

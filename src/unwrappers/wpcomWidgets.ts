@@ -11,11 +11,11 @@ const hosts = 'wpcomwidgets.com'
 // Opt-in: unwrapping swaps the site's frame for the provider's player.
 export const unwrapWpcomWidgets = createUnwrapper({
   hosts,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/') || getQueryParam(url, 'flashvars')) {
       return
     }
 
-    return readParamTarget(url, 'src')
+    return readParamTarget(url, 'src', options)
   },
 })

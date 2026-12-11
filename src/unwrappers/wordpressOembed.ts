@@ -9,7 +9,7 @@ const restRoutePathRegex = /^(?:\/[^/]+)*\/(?:index\.php)?$/i
 // Opt-in: unwrapping swaps the data about a page for the page.
 export const unwrapWordpressOembed = createUnwrapper({
   anyHost: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const isPrettyRoute = prettyPathRegex.test(url.pathname)
     const isRestRoute =
       restRoutePathRegex.test(url.pathname) &&
@@ -19,7 +19,7 @@ export const unwrapWordpressOembed = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'url', { index: -1 })
+    const target = readParamTarget(url, 'url', { ...options, index: -1 })
 
     if (!target || !isHttpUrl(target)) {
       return

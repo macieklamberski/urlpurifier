@@ -30,7 +30,7 @@ import {
   subtitleExtensions,
   videoExtensions,
 } from 'trousse'
-import type { UrlUnwrapper } from './types.js'
+import type { RepairUrlFn, UnwrapOptions, UrlUnwrapper } from './types.js'
 
 type HostList = Pattern | ReadonlyArray<Pattern>
 
@@ -94,7 +94,7 @@ export type UnwrapperBaseConfig = UnwrapperHosts & {
 }
 
 export type UnwrapperConfig = UnwrapperBaseConfig & {
-  unwrap: UrlUnwrapper
+  unwrap: (url: URL, options: UnwrapOptions) => string | undefined
 }
 
 // `decode` reads the raw value with its `+` kept, so `plus` is read only without it.
@@ -304,10 +304,15 @@ const fileExtensions = new Set(
 // The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
 // in front when a target whose host is written dotted but with no scheme fails, as
 // `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
-// `base`, the wrapper's site. A repair that carries userinfo or keeps a junk host is no target:
-// not a hostname such as `,ccam.cc`, no dot between two labels, or a file extension. A title
-// written as a dotted host with a colon, such as `P.L.Travers:`, still reads as one.
-export const repairTarget = (target: string, base?: string): string | undefined => {
+// `base`, the wrapper's site. `repairUrlFn` replaces trousse's `repairUrl`. A repair that carries
+// userinfo or keeps a junk host is no target: not a hostname such as `,ccam.cc`, no dot between
+// two labels, or a file extension. A title written as a dotted host with a colon, such as
+// `P.L.Travers:`, still reads as one.
+export const repairTarget = (
+  target: string,
+  base?: string,
+  repairUrlFn: RepairUrlFn = repairUrl,
+): string | undefined => {
   const retryBehindHttps = (): string | undefined => {
     const host = target.split(hostEndRegex, 1)[0]
 
@@ -315,7 +320,7 @@ export const repairTarget = (target: string, base?: string): string | undefined 
       return
     }
 
-    const retried = parseUrl(resolveUrl(repairUrl(`https://${target}`)))
+    const retried = parseUrl(resolveUrl(repairUrlFn(`https://${target}`)))
 
     // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
     if (!retried || isIpAddress(retried.hostname)) {
@@ -354,7 +359,7 @@ export const repairTarget = (target: string, base?: string): string | undefined 
     return repaired
   }
 
-  const repaired = checkTarget(resolveUrl(repairUrl(target)) ?? retryBehindHttps())
+  const repaired = checkTarget(resolveUrl(repairUrlFn(target)) ?? retryBehindHttps())
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
   // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
@@ -362,10 +367,10 @@ export const repairTarget = (target: string, base?: string): string | undefined 
     return repaired
   }
 
-  return checkTarget(resolveUrl(repairUrl(target, base), base))
+  return checkTarget(resolveUrl(repairUrlFn(target, base), base))
 }
 
-type ParamTargetOptions = {
+type ParamTargetOptions = UnwrapOptions & {
   index?: number // The value of a repeated param to read, such as -1 for the last
   plus?: PlusReading
 }
@@ -378,7 +383,7 @@ type ParamTargetOptions = {
 export const readParamTarget = (
   url: URL,
   name: string,
-  options: ParamTargetOptions = {},
+  options: ParamTargetOptions,
 ): string | undefined => {
   const value = getParamValues(url, name, options.plus).at(options.index ?? 0)
 
@@ -388,7 +393,7 @@ export const readParamTarget = (
 
   const target = decodeEncodedScheme(value)
 
-  if (!repairTarget(target)) {
+  if (!repairTarget(target, undefined, options.repairUrlFn)) {
     return
   }
 
@@ -406,7 +411,7 @@ export const readDecodedParamTarget = (
   url: URL,
   name: string,
   decode: TargetDecoder,
-  options: Pick<ParamTargetOptions, 'index'> = {},
+  options: Omit<ParamTargetOptions, 'plus'>,
 ): string | undefined => {
   const value = getParamValues(url, name, 'keep').at(options.index ?? 0)
 
@@ -422,7 +427,7 @@ export const readDecodedParamTarget = (
 
   const target = decodeEncodedScheme(decoded)
 
-  if (!repairTarget(target)) {
+  if (!repairTarget(target, undefined, options.repairUrlFn)) {
     return
   }
 
@@ -658,7 +663,7 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
     throw new Error('lastSegment cannot hold a slash')
   }
 
-  const unwrap: UrlUnwrapper = (url) => {
+  const unwrap: UrlUnwrapper = (url, options = {}) => {
     if (!isOnHost(url)) {
       return
     }
@@ -668,14 +673,14 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
     }
 
     let source = url
-    let target = config.unwrap(url)
+    let target = config.unwrap(url, options)
 
     if (!target && config.targets?.encoded) {
       const decoded = decodeEncodedTarget(url)
 
       if (decoded) {
         source = decoded
-        target = config.unwrap(decoded)
+        target = config.unwrap(decoded, options)
       }
     }
 
@@ -706,9 +711,9 @@ const createQueryShapesUnwrapper = (config: QueryShapesConfig): UrlUnwrapper => 
   const unwrap = createUnwrapper({
     anyHost: true,
     ignoreLinkFragment: config.ignoreLinkFragment,
-    unwrap: (url) => {
+    unwrap: (url, options) => {
       for (const extract of extractors) {
-        const target = extract(url)
+        const target = extract(url, options)
 
         if (target) {
           return target
@@ -756,15 +761,15 @@ export const createQueryUnwrapper: CreateQueryUnwrapper = (config) => {
 
   return createUnwrapper({
     ...options,
-    unwrap: (url) => {
+    unwrap: (url, options) => {
       if (!isOnPath(url)) {
         return
       }
 
       for (const param of isString(params) ? [params] : params) {
         const target = decode
-          ? readDecodedParamTarget(url, param, decode, { index })
-          : readParamTarget(url, param, { index, plus })
+          ? readDecodedParamTarget(url, param, decode, { ...options, index })
+          : readParamTarget(url, param, { ...options, index, plus })
 
         if (!target || (requireHttp && !isHttpUrl(target))) {
           continue

@@ -17,9 +17,9 @@ const extractRawFeed = createPathUnwrapper({ hosts, prefix: rawFeedPrefixRegex }
 export const unwrapBloglines = createUnwrapper({
   hosts,
   ignoreLinkFragment: true, // A raw feed takes it through `extractRawFeed`
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isAnyOf(url.pathname, formPathRegex)) {
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
     const match = encodedFeedPathRegex.exec(url.pathname)
@@ -29,6 +29,6 @@ export const unwrapBloglines = createUnwrapper({
       return decodePathTarget(match.groups.target)
     }
 
-    return extractRawFeed(url)
+    return extractRawFeed(url, options)
   },
 })

@@ -23,7 +23,11 @@ const extractForward = createQueryUnwrapper({
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapDstats = createUnwrapper({
   hosts,
-  unwrap: (url) => {
-    return readPathTarget(url, downloadPrefixRegex) ?? extractDownload(url) ?? extractForward(url)
+  unwrap: (url, options) => {
+    return (
+      readPathTarget(url, downloadPrefixRegex) ??
+      extractDownload(url, options) ??
+      extractForward(url, options)
+    )
   },
 })

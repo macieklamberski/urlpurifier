@@ -15,13 +15,13 @@ const playHosts = [...trackHosts, 'backend.endpoints.firstory-709db.cloud.goog']
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapFirstory = createUnwrapper({
   hosts: [...playHosts, 'track.fstry.me'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isFoldedHostOf(url, 'track.fstry.me')) {
       return readPathTarget(url, shortPrefixRegex)
     }
 
     if (playPathRegex.test(url.pathname)) {
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
     if (!isFoldedHostOf(url, trackHosts)) {

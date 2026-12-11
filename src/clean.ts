@@ -10,7 +10,13 @@ import {
 } from 'trousse'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import { sessionIdParams } from './tracking/session.js'
-import type { PurifyUrlOptions, TrackingEntry, TrackingParam, UrlUnwrapper } from './types.js'
+import type {
+  PurifyUrlOptions,
+  TrackingEntry,
+  TrackingParam,
+  UnwrapOptions,
+  UrlUnwrapper,
+} from './types.js'
 import {
   controlCharactersRegex,
   getBrandLabels,
@@ -286,7 +292,11 @@ const deleteTrackingParams = (url: URL, trackingParams: ReadonlyArray<TrackingPa
 
 // Drops a target that holds a control character, then repairs a scheme such as
 // `http:// https://host` and a host such as `example.com)` through `repairTarget`.
-const cleanTarget = (target: string | undefined, base: string): string | undefined => {
+const cleanTarget = (
+  target: string | undefined,
+  base: string,
+  options: UnwrapOptions,
+): string | undefined => {
   if (!target) {
     return
   }
@@ -298,7 +308,7 @@ const cleanTarget = (target: string | undefined, base: string): string | undefin
     return
   }
 
-  return repairTarget(trimmed, base)
+  return repairTarget(trimmed, base, options.repairUrlFn)
 }
 
 const protocolRelativeRegex = /^\/\/[^/]/
@@ -499,12 +509,13 @@ const applyUnwrappers = (
   written: URL,
   unwrappers: ReadonlyArray<UrlUnwrapper>,
   index: UnwrapperIndex | undefined,
+  options: UnwrapOptions,
 ): string | undefined => {
   const url = unescapeAmpersands(written)
 
   for (const unwrap of getCandidates(url, unwrappers, index)) {
     // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
-    const target = cleanTarget(addTargetScheme(unwrap(url)?.trim()), url.origin)
+    const target = cleanTarget(addTargetScheme(unwrap(url, options)?.trim()), url.origin, options)
 
     if (target) {
       return target
@@ -517,7 +528,7 @@ const applyUnwrappers = (
     const collapsed = parseUrl(normalizeUrl(url.href, { collapseSlashes: true }))
 
     if (collapsed && collapsed.href !== url.href) {
-      const target = applyUnwrappers(collapsed, unwrappers, index)
+      const target = applyUnwrappers(collapsed, unwrappers, index, options)
 
       if (target) {
         return target
@@ -541,7 +552,7 @@ const applyUnwrappers = (
     return
   }
 
-  return applyUnwrappers(sessionless, unwrappers, index)
+  return applyUnwrappers(sessionless, unwrappers, index, options)
 }
 
 // Apply unwrappers in order and return the first extracted target URL that survives cleaning,
@@ -557,7 +568,7 @@ export const unwrapUrl = (
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  const target = applyUnwrappers(parsed, unwrappers, index)
+  const target = applyUnwrappers(parsed, unwrappers, index, {})
 
   if (!target) {
     return
@@ -608,6 +619,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const trackingParams = options?.trackingParams ?? defaultTrackingParams
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
+  const unwrapOptions: UnwrapOptions = { repairUrlFn: options?.repairUrlFn }
 
   const parsed = parseUrl(url)
 
@@ -621,7 +633,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   // Wrappers can nest (an email gateway wrapping a search redirect), so
   // unwrap repeatedly up to the depth limit.
   for (let depth = 0; depth < maxUnwrapDepth; depth += 1) {
-    const target = applyUnwrappers(currentParsed, unwrappers, index)
+    const target = applyUnwrappers(currentParsed, unwrappers, index, unwrapOptions)
 
     if (!target) {
       break

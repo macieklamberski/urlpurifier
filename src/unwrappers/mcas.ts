@@ -21,8 +21,8 @@ const extractTarget = createQueryUnwrapper({
 // organization's session policy.
 export const unwrapMcas = createUnwrapper({
   hosts,
-  unwrap: (url) => {
-    const value = extractTarget(url)
+  unwrap: (url, options) => {
+    const value = extractTarget(url, options)
 
     if (!value) {
       return

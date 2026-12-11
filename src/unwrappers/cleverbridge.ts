@@ -9,12 +9,12 @@ const pathRegex = /^\/\d+\/cookie$/i
 export const unwrapCleverbridge = createUnwrapper({
   anyHost: true,
   lastSegment: 'cookie',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!pathRegex.test(url.pathname) || !hasQueryParam(url, 'affiliate')) {
       return
     }
 
-    const target = readParamTarget(url, 'redirectto')
+    const target = readParamTarget(url, 'redirectto', options)
 
     if (!target || !isHttpUrl(target)) {
       return

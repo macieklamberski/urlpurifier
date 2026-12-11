@@ -11,7 +11,7 @@ const pathRegex = /^(?:\/[^/]+)*\/media\/oembed$/i
 export const unwrapDrupalOembed = createUnwrapper({
   anyHost: true,
   lastSegment: 'oembed',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!pathRegex.test(url.pathname)) {
       return
     }
@@ -22,7 +22,7 @@ export const unwrapDrupalOembed = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'url', { index: -1 })
+    const target = readParamTarget(url, 'url', { ...options, index: -1 })
 
     if (!target || !isHttpUrl(target)) {
       return

@@ -21,8 +21,8 @@ const extractRedirect = createQueryUnwrapper({
 // service is gone and both paths answer 404.
 export const unwrapStumbleupon = createUnwrapper({
   hosts,
-  unwrap: (url) => {
-    const redirectTarget = extractRedirect(url)
+  unwrap: (url, options) => {
+    const redirectTarget = extractRedirect(url, options)
 
     if (redirectTarget) {
       return redirectTarget

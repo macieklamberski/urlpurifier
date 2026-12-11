@@ -19,24 +19,24 @@ export const unwrapAmazonAffiliate = createUnwrapper({
   subdomains: 'amazon-adsystem.com',
   match:
     /^(?:(?:www|smile|affiliate-program)\.amazon\.(?:com?\.)?[a-z]{2,3}|aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (startsWithAnyOf(url.hostname, storeSubdomains)) {
       let target: string | undefined
 
       if (storeRedirectPathRegex.test(url.pathname)) {
-        target = readParamTarget(url, 'location')
+        target = readParamTarget(url, 'location', options)
       }
 
       if (isAnyOf(url.pathname, '/exec/obidos/redirect')) {
-        target = readParamTarget(url, 'path')
+        target = readParamTarget(url, 'path', options)
       }
 
       if (isAnyOf(url.pathname, emailRedirectPaths)) {
-        target = readParamTarget(url, 'U')
+        target = readParamTarget(url, 'U', options)
       }
 
       if (sponsoredRedirectPathRegex.test(url.pathname)) {
-        target = readParamTarget(url, 'url')
+        target = readParamTarget(url, 'url', options)
       }
 
       return target

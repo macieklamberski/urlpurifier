@@ -9,7 +9,7 @@ const params = ['url', 'u', 'nonencodedurl']
 export const unwrapLinktrust = createUnwrapper({
   anyHost: true,
   lastSegment: 'click.track',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const isClick = isAnyOf(url.pathname, '/click.track')
 
     if (!isClick || !hasQueryParam(url, 'CID') || !hasQueryParam(url, 'AFID')) {
@@ -19,7 +19,7 @@ export const unwrapLinktrust = createUnwrapper({
     // A tracking link nested unencoded in a carrier spills its own carrier into this query, so the
     // last value holds the target.
     for (const param of params) {
-      const target = readParamTarget(url, param, { index: -1 })
+      const target = readParamTarget(url, param, { ...options, index: -1 })
 
       if (target && isHttpUrl(target)) {
         return target

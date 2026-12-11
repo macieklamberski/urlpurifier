@@ -10,7 +10,7 @@ const pathRegex = /^\/pin\/create\/(?:button|link|extension|bookmarklet|scraped)
 export const unwrapPinterestPin = createUnwrapper({
   brands: 'pinterest',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     // The brand key also takes a subdomain named pinterest on another site, such as
     // `pinterest.example.com`.
     if (!isBrandDomainOf(url, 'pinterest') || !isAnyOf(url.pathname, pathRegex)) {
@@ -18,6 +18,6 @@ export const unwrapPinterestPin = createUnwrapper({
     }
 
     // The `media=` beside it is the image to pin and `description=` is the pin's text.
-    return readParamTarget(url, 'url')
+    return readParamTarget(url, 'url', options)
   },
 })

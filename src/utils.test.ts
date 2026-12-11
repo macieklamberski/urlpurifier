@@ -1579,7 +1579,7 @@ describe('readParamTarget', () => {
     const value = new URL('https://share.example.com/?url=https%3A%2F%2Fwww.example.com%2Fa+b')
     const expected = 'https://www.example.com/a b'
 
-    expect(readParamTarget(value, 'url')).toBe(expected)
+    expect(readParamTarget(value, 'url', {})).toBe(expected)
   })
 
   it('should keep a raw plus in an encoded target with plus set to keep', () => {
@@ -1599,20 +1599,20 @@ describe('readParamTarget', () => {
   it('should return undefined for a relative value', () => {
     const value = new URL('https://share.example.com/?url=/local/page')
 
-    expect(readParamTarget(value, 'url')).toBeUndefined()
+    expect(readParamTarget(value, 'url', {})).toBeUndefined()
   })
 
   it('should return undefined for a value in another scheme', () => {
     const value = new URL('https://share.example.com/?url=myapp://open')
 
-    expect(readParamTarget(value, 'url')).toBeUndefined()
+    expect(readParamTarget(value, 'url', {})).toBeUndefined()
   })
 
   it('should drop the link fragment', () => {
     const value = new URL('https://share.example.com/?url=https://www.example.com/episode&t=#195')
     const expected = 'https://www.example.com/episode'
 
-    expect(readParamTarget(value, 'url')).toBe(expected)
+    expect(readParamTarget(value, 'url', {})).toBe(expected)
   })
 })
 
@@ -1621,12 +1621,12 @@ describe('readDecodedParamTarget', () => {
     const value = new URL('https://click.example.com/?u=aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcG9zdA')
     const expected = 'https://www.example.com/post'
 
-    expect(readDecodedParamTarget(value, 'u', decodeBase64)).toBe(expected)
+    expect(readDecodedParamTarget(value, 'u', decodeBase64, {})).toBe(expected)
   })
 
   it('should return undefined for a relative value that decodes to junk', () => {
     const value = new URL('https://click.example.com/?u=/local/page')
 
-    expect(readDecodedParamTarget(value, 'u', decodeBase64)).toBeUndefined()
+    expect(readDecodedParamTarget(value, 'u', decodeBase64, {})).toBeUndefined()
   })
 })

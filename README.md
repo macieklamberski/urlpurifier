@@ -91,6 +91,7 @@ To strip more, see [Choosing tracking params](#choosing-tracking-params).
 Unwraps wrappers, repeatedly since they nest, then strips tracking params. The result is serialized per the URL Standard, and input that can't be parsed comes back unchanged, so the result is always safe to display.
 
 ```typescript
+import { repairUrl } from 'trousse'
 import { defaultTrackingParams, defaultUnwrappers, purifyUrl, unwrapWebArchive } from 'urlpurifier'
 
 purifyUrl(url, {
@@ -108,10 +109,14 @@ purifyUrl(url, {
   ],
   // The default.
   maxUnwrapDepth: 12,
+  // Repairs each unwrapped target before it is parsed. Defaults to trousse's `repairUrl`.
+  repairUrlFn: (url, base) => repairUrl(url.replace(/^hxxps:/, 'https:'), base),
 })
 ```
 
 An unwrapped target that isn't a usable URL is ignored, and the wrapper is kept.
+
+`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `base`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes one level of HTML entities, reads a feed scheme, fixes a malformed scheme or host and escaped ampersands, and adds a missing scheme. Pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it, so repair that url yourself before calling `purifyUrl`.
 
 The earlier names, `cleanUrl` and `CleanUrlOptions`, still work. Both are deprecated, removed in 4.0.0.
 
@@ -226,6 +231,8 @@ const unwrapExample = createUnwrapper({
   },
 })
 ```
+
+The function also gets the options `purifyUrl` passes to every unwrapper, `{ repairUrlFn }`. Pass them on when it calls another unwrapper, so the target that one reads is repaired with the caller's `repairUrlFn` too. An unwrapper that takes only the `URL` still works, and its target is repaired the same way once it returns.
 
 Pass exactly one of `hosts`, `domains`, `subdomains`, `brands` or `anyHost: true`, or `brands` with any of the other three. Each matches as trousse's `isHostOf`, `isHostOrSubdomainOf` or `isSubdomainOf` does. The unwrapper registers its hosts, so `purifyUrl` skips it on every other host. A host given as a regex registers nothing, so its unwrapper runs on every url, as a plain `UrlUnwrapper` function does.
 
