@@ -326,37 +326,44 @@ export const repairTarget = (target: string, base?: string): string | undefined 
     return retried.href
   }
 
+  const checkTarget = (repaired: string | undefined): string | undefined => {
+    const parsed = parseUrl(repaired)
+
+    if (!repaired || !parsed) {
+      return
+    }
+
+    // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
+    if (parsed.username || parsed.password) {
+      return
+    }
+
+    const { hostname } = parsed
+
+    if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
+      return
+    }
+
+    if (!isHostname(hostname)) {
+      return
+    }
+
+    if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
+      return
+    }
+
+    return repaired
+  }
+
+  const repaired = checkTarget(resolveUrl(repairUrl(target)) ?? retryBehindHttps())
+
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
-  const repaired =
-    base && sitePathRegex.test(target)
-      ? resolveUrl(repairUrl(target, base), base)
-      : (resolveUrl(repairUrl(target)) ?? retryBehindHttps())
-  const parsed = parseUrl(repaired)
-
-  if (!repaired || !parsed) {
-    return
+  // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
+  if (repaired || !base || !sitePathRegex.test(target)) {
+    return repaired
   }
 
-  // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
-  if (parsed.username || parsed.password) {
-    return
-  }
-
-  const { hostname } = parsed
-
-  if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
-    return
-  }
-
-  if (!isHostname(hostname)) {
-    return
-  }
-
-  if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
-    return
-  }
-
-  return repaired
+  return checkTarget(resolveUrl(repairUrl(target, base), base))
 }
 
 type ParamTargetOptions = {
