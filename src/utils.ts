@@ -19,7 +19,6 @@ import {
   isHttpUrl,
   isIpAddress,
   isPresent,
-  isRegion,
   isString,
   isSubdomainOf,
   type Pattern,
@@ -458,22 +457,6 @@ export const normalizeHost = (hostname: string): string => {
   const host = hostname.toLowerCase()
 
   return host.endsWith('.') ? host.slice(0, -1) : host
-}
-
-// A host check for a country code label in front of `domain`, as `uk.linkedin.com`, through
-// trousse's `isRegion`, so a label that names no country, as `go`, is no host.
-export const getRegionHostCheck = /* #__NO_SIDE_EFFECTS__ */ (domain: string): HostCheck => {
-  const suffix = `.${domain}`
-
-  return (host) => {
-    if (!host.endsWith(suffix)) {
-      return false
-    }
-
-    const label = host.slice(0, -suffix.length)
-
-    return !label.includes('.') && isRegion(label)
-  }
 }
 
 // Whether any entry of `match` takes the url's host: a regex as `isHostOf` reads it, a host check
