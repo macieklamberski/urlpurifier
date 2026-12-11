@@ -1,6 +1,6 @@
 import { decodePercent } from 'trousse'
+import { encodedSchemePattern } from '../patterns.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { encodedSchemePattern } from '../utils/patterns.js'
 import { decodeEncodedScheme, isEncodedPathTarget, readPathSource } from '../utils/targets.js'
 
 // Cloudinary prefixes the path with the cloud name, Substack serves it from the root.

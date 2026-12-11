@@ -1,5 +1,5 @@
+import { encodedSchemePattern } from '../patterns.js'
 import { createPathUnwrapper } from '../utils/factories.js'
-import { encodedSchemePattern } from '../utils/patterns.js'
 
 // The segment after click-auid is the show's id, and the target keeps its scheme.
 const clickPrefixRegex = new RegExp(`^/click-auid/[^/]+/(?=${encodedSchemePattern})`, 'i')

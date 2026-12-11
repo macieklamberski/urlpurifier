@@ -1,5 +1,6 @@
 import { fixEscapedAmpersands, normalizeUrl, parseUrl, stripWww } from 'trousse'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
+import { controlCharactersRegex } from './patterns.js'
 import type {
   PurifyUrlOptions,
   TrackingParam,
@@ -9,7 +10,6 @@ import type {
 } from './types.js'
 import { unwrapperHosts, unwrapperSegments } from './utils/factories.js'
 import { getBrandLabels, getLastSegment, normalizeHost } from './utils/hosts.js'
-import { controlCharactersRegex } from './utils/patterns.js'
 import { repairTarget } from './utils/targets.js'
 import {
   deleteSessionPathParams,

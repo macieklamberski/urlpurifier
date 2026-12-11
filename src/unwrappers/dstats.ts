@@ -1,5 +1,5 @@
+import { encodedSchemePattern } from '../patterns.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
-import { encodedSchemePattern } from '../utils/patterns.js'
 import { readPathTarget } from '../utils/targets.js'
 
 const hosts = 'dstats.net'

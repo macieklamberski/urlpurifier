@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { decodeBase64, getQueryParam } from 'trousse'
 import { purifyUrl } from '../clean.js'
+import { httpSchemeRegex } from '../patterns.js'
 import type { UrlUnwrapper } from '../types.js'
 import {
   createPathUnwrapper,
@@ -9,7 +10,6 @@ import {
   unwrapperHosts,
   unwrapperSegments,
 } from './factories.js'
-import { httpSchemeRegex } from './patterns.js'
 
 const exampleSubdomainRegex = /\.example\.com$/
 const clickPathRegex = /^\/click\/\d+$/

@@ -1,7 +1,7 @@
 import { isAnyOf } from 'trousse'
+import { encodedSchemePattern } from '../patterns.js'
 import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { encodedSchemePattern } from '../utils/patterns.js'
 import { isEncodedPathTarget, readParamTarget, resolvePathTarget } from '../utils/targets.js'
 
 const formPathRegex = /^\/(?:entry|add|entry\/panel)\/?$/i

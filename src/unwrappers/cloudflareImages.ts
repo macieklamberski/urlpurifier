@@ -1,5 +1,5 @@
+import { encodedSchemePattern } from '../patterns.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { encodedSchemePattern } from '../utils/patterns.js'
 import { resolvePathTarget } from '../utils/targets.js'
 
 // The resizing source is an absolute url or a path on the zone's own origin.

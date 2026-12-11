@@ -1,5 +1,5 @@
+import { uuidPattern } from '../patterns.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { uuidPattern } from '../utils/patterns.js'
 import { decodePathTarget } from '../utils/targets.js'
 
 // The campaign id, a link hash, then the target percent-encoded as one path segment.

@@ -1,6 +1,6 @@
 import { isAnyOf } from 'trousse'
+import { encodedSchemePattern } from '../patterns.js'
 import { createPathUnwrapper, createUnwrapper } from '../utils/factories.js'
-import { encodedSchemePattern } from '../utils/patterns.js'
 import { decodePathTarget, isEncodedPathTarget, readParamTarget } from '../utils/targets.js'
 
 const formPathRegex = /^\/sub\/?$/i

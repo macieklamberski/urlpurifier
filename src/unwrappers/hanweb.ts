@@ -1,5 +1,5 @@
+import { encodedSchemePattern } from '../patterns.js'
 import { createPathUnwrapper } from '../utils/factories.js'
-import { encodedSchemePattern } from '../utils/patterns.js'
 
 // The converter path, then the target host, with a doubled slash or the target's scheme kept.
 const tunisPrefixRegex = new RegExp(

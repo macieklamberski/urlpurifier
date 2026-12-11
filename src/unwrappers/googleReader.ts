@@ -1,7 +1,7 @@
 import { isAnyOf } from 'trousse'
+import { httpSchemeRegex } from '../patterns.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
-import { httpSchemeRegex } from '../utils/patterns.js'
 import { appendLinkFragment, decodePathTarget, readParamTarget } from '../utils/targets.js'
 
 const feedPathRegex = /^\/reader\/(?:view|m\/view|lite|preview\/\*)\/feed\/(?<target>.+)$/i

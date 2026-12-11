@@ -18,9 +18,9 @@ import {
   subtitleExtensions,
   videoExtensions,
 } from 'trousse'
+import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../patterns.js'
 import type { RepairUrlFn, UrlUnwrapperOptions } from '../types.js'
 import { getParamValues, type PlusReading } from './params.js'
-import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from './patterns.js'
 
 // What a target without a scheme forwards to: https, http or the link's own. Without a scheme
 // given, `purifyUrl` gives it https.
