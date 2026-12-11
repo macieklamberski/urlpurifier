@@ -25,6 +25,7 @@ import {
   type Pattern,
   pageExtensions,
   parseUrl,
+  repairUrl,
   resolveUrl,
   stripWww,
   subtitleExtensions,
@@ -145,6 +146,7 @@ export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 const dottedHostRegex = /[^.]\.[^.]/
 const schemeRegex = /^(?:https?:|[a-z][a-z\d+.-]*:\/\/)/i
+const sitePathRegex = /^\/(?!\/)/
 const hostEndRegex = /[/?#]/
 
 // A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`, or `https:%2F%2F`
@@ -300,12 +302,13 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
-// The url repair, trousse's `resolveUrl`, of a target, retried with `https://` in front when a
-// target whose host is written dotted but with no scheme fails, as `%20www.example.com/ep.mp3` or
-// `www.example.com:/ep.mp3` do. A repair that carries userinfo or keeps a junk host is no target:
+// The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
+// in front when a target whose host is written dotted but with no scheme fails, as
+// `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
+// `base`, the wrapper's site. A repair that carries userinfo or keeps a junk host is no target:
 // not a hostname such as `,ccam.cc`, no dot between two labels, or a file extension. A title
 // written as a dotted host with a colon, such as `P.L.Travers:`, still reads as one.
-export const repairTarget = (target: string): string | undefined => {
+export const repairTarget = (target: string, base?: string): string | undefined => {
   const retryBehindHttps = (): string | undefined => {
     const host = target.split(hostEndRegex, 1)[0]
 
@@ -313,7 +316,7 @@ export const repairTarget = (target: string): string | undefined => {
       return
     }
 
-    const retried = parseUrl(resolveUrl(`https://${target}`))
+    const retried = parseUrl(resolveUrl(repairUrl(`https://${target}`)))
 
     // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
     if (!retried || isIpAddress(retried.hostname)) {
@@ -323,33 +326,44 @@ export const repairTarget = (target: string): string | undefined => {
     return retried.href
   }
 
-  const repaired = resolveUrl(target) ?? retryBehindHttps()
-  const parsed = parseUrl(repaired)
+  const checkTarget = (repaired: string | undefined): string | undefined => {
+    const parsed = parseUrl(repaired)
 
-  if (!repaired || !parsed) {
-    return
+    if (!repaired || !parsed) {
+      return
+    }
+
+    // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
+    if (parsed.username || parsed.password) {
+      return
+    }
+
+    const { hostname } = parsed
+
+    if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
+      return
+    }
+
+    if (!isHostname(hostname)) {
+      return
+    }
+
+    if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
+      return
+    }
+
+    return repaired
   }
 
-  // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
-  if (parsed.username || parsed.password) {
-    return
+  const repaired = checkTarget(resolveUrl(repairUrl(target)) ?? retryBehindHttps())
+
+  // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
+  // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
+  if (repaired || !base || !sitePathRegex.test(target)) {
+    return repaired
   }
 
-  const { hostname } = parsed
-
-  if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
-    return
-  }
-
-  if (!isHostname(hostname)) {
-    return
-  }
-
-  if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
-    return
-  }
-
-  return repaired
+  return checkTarget(resolveUrl(repairUrl(target, base), base))
 }
 
 type ParamTargetOptions = {

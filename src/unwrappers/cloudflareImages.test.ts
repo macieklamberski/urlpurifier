@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { purifyUrl } from '../clean.js'
 import { unwrapCloudflareImages } from './cloudflareImages.js'
 
 describe('unwrapCloudflareImages', () => {
@@ -21,10 +22,10 @@ describe('unwrapCloudflareImages', () => {
   })
 
   it('should resolve a relative source against the zone', () => {
-    const value = new URL('https://example.com/cdn-cgi/image/width=200/uploads/photo.jpg')
+    const value = 'https://example.com/cdn-cgi/image/width=200/uploads/photo.jpg'
     const expected = 'https://example.com/uploads/photo.jpg'
 
-    expect(unwrapCloudflareImages(value)).toBe(expected)
+    expect(purifyUrl(value, { unwrappers: [unwrapCloudflareImages] })).toBe(expected)
   })
 
   it('should decode an encoded source', () => {

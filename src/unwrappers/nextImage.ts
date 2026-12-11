@@ -1,4 +1,3 @@
-import { resolveUrl } from 'trousse'
 import { createUnwrapper, decodeEncodedScheme, getParamValues } from '../utils.js'
 
 // A site with a base path serves the optimizer under it.
@@ -23,6 +22,6 @@ export const unwrapNextImage = createUnwrapper({
       return
     }
 
-    return resolveUrl(decodeEncodedScheme(source), url.origin)
+    return decodeEncodedScheme(source)
   },
 })

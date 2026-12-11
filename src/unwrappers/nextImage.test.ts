@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { purifyUrl } from '../clean.js'
 import { unwrapNextImage } from './nextImage.js'
 
 describe('unwrapNextImage', () => {
@@ -21,12 +22,11 @@ describe('unwrapNextImage', () => {
   })
 
   it('should resolve a path source against the site', () => {
-    const value = new URL(
-      'https://example.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fphoto.6e6e9428.png&w=32&q=75',
-    )
+    const value =
+      'https://example.com/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fphoto.6e6e9428.png&w=32&q=75'
     const expected = 'https://example.com/_next/static/media/photo.6e6e9428.png'
 
-    expect(unwrapNextImage(value)).toBe(expected)
+    expect(purifyUrl(value, { unwrappers: [unwrapNextImage] })).toBe(expected)
   })
 
   it('should extract the source under a base path', () => {
@@ -39,21 +39,18 @@ describe('unwrapNextImage', () => {
   })
 
   it('should read a raw plus in the source as a space', () => {
-    const value = new URL(
-      'https://example.com/_next/image?url=https%3A%2F%2Fcdn.example.com%2FC++_logo.png&w=640',
-    )
+    const value =
+      'https://example.com/_next/image?url=https%3A%2F%2Fcdn.example.com%2FC++_logo.png&w=640'
     const expected = 'https://cdn.example.com/C%20%20_logo.png'
 
-    expect(unwrapNextImage(value)).toBe(expected)
+    expect(purifyUrl(value, { unwrappers: [unwrapNextImage] })).toBe(expected)
   })
 
   it('should read a raw plus in an unencoded source as a space', () => {
-    const value = new URL(
-      'https://example.com/_next/image?url=https://cdn.example.com/C++_logo.png&w=640',
-    )
+    const value = 'https://example.com/_next/image?url=https://cdn.example.com/C++_logo.png&w=640'
     const expected = 'https://cdn.example.com/C%20%20_logo.png'
 
-    expect(unwrapNextImage(value)).toBe(expected)
+    expect(purifyUrl(value, { unwrappers: [unwrapNextImage] })).toBe(expected)
   })
 
   it('should return undefined without a source', () => {

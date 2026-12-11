@@ -1,9 +1,9 @@
-import { resolveUrl } from 'trousse'
 import { resolvePathTarget } from '../pathTarget.js'
 import { createUnwrapper, encodedSchemePattern } from '../utils.js'
 
 // The resizing source is an absolute url or a path on the zone's own origin.
 const imagePathRegex = /^\/cdn-cgi\/image\/[^/]+\/(?<source>.+)$/i
+const absoluteSourceRegex = /^https?:/i
 const plainPathRegex = new RegExp(`^/cdn-cgi/plain/(?<source>${encodedSchemePattern}.+)$`, 'i')
 
 // Cloudflare image paths on any zone, in two shapes:
@@ -17,7 +17,9 @@ export const unwrapCloudflareImages = createUnwrapper({
     const image = imagePathRegex.exec(url.pathname)?.groups?.source
 
     if (image) {
-      return resolveUrl(resolvePathTarget(url, image), url.origin)
+      const source = resolvePathTarget(url, image)
+
+      return absoluteSourceRegex.test(source) ? source : `/${source}`
     }
 
     const plain = plainPathRegex.exec(url.pathname)?.groups?.source

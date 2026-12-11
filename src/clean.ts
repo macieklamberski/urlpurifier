@@ -286,7 +286,7 @@ const deleteTrackingParams = (url: URL, trackingParams: ReadonlyArray<TrackingPa
 
 // Drops a target that holds a control character, then repairs a scheme such as
 // `http:// https://host` and a host such as `example.com)` through `repairTarget`.
-const cleanTarget = (target: string | undefined): string | undefined => {
+const cleanTarget = (target: string | undefined, base: string): string | undefined => {
   if (!target) {
     return
   }
@@ -298,7 +298,7 @@ const cleanTarget = (target: string | undefined): string | undefined => {
     return
   }
 
-  return repairTarget(trimmed)
+  return repairTarget(trimmed, base)
 }
 
 const protocolRelativeRegex = /^\/\/[^/]/
@@ -504,7 +504,7 @@ const applyUnwrappers = (
 
   for (const unwrap of getCandidates(url, unwrappers, index)) {
     // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
-    const target = cleanTarget(addTargetScheme(unwrap(url)?.trim()))
+    const target = cleanTarget(addTargetScheme(unwrap(url)?.trim()), url.origin)
 
     if (target) {
       return target

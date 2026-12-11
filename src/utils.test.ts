@@ -1565,6 +1565,39 @@ describe('repairTarget', () => {
     expect(repairTarget(value)).toBe(expected)
   })
 
+  it('should resolve a path target against the base', () => {
+    const value = '/media/photo.png'
+    const expected = 'https://example.com/media/photo.png'
+
+    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should keep the host of a target written behind a slash beside a base', () => {
+    const value = '/https://www.example.org/post'
+    const expected = 'https://www.example.org/post'
+
+    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should read a target with no scheme as a host beside a base', () => {
+    const value = 'www.example.org/post'
+    const expected = 'https://www.example.org/post'
+
+    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should return undefined for a path target without a base', () => {
+    expect(repairTarget('/media/photo.png')).toBeUndefined()
+  })
+
+  it('should repair a chain of escaped ampersands', () => {
+    const value =
+      'https://play.example.com/store/apps/details?id=com.example.game&amp;amp;amp;hl=fr'
+    const expected = 'https://play.example.com/store/apps/details?id=com.example.game&hl=fr'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
   it.each(nonUrlTargets)('should return undefined for %s', (value) => {
     expect(repairTarget(value)).toBeUndefined()
   })
