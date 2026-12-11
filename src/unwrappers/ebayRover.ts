@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, getBrandHostCheck } from '../utils.js'
 
 const roverPathRegex = /^\/rover\/\d+\/[\d-]+\/\d+$/i
 
@@ -7,7 +7,7 @@ const roverPathRegex = /^\/rover\/\d+\/[\d-]+\/\d+$/i
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapEbayRover = createQueryUnwrapper({
   brands: 'ebay',
-  match: /^rover\.ebay\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)$/,
+  match: getBrandHostCheck('ebay', /^rover\.$/),
   path: roverPathRegex,
   params: ['mpre', 'loc'],
 })

@@ -9,9 +9,11 @@ import {
   flashExtensions,
   fontExtensions,
   getQueryParamValues,
+  getRegistrableDomain,
   imageExtensions,
   installerExtensions,
   isAnyOf,
+  isBrandDomainOf,
   isFunction,
   isHostname,
   isHostOf,
@@ -19,6 +21,7 @@ import {
   isHttpUrl,
   isIpAddress,
   isPresent,
+  isRegion,
   isString,
   isSubdomainOf,
   type Pattern,
@@ -521,6 +524,31 @@ export const foldWwwHosts = (hosts: HostList): Array<Pattern> => {
 // bare form, for a module that tells its shapes apart by host.
 export const isFoldedHostOf = (url: URL, hosts: HostList): boolean => {
   return isHostOf(url, foldWwwHosts(hosts))
+}
+
+// A host check for a brand's own domain under `.com` or a country ending, as `google.de`,
+// `google.co.uk` or `yandex.com.tr`, with the labels in front that `labels` takes, such as
+// `/^(?:www\.)?$/`. The country is read with trousse's `isRegion`, so `google.xyz` is no host.
+export const getBrandHostCheck = /* #__NO_SIDE_EFFECTS__ */ (
+  brand: string,
+  labels: RegExp,
+): HostCheck => {
+  return (host) => {
+    const url = `https://${host}`
+    const domain = getRegistrableDomain(url)
+
+    if (!domain || !isBrandDomainOf(url, brand)) {
+      return false
+    }
+
+    const ending = domain.slice(domain.lastIndexOf('.') + 1)
+
+    if (domain !== `${brand}.com` && !isRegion(ending)) {
+      return false
+    }
+
+    return labels.test(host.slice(0, -domain.length))
+  }
 }
 
 // The labels a brand can take in `host`: the one before a tld of one or two labels, so both
