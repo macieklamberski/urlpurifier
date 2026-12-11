@@ -1,6 +1,5 @@
-import { isHttpUrl } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { resolvePathTarget } from '../utils/targets.js'
+import { isHttpTarget, resolvePathTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/gate\/big5\/(?<target>[\w-]+(?:\.[\w-]+)+(?:\/.*)?)$/i
 
@@ -9,7 +8,7 @@ const pathRegex = /^\/gate\/big5\/(?<target>[\w-]+(?:\.[\w-]+)+(?:\/.*)?)$/i
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapBig5Gate = createUnwrapper({
   anyHost: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = pathRegex.exec(url.pathname)
 
     if (!match?.groups?.target) {
@@ -19,7 +18,7 @@ export const unwrapBig5Gate = createUnwrapper({
     // The gate rewrites a page's http://<host>/<path> links to gate/big5/<host>/<path>.
     const target = resolvePathTarget(url, match.groups.target, 'http')
 
-    if (isHttpUrl(target)) {
+    if (isHttpTarget(target, options)) {
       return target
     }
   },

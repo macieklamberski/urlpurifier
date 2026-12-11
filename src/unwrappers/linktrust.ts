@@ -1,6 +1,6 @@
-import { hasQueryParam, isAnyOf, isHttpUrl } from 'trousse'
+import { hasQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readParamTarget } from '../utils/targets.js'
 
 const params = ['url', 'u', 'nonencodedurl']
 
@@ -22,7 +22,7 @@ export const unwrapLinktrust = createUnwrapper({
     for (const param of params) {
       const target = readParamTarget(url, param, { ...options, index: -1 })
 
-      if (target && isHttpUrl(target)) {
+      if (isHttpTarget(target, options)) {
         return target
       }
     }

@@ -1,6 +1,6 @@
-import { hasQueryParam, isHttpUrl } from 'trousse'
+import { hasQueryParam } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readParamTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/\d+\/cookie$/i
 
@@ -17,7 +17,7 @@ export const unwrapCleverbridge = createUnwrapper({
 
     const target = readParamTarget(url, 'redirectto', options)
 
-    if (!target || !isHttpUrl(target)) {
+    if (!isHttpTarget(target, options)) {
       return
     }
 

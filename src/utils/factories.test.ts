@@ -174,31 +174,40 @@ describe('createQueryUnwrapper', () => {
       requireHttp: true,
     })
 
-    it('should skip a value without a scheme for the next param', () => {
+    it('should count a value without a scheme that the url repair reads', () => {
       const value = new URL(
         'https://redirect.example.com/?url=www.example.com/page&fallback=https://example.com/app',
+      )
+      const expected = 'www.example.com/page'
+
+      expect(extract(value)).toBe(expected)
+    })
+
+    it('should skip a value the url repair cannot read for the next param', () => {
+      const value = new URL(
+        'https://redirect.example.com/?url=Read%20more&fallback=https://example.com/app',
       )
       const expected = 'https://example.com/app'
 
       expect(extract(value)).toBe(expected)
     })
 
-    it('should return undefined when no value has an http scheme', () => {
-      const value = new URL('https://redirect.example.com/?url=www.example.com/page')
+    it('should return undefined when the url repair reads no value', () => {
+      const value = new URL('https://redirect.example.com/?url=Read%20more')
 
       expect(extract(value)).toBeUndefined()
     })
 
     it('should count a value with an encoded https scheme', () => {
       const value = new URL(
-        'https://redirect.example.com/?url=www.example.com/page&fallback=https%253A%252F%252Fexample.com%252Fapp',
+        'https://redirect.example.com/?url=Read%20more&fallback=https%253A%252F%252Fexample.com%252Fapp',
       )
       const expected = 'https://example.com/app'
 
       expect(extract(value)).toBe(expected)
     })
 
-    it('should skip a decoded value without a scheme for the next param', () => {
+    it('should count a decoded value without a scheme that the url repair reads', () => {
       const extract = createQueryUnwrapper({
         anyHost: true,
         params: ['url', 'fallback'],
@@ -208,7 +217,7 @@ describe('createQueryUnwrapper', () => {
       const value = new URL(
         'https://redirect.example.com/?url=d3d3LmV4YW1wbGUuY29tL3BhZ2U=&fallback=aHR0cHM6Ly9leGFtcGxlLmNvbS9hcHA=',
       )
-      const expected = 'https://example.com/app'
+      const expected = 'www.example.com/page'
 
       expect(extract(value)).toBe(expected)
     })

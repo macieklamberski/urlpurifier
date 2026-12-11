@@ -1,7 +1,7 @@
-import { isAnyOf, isHttpUrl, isSubdomainOf } from 'trousse'
+import { isAnyOf, isSubdomainOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
-import { readParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readParamTarget } from '../utils/targets.js'
 
 const syncHosts = 'ojrq.net'
 const pathRegex = /^\/c\/\d+\/\d+\/\d+$/i
@@ -25,7 +25,7 @@ export const unwrapImpact = createUnwrapper({
 
     const target = readParamTarget(url, isSyncPath ? 'return' : 'u', options)
 
-    if (target && isHttpUrl(target)) {
+    if (isHttpTarget(target, options)) {
       return target
     }
   },

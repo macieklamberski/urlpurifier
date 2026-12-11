@@ -1,6 +1,6 @@
-import { isHostOrSubdomainOf, isHttpUrl } from 'trousse'
+import { isHostOrSubdomainOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { decodePathTarget } from '../utils/targets.js'
+import { decodePathTarget, isHttpTarget } from '../utils/targets.js'
 
 const awstrackPathRegex = /^\/L0\/(?<target>.+?)\/\d+\/[^/]+\/[^/]+$/i
 const customPathRegex = /^\/CL0\/(?<target>.+?)\/\d+\/[^/]+-000000\/[^/]+$/i
@@ -10,7 +10,7 @@ const customPathRegex = /^\/CL0\/(?<target>.+?)\/\d+\/[^/]+-000000\/[^/]+$/i
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapAmazonSes = createUnwrapper({
   anyHost: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const isAwstrack = isHostOrSubdomainOf(url, 'awstrack.me')
     const pathRegex = isAwstrack ? awstrackPathRegex : customPathRegex
     const match = pathRegex.exec(url.pathname)
@@ -22,7 +22,7 @@ export const unwrapAmazonSes = createUnwrapper({
     const target = decodePathTarget(match.groups.target)
 
     // On a sender's own host, only an http target tells the tracker from another site's /CL0/ path.
-    if (!isAwstrack && !isHttpUrl(target)) {
+    if (!isAwstrack && !isHttpTarget(target, options)) {
       return
     }
 

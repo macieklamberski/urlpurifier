@@ -258,6 +258,16 @@ export const readParamTarget = (
   return target
 }
 
+// Whether the url repair, `repairTarget` with the caller's `repairUrlFn`, turns `target` into an
+// http url, which a module on any host needs to tell its carrier from another site's param.
+export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOptions): boolean => {
+  if (!target) {
+    return false
+  }
+
+  return repairTarget(target, undefined, options.repairUrlFn) !== undefined
+}
+
 export type TargetDecoder = (value: string) => string | undefined
 
 // The target a carrier param holds encoded, such as in base64: the first value, or the one at

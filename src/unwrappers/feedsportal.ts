@@ -1,5 +1,5 @@
-import { isHttpUrl } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
+import { isHttpTarget } from '../utils/targets.js'
 
 const feedsportalPathRegex = /\/(?<id>[0-9A-Za-z]{20,})\/story01\.htm$/i
 
@@ -38,7 +38,7 @@ const feedsportalAlphabet: Record<string, string> = {
 export const unwrapFeedsportal = createUnwrapper({
   anyHost: true,
   lastSegment: 'story01.htm',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = feedsportalPathRegex.exec(url.pathname)
     if (!match?.groups) {
       return
@@ -56,7 +56,7 @@ export const unwrapFeedsportal = createUnwrapper({
       })
       .join('')
 
-    if (!isHttpUrl(decoded)) {
+    if (!isHttpTarget(decoded, options)) {
       return
     }
 
