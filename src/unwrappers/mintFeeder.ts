@@ -7,12 +7,12 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapMintFeeder = createUnwrapper({
   anyHost: true,
   lastSegment: 'feeder',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/feeder/') || getQueryParam(url, 'FeederAction') !== 'clicked') {
       return
     }
 
-    const target = readParamTarget(url, 'seed')
+    const target = readParamTarget(url, 'seed', options)
 
     if (target && isHttpUrl(target)) {
       return target

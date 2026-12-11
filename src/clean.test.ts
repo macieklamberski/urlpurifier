@@ -1,8 +1,9 @@
 import { describe, expect, it, mock } from 'bun:test'
-import { decodeBase64, getQueryParam } from 'trousse'
+import { decodeBase64, getQueryParam, repairUrl } from 'trousse'
 import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
-import type { TrackingParam, TrackingValueTest, UrlUnwrapper } from './types.js'
+import type { RepairUrlFn, TrackingParam, TrackingValueTest, UrlUnwrapper } from './types.js'
+import { unwrapAddToAny } from './unwrappers/addToAny.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
 import { unwrapGoogle } from './unwrappers/google.js'
@@ -14,6 +15,8 @@ import {
   unwrapperHosts,
   unwrapperSegments,
 } from './utils.js'
+
+const defangedSchemeRegex = /^hxxps:/i
 
 const exampleUnwrapper = createQueryUnwrapper({
   hosts: 'redirect.example.com',
@@ -1377,6 +1380,111 @@ describe('purifyUrl with a malformed target', () => {
     const expected = 'https://example.net/@author?mail=reader@example.com'
 
     expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(expected)
+  })
+})
+
+describe('unwrapUrl with options', () => {
+  const repairUrlFn: RepairUrlFn = (url, base) => {
+    return repairUrl(url.replace(defangedSchemeRegex, 'https:'), base)
+  }
+
+  it('should repair the target with a custom repairUrlFn', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn })).toBe(expected)
+  })
+
+  it('should use the default unwrappers when the options name none', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUrl(value, { repairUrlFn })).toBe(expected)
+  })
+
+  it('should use the unwrapper list from the options', () => {
+    const value = 'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2Fpost'
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(expected)
+  })
+
+  it('should leave a defanged target alone with the default repair', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+
+    expect(unwrapUrl(value, {})).toBeUndefined()
+  })
+})
+
+describe('purifyUrl with a custom repairUrlFn', () => {
+  // Security mail defangs a link as `hxxps://`, which trousse's `repairUrl` leaves alone.
+  const repairUrlFn: RepairUrlFn = (url, base) => {
+    return repairUrl(url.replace(defangedSchemeRegex, 'https:'), base)
+  }
+
+  it('should repair the target of a factory-built unwrapper', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn })).toBe(expected)
+  })
+
+  it('should repair the target a hand-written unwrapper reads through its helpers', () => {
+    const value = 'https://www.addtoany.com/share#url=hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapAddToAny], repairUrlFn })).toBe(expected)
+  })
+
+  it('should pass the options on to an unwrapper a hand-written one calls', () => {
+    const outerUnwrapper = createUnwrapper({
+      hosts: 'outer.example.com',
+      unwrap: (url, options) => {
+        return unwrapGoogle(new URL(`https://www.google.com/url${url.search}`), options)
+      },
+    })
+    const value = 'https://outer.example.com/?q=hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [outerUnwrapper], repairUrlFn })).toBe(expected)
+  })
+
+  it('should repair the target of an unwrapper that takes only the url', () => {
+    const singleArgumentUnwrapper = (url: URL): string | undefined => {
+      if (url.hostname !== 'outer.example.com') {
+        return
+      }
+
+      return url.pathname.slice('/out/'.length)
+    }
+    const value = 'https://outer.example.com/out/hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [singleArgumentUnwrapper], repairUrlFn })).toBe(expected)
+  })
+
+  it('should keep the wrapper of a target only the custom repair reads, by default', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+    const expected = 'https://www.google.com/url?q=hxxps://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle] })).toBe(expected)
+  })
+
+  it('should repair a target with trousse repairUrl by default', () => {
+    const value = 'https://www.google.com/url?q=https:/example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle] })).toBe(expected)
+  })
+
+  it('should run an unwrapper that takes only the url with the default repair', () => {
+    const singleArgumentUnwrapper: UrlUnwrapper = (url) => {
+      return url.searchParams.get('target') ?? undefined
+    }
+    const value = 'https://outer.example.com/?target=%20example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [singleArgumentUnwrapper] })).toBe(expected)
   })
 })
 

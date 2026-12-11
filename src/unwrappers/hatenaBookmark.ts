@@ -38,9 +38,9 @@ const extractEntry = createUnwrapper({ hosts, unwrap: readEntry })
 export const unwrapHatenaBookmark = createUnwrapper({
   hosts,
   ignoreLinkFragment: true, // An entry page takes it through `extractEntry`
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isAnyOf(url.pathname, formPathRegex)) {
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
     const target = schemePathRegex.exec(url.pathname)?.groups?.target
@@ -50,6 +50,6 @@ export const unwrapHatenaBookmark = createUnwrapper({
       return resolvePathTarget(url, target)
     }
 
-    return extractEntry(url)
+    return extractEntry(url, options)
   },
 })

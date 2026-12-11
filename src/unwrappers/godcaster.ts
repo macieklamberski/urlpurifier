@@ -24,7 +24,7 @@ const extractEpisodeTarget = createPathUnwrapper({
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapGodcaster = createUnwrapper({
   hosts,
-  unwrap: (url) => {
-    return extractSupportTarget(url) ?? extractEpisodeTarget(url)
+  unwrap: (url, options) => {
+    return extractSupportTarget(url, options) ?? extractEpisodeTarget(url, options)
   },
 })

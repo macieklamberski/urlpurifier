@@ -64,8 +64,8 @@ export const unwrapGoogleTranslate = createUnwrapper({
     /^(?:www\.)?translate\.google\./,
     /^(?:translate\.googleusercontent\.com|.+\.translate\.goog)$/,
   ],
-  unwrap: (url) => {
-    const proxyTarget = extractWebsiteProxy(url)
+  unwrap: (url, options) => {
+    const proxyTarget = extractWebsiteProxy(url, options)
 
     if (proxyTarget) {
       return proxyTarget
@@ -80,6 +80,6 @@ export const unwrapGoogleTranslate = createUnwrapper({
       return
     }
 
-    return readParamTarget(url, 'u')
+    return readParamTarget(url, 'u', options)
   },
 })

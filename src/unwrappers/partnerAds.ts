@@ -17,7 +17,7 @@ const extractTarget = createQueryUnwrapper({
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapPartnerAds = createUnwrapper({
   domains,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const deepLinkMatch = deepLinkPathRegex.exec(url.pathname)
 
     if (deepLinkMatch?.groups) {
@@ -28,6 +28,6 @@ export const unwrapPartnerAds = createUnwrapper({
       return
     }
 
-    return extractTarget(url)
+    return extractTarget(url, options)
   },
 })

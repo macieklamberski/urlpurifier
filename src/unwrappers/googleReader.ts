@@ -20,7 +20,7 @@ const hosts = 'fusion.google.com'
 export const unwrapGoogleReader = createUnwrapper({
   brands: 'google',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = feedPathRegex.exec(url.pathname)
 
     // The query after a Reader feed path is Reader's own, such as `?hl=en`, and the feed's own
@@ -43,6 +43,6 @@ export const unwrapGoogleReader = createUnwrapper({
       return
     }
 
-    return readParamTarget(url, 'feedurl')
+    return readParamTarget(url, 'feedurl', options)
   },
 })

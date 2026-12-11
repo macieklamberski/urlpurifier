@@ -12,7 +12,7 @@ const pxfPathRegex = /^\/(?:c\/\d+\/\d+.*|[A-Za-z0-9]+)?$/i
 // Opt-in: unwrapping drops the publisher's commission. Merchants run it on their own hosts.
 export const unwrapImpact = createUnwrapper({
   anyHost: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const isSjvPath = isSubdomainOf(url, 'sjv.io') && sjvPathRegex.test(url.pathname)
     const isPxfPath = isSubdomainOf(url, 'pxf.io') && pxfPathRegex.test(url.pathname)
     const isSyncPath = isFoldedHostOf(url, syncHosts) && isAnyOf(url.pathname, '/p/')
@@ -21,7 +21,7 @@ export const unwrapImpact = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, isSyncPath ? 'return' : 'u')
+    const target = readParamTarget(url, isSyncPath ? 'return' : 'u', options)
 
     if (target && isHttpUrl(target)) {
       return target

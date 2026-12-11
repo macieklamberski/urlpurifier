@@ -13,7 +13,7 @@ const extractCounter = createQueryUnwrapper({
 
 const extractSectionCounter = createUnwrapper({
   hosts: ['dex.hu', 'index.hu'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/x')) {
       return
     }
@@ -23,7 +23,7 @@ const extractSectionCounter = createUnwrapper({
         continue
       }
 
-      const target = readParamTarget(url, key)
+      const target = readParamTarget(url, key, options)
 
       if (target) {
         return target
@@ -38,7 +38,7 @@ const extractSectionCounter = createUnwrapper({
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapIndexHu = createUnwrapper({
   hosts: counterHosts,
-  unwrap: (url) => {
-    return extractCounter(url) ?? extractSectionCounter(url)
+  unwrap: (url, options) => {
+    return extractCounter(url, options) ?? extractSectionCounter(url, options)
   },
 })

@@ -10,14 +10,14 @@ const paths = ['/forward.cfm', '/cf_news/forward.cfm']
 export const unwrapFinalsite = createUnwrapper({
   anyHost: true,
   lastSegment: 'forward.cfm',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, paths) || !hasQueryParam(url, 'destkey')) {
       return
     }
 
     // A Finalsite email link nested unencoded in `dest` spills its own `dest` into this query, so
     // the last one holds the target.
-    const target = readParamTarget(url, 'dest', { index: -1 })
+    const target = readParamTarget(url, 'dest', { ...options, index: -1 })
 
     if (!target || !isHttpUrl(target)) {
       return

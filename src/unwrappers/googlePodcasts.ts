@@ -32,7 +32,7 @@ const decodeFeed = (encoded: string): string | undefined => {
 export const unwrapGooglePodcasts = createUnwrapper({
   hosts: [...appHosts, ...searchHosts],
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isFoldedHostOf(url, appHosts)) {
       const showMatch = showPathRegex.exec(url.pathname)
 
@@ -48,6 +48,6 @@ export const unwrapGooglePodcasts = createUnwrapper({
       return
     }
 
-    return readDecodedParamTarget(url, 'feed', decodeFeed)
+    return readDecodedParamTarget(url, 'feed', decodeFeed, options)
   },
 })

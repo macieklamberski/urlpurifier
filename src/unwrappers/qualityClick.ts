@@ -8,7 +8,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapQualityClick = createUnwrapper({
   anyHost: true,
   lastSegment: 'go.cgi',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/go.cgi')) {
       return
     }
@@ -17,7 +17,7 @@ export const unwrapQualityClick = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'target')
+    const target = readParamTarget(url, 'target', options)
 
     if (target && isHttpUrl(target)) {
       return target

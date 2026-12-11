@@ -7,12 +7,12 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapCake = createUnwrapper({
   anyHost: true,
   lastSegment: '',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (url.pathname !== '/' || !hasQueryParam(url, 'a') || !hasQueryParam(url, 'c')) {
       return
     }
 
-    const target = readParamTarget(url, 'ckmrdr')
+    const target = readParamTarget(url, 'ckmrdr', options)
 
     if (!target || !isHttpUrl(target)) {
       return

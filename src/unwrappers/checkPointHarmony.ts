@@ -16,7 +16,7 @@ const starEscapeRegex = /\*(?<hex>[0-9a-f]{2})/gi
 // Opt-in: unwrapping skips the gateway's click-time check of the target.
 export const unwrapCheckPointHarmony = createUnwrapper({
   hosts: [...hosts, 'protect.checkpoint.com'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isFoldedHostOf(url, 'protect.checkpoint.com')) {
       // The v2 format writes a percent escape in the target's path as `*`, such as `*2F` for `%2F`.
       const pathname = url.pathname.replace(starEscapeRegex, '%$<hex>')
@@ -27,6 +27,6 @@ export const unwrapCheckPointHarmony = createUnwrapper({
       return
     }
 
-    return readParamTarget(url, 'o')
+    return readParamTarget(url, 'o', options)
   },
 })

@@ -15,8 +15,8 @@ const extractDerefPage = createQueryUnwrapper({
 // plain, and the older page (www.researchgate.net/go.Deref.html?url=<target>).
 export const unwrapResearchgate = createUnwrapper({
   hosts,
-  unwrap: (url) => {
-    const pageTarget = extractDerefPage(url)
+  unwrap: (url, options) => {
+    const pageTarget = extractDerefPage(url, options)
 
     if (pageTarget) {
       return pageTarget

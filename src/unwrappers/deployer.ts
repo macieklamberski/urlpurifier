@@ -13,11 +13,11 @@ export const unwrapDeployer = createUnwrapper({
     'myjw.pr.judicialwatch.org',
     'the.daily.thepostmillennial.com',
   ],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, paths) || !hasQueryParam(url, 'AGENCY')) {
       return
     }
 
-    return readDecodedParamTarget(url, 'drurl', decodeBase64)
+    return readDecodedParamTarget(url, 'drurl', decodeBase64, options)
   },
 })

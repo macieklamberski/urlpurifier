@@ -15,7 +15,7 @@ const fallbackMarker = 'dest='
 export const unwrapReviveAdserver = createUnwrapper({
   anyHost: true,
   lastSegment: ['adclick.php', 'ck.php', 'cl.php'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (clickPathRegex.test(url.pathname)) {
       // The server reads everything after `oadest=` in the raw query as the target, or after the
       // first `dest=`, such as OpenX 2's `maxdest=`. The target keeps its own unencoded `&` params.
@@ -44,7 +44,7 @@ export const unwrapReviveAdserver = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'dest')
+    const target = readParamTarget(url, 'dest', options)
 
     if (!target || !isHttpUrl(target)) {
       return

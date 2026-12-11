@@ -17,11 +17,11 @@ const extractRawFeed = createPathUnwrapper({
 export const unwrapLivedoorReader = createUnwrapper({
   hosts,
   ignoreLinkFragment: true, // A raw feed takes it through `extractRawFeed`
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isAnyOf(url.pathname, '/subscribe/')) {
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
-    return extractRawFeed(url)
+    return extractRawFeed(url, options)
   },
 })

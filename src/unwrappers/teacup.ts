@@ -8,11 +8,11 @@ const pathRegex = /^\/[^/]+\/bbs$/i
 export const unwrapTeacup = createUnwrapper({
   subdomains: 'teacup.com',
   match: /^\d+\.teacup\.com$/,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!pathRegex.test(url.pathname) || getQueryParam(url, 'M') !== 'JU') {
       return
     }
 
-    return readParamTarget(url, 'JUR')
+    return readParamTarget(url, 'JUR', options)
   },
 })

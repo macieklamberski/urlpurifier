@@ -8,12 +8,12 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapFortimail = createUnwrapper({
   anyHost: true,
   lastSegment: 'fmlurlsvc',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/fmlurlsvc/') || !hasQueryParam(url, 'fewReq')) {
       return
     }
 
-    const target = readParamTarget(url, 'url')
+    const target = readParamTarget(url, 'url', options)
 
     if (!target || !isHttpUrl(target)) {
       return

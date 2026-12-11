@@ -1,4 +1,5 @@
 import { isAnyOf, parseUrl } from 'trousse'
+import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const servicePathRegex = /^\/add_to\/[^/]+$/i
@@ -6,8 +7,8 @@ const menuPaths = ['/share', '/share_save']
 
 // The target of a share menu page, read from `?linkurl=` or, as the share button writes it, from
 // `#url=`, which the page's script reads and the server never sees.
-const getMenuTarget = (url: URL): string | undefined => {
-  const target = readParamTarget(url, 'linkurl')
+const getMenuTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
+  const target = readParamTarget(url, 'linkurl', options)
 
   if (target) {
     return target
@@ -15,7 +16,7 @@ const getMenuTarget = (url: URL): string | undefined => {
 
   const fragment = parseUrl(`?${url.hash.slice(1)}`, url)
 
-  return fragment && readParamTarget(fragment, 'url')
+  return fragment && readParamTarget(fragment, 'url', options)
 }
 
 // AddToAny share links (addtoany.com/add_to/<service>?linkurl=<page>, /email?linkurl=, which
@@ -24,13 +25,13 @@ const getMenuTarget = (url: URL): string | undefined => {
 export const unwrapAddToAny = createUnwrapper({
   hosts: 'addtoany.com',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (servicePathRegex.test(url.pathname) || isAnyOf(url.pathname, '/email')) {
-      return readParamTarget(url, 'linkurl')
+      return readParamTarget(url, 'linkurl', options)
     }
 
     if (isAnyOf(url.pathname, menuPaths)) {
-      return getMenuTarget(url)
+      return getMenuTarget(url, options)
     }
   },
 })

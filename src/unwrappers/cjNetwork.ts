@@ -37,7 +37,7 @@ const extractUrlParam = createQueryUnwrapper({
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapCjNetwork = createUnwrapper({
   hosts,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = deepLinkPathRegex.exec(url.pathname)
 
     if (!match?.groups) {
@@ -45,7 +45,7 @@ export const unwrapCjNetwork = createUnwrapper({
         return
       }
 
-      return extractUrlParam(url)
+      return extractUrlParam(url, options)
     }
 
     const { fragment, scheme, target } = match.groups

@@ -47,10 +47,13 @@ export type { PathUnwrapperConfig } from './pathTarget.js'
 export { createPathUnwrapper } from './pathTarget.js'
 export type {
   PurifyUrlOptions,
+  RepairUrlFn,
   TrackingEntry,
   TrackingParam,
   TrackingValueTest,
+  UnwrapUrlOptions,
   UrlUnwrapper,
+  UrlUnwrapperOptions,
 } from './types.js'
 export { unwrap2performant } from './unwrappers/2performant.js'
 export { unwrap4pda } from './unwrappers/4pda.js'

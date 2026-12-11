@@ -14,13 +14,13 @@ const browsePathRegex = new RegExp(`^/en-US/wa/browse/${uuidPattern}$`, 'i')
 export const unwrapPagefreezer = createUnwrapper({
   subdomains: 'pagefreezer.com',
   match: /^(?:public\d+|us)\.pagefreezer\.com$/,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isFoldedHostOf(url, 'us.pagefreezer.com')) {
       if (!browsePathRegex.test(url.pathname)) {
         return
       }
 
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
     const match = publicPathRegex.exec(url.pathname)

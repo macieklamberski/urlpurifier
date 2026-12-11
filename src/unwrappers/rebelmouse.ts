@@ -1,4 +1,5 @@
 import { encodePathSegment, getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
+import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const playerPath = '/res/scraper/embed/'
@@ -8,8 +9,8 @@ const digitsRegex = /^\d+$/
 
 // The frame writes `jwplayer_video_url` into a script tag on the publisher's own host. It names
 // the script with or without its scheme, and a path alone would name the publisher's own script.
-const readScriptTarget = (url: URL): string | undefined => {
-  const target = readParamTarget(url, 'jwplayer_video_url')
+const readScriptTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
+  const target = readParamTarget(url, 'jwplayer_video_url', options)
 
   if (!target || !isHttpUrl(target.startsWith('//') ? `https:${target}` : target)) {
     return
@@ -18,12 +19,12 @@ const readScriptTarget = (url: URL): string | undefined => {
   return target
 }
 
-const readPlayerTarget = (url: URL): string | undefined => {
+const readPlayerTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
   if (getQueryParam(url, 'jwplayer_video_url')) {
-    return readScriptTarget(url)
+    return readScriptTarget(url, options)
   }
 
-  const target = readParamTarget(url, 'video_url')
+  const target = readParamTarget(url, 'video_url', options)
 
   if (!target || !isHttpUrl(target)) {
     return
@@ -55,9 +56,9 @@ const readTweetTarget = (url: URL): string | undefined => {
 export const unwrapRebelmouse = createUnwrapper({
   anyHost: true,
   lastSegment: ['embed', 'twitter_embed'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isAnyOf(url.pathname, playerPath)) {
-      return readPlayerTarget(url)
+      return readPlayerTarget(url, options)
     }
 
     if (isAnyOf(url.pathname, tweetPath)) {

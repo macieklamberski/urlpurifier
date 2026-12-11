@@ -28,12 +28,12 @@ const readTarget: UrlUnwrapper = (url) => {
 
 const extractDocument = createUnwrapper({
   domains,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!startsWithAnyOf(url.pathname, '/c/')) {
       return
     }
 
-    return readTarget(url)
+    return readTarget(url, options)
   },
 })
 
@@ -45,7 +45,7 @@ const extractDocument = createUnwrapper({
 export const unwrapAmpCache = createUnwrapper({
   domains,
   ignoreLinkFragment: true, // The `/c/` document takes it through `extractDocument`
-  unwrap: (url) => {
-    return extractDocument(url) ?? readTarget(url)
+  unwrap: (url, options) => {
+    return extractDocument(url, options) ?? readTarget(url, options)
   },
 })

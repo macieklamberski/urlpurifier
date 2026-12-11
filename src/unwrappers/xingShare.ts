@@ -12,9 +12,9 @@ const appPathRegex = /^\/app\/user\/?$/i
 export const unwrapXingShare = createUnwrapper({
   hosts: 'xing.com',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (isAnyOf(url.pathname, sharePathRegex)) {
-      return readParamTarget(url, 'url')
+      return readParamTarget(url, 'url', options)
     }
 
     if (!isAnyOf(url.pathname, appPathRegex)) {
@@ -29,6 +29,6 @@ export const unwrapXingShare = createUnwrapper({
       return
     }
 
-    return readParamTarget(query, 'url')
+    return readParamTarget(query, 'url', options)
   },
 })

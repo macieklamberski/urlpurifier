@@ -7,12 +7,12 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapHasoffers = createUnwrapper({
   anyHost: true,
   lastSegment: 'aff_c',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/aff_c') || !hasQueryParam(url, 'offer_id')) {
       return
     }
 
-    const target = readParamTarget(url, 'url')
+    const target = readParamTarget(url, 'url', options)
 
     if (!target || !isHttpUrl(target)) {
       return

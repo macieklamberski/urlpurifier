@@ -7,7 +7,7 @@ import { createUnwrapper, readParamTarget } from '../utils.js'
 export const unwrapAntennaPod = createUnwrapper({
   hosts: 'antennapod.org',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const segments = getPathSegments(url)
     const [locale] = segments
     // A locale copy of the page, such as /fr/ or /pt-br/, runs the same script.
@@ -18,6 +18,6 @@ export const unwrapAntennaPod = createUnwrapper({
       return
     }
 
-    return readParamTarget(url, 'url')
+    return readParamTarget(url, 'url', options)
   },
 })

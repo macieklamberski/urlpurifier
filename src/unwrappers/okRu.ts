@@ -17,14 +17,14 @@ const extractOutLinkWarningTarget = createQueryUnwrapper({
 // page (m.ok.ru/dk?st.cmd=outLinkWarning&st.rfn=<target>), also on odnoklassniki.ru.
 export const unwrapOkRu = createUnwrapper({
   hosts: ['ok.ru', 'odnoklassniki.ru', 'm.ok.ru', 'm.odnoklassniki.ru'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     // `/dk` serves every OK.ru action, such as the `addShare` share intent, so the command decides.
     if (getQueryParam(url, 'cmd') === 'logExternal') {
-      return extractLogExternalLink(url)
+      return extractLogExternalLink(url, options)
     }
 
     if (getQueryParam(url, 'st.cmd') === 'outLinkWarning') {
-      return extractOutLinkWarningTarget(url)
+      return extractOutLinkWarningTarget(url, options)
     }
   },
 })

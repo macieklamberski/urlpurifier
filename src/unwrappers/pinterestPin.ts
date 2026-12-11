@@ -10,12 +10,12 @@ const pathRegex = /^\/pin\/create\/(?:button|link|extension|bookmarklet|scraped)
 export const unwrapPinterestPin = createUnwrapper({
   brands: 'pinterest',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, pathRegex)) {
       return
     }
 
     // The `media=` beside it is the image to pin and `description=` is the pin's text.
-    return readParamTarget(url, 'url')
+    return readParamTarget(url, 'url', options)
   },
 })

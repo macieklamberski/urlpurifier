@@ -29,12 +29,12 @@ const readFeedPath: UrlUnwrapper = (url) => {
 // A raw feed's fragment lands in the link's own `hash`.
 const extractRawFeedPath = createUnwrapper({
   hosts,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!rawFeedPathRegex.test(url.pathname)) {
       return
     }
 
-    return readFeedPath(url)
+    return readFeedPath(url, options)
   },
 })
 
@@ -44,7 +44,9 @@ const extractRawFeedPath = createUnwrapper({
 export const unwrapInoreader = createUnwrapper({
   hosts,
   ignoreLinkFragment: true, // A raw feed takes it through `extractRawFeedPath`
-  unwrap: (url) => {
-    return extractRawFeedPath(url) ?? readFeedPath(url) ?? extractAddFeed(url)
+  unwrap: (url, options) => {
+    return (
+      extractRawFeedPath(url, options) ?? readFeedPath(url, options) ?? extractAddFeed(url, options)
+    )
   },
 })

@@ -18,7 +18,7 @@ const extractUlp = createQueryUnwrapper({
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapZanox = createUnwrapper({
   hosts,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/ppc/')) {
       return
     }
@@ -29,6 +29,6 @@ export const unwrapZanox = createUnwrapper({
       return bracketed.groups.target
     }
 
-    return extractUlp(url)
+    return extractUlp(url, options)
   },
 })

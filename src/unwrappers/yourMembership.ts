@@ -10,7 +10,7 @@ const ymlinkRegex = /^\d+$/
 export const unwrapYourMembership = createUnwrapper({
   anyHost: true,
   lastSegment: 'link.asp',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (
       !isAnyOf(url.pathname, '/link.asp') ||
       !ymlinkRegex.test(getQueryParam(url, 'ymlink') ?? '')
@@ -18,7 +18,7 @@ export const unwrapYourMembership = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'finalurl')
+    const target = readParamTarget(url, 'finalurl', options)
 
     if (target && isHttpUrl(target)) {
       return target
