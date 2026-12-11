@@ -16,6 +16,20 @@ describe('unwrapGoogle', () => {
     expect(unwrapGoogle(value)).toBe(expected)
   })
 
+  it('should extract target on a Google domain with a non-country ending', () => {
+    const value = new URL('https://www.google.cat/url?q=https%3A%2F%2Fexample.com%2Fpage')
+    const expected = 'https://example.com/page'
+
+    expect(unwrapGoogle(value)).toBe(expected)
+  })
+
+  it('should extract target on a Google domain with a two-label country ending', () => {
+    const value = new URL('https://www.google.it.ao/url?q=https%3A%2F%2Fexample.com%2Fpage')
+    const expected = 'https://example.com/page'
+
+    expect(unwrapGoogle(value)).toBe(expected)
+  })
+
   it('should prefer url param over q param', () => {
     const value = new URL(
       'https://www.google.com/url?url=https%3A%2F%2Freal.com&q=https%3A%2F%2Fwrong.com',

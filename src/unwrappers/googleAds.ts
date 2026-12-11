@@ -1,5 +1,4 @@
 import { createQueryUnwrapper } from '../utils.js'
-import { googleHostRegex } from './google.js'
 
 // Google Ads click redirect (google.<TLD>/aclk?adurl=<target>,
 // {google.<TLD>,googleads.g.doubleclick.net}/pagead/iclk?adurl=<target>,
@@ -13,7 +12,6 @@ export const unwrapGoogleAds = createQueryUnwrapper({
   shapes: [
     {
       brands: 'google',
-      match: googleHostRegex,
       path: ['/aclk', '/pagead/iclk'],
       params: 'adurl',
     },

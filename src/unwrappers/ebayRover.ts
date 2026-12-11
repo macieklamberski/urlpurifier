@@ -7,7 +7,7 @@ const roverPathRegex = /^\/rover\/\d+\/[\d-]+\/\d+$/i
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapEbayRover = createQueryUnwrapper({
   brands: 'ebay',
-  match: /^rover\.ebay\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)$/,
+  match: /^rover\.ebay\./,
   path: roverPathRegex,
   params: ['mpre', 'loc'],
 })

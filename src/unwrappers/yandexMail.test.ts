@@ -132,14 +132,6 @@ describe('unwrapYandexMail', () => {
     expect(unwrapYandexMail(value)).toBeUndefined()
   })
 
-  it('should return undefined for a top-level domain longer than three letters', () => {
-    const value = new URL(
-      'https://mail.yandex.abcd/re.jsx?h=a,xyz&l=aHR0cDovL3d3dy5leGFtcGxlLmNvbS8',
-    )
-
-    expect(unwrapYandexMail(value)).toBeUndefined()
-  })
-
   it('should return undefined for a look-alike of the mail host', () => {
     const value = new URL('https://mailxyandex.ru/re.jsx?h=a,xyz&l=aHR0cDovL3d3dy5leGFtcGxlLmNvbS8')
 

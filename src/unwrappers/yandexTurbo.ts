@@ -26,7 +26,7 @@ const extractTurboTarget = createQueryUnwrapper({
 export const unwrapYandexTurbo = createUnwrapper({
   brands: 'yandex',
   domains: 'turbopages.org',
-  match: /^(?:(?:www\.)?yandex\.(?:com\.tr|[a-z]{2,3})|(?:.+\.)?turbopages\.org)$/,
+  match: [/^(?:www\.)?yandex\./, /^(?:.+\.)?turbopages\.org$/],
   unwrap: (url) => {
     const turbopagesSubdomain = getSubdomain(url, 'turbopages.org')
     const isTurbopagesHost = turbopagesSubdomain !== undefined

@@ -1,4 +1,4 @@
-import { isAnyOf, isBrandDomainOf, isHostOrSubdomainOf } from 'trousse'
+import { isAnyOf } from 'trousse'
 import { readPathTarget } from '../pathTarget.js'
 import { createUnwrapper, readQueryTarget } from '../utils.js'
 
@@ -15,11 +15,6 @@ export const unwrapUcoz = createUnwrapper({
   brands: 'ucoz',
   domains,
   unwrap: (url) => {
-    // The brand key also takes a subdomain named ucoz on another site, `ucoz.example.com`.
-    if (!isBrandDomainOf(url, 'ucoz') && !isHostOrSubdomainOf(url, domains)) {
-      return
-    }
-
     if (isAnyOf(url.pathname, '/go')) {
       return readQueryTarget(url)
     }

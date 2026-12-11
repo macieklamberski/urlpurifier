@@ -1,4 +1,4 @@
-import { isAnyOf, isBrandDomainOf } from 'trousse'
+import { isAnyOf } from 'trousse'
 import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const pathRegex = /^\/pin\/create\/(?:button|link|extension|bookmarklet|scraped)\/?$/i
@@ -11,9 +11,7 @@ export const unwrapPinterestPin = createUnwrapper({
   brands: 'pinterest',
   ignoreLinkFragment: true,
   unwrap: (url) => {
-    // The brand key also takes a subdomain named pinterest on another site, such as
-    // `pinterest.example.com`.
-    if (!isBrandDomainOf(url, 'pinterest') || !isAnyOf(url.pathname, pathRegex)) {
+    if (!isAnyOf(url.pathname, pathRegex)) {
       return
     }
 

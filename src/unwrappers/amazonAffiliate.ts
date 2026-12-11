@@ -17,8 +17,10 @@ const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
 export const unwrapAmazonAffiliate = createUnwrapper({
   brands: 'amazon',
   subdomains: 'amazon-adsystem.com',
-  match:
-    /^(?:(?:www|smile|affiliate-program)\.amazon\.(?:com?\.)?[a-z]{2,3}|aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/,
+  match: [
+    /^(?:www|smile|affiliate-program)\.amazon\./,
+    /^(?:aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/,
+  ],
   unwrap: (url) => {
     if (startsWithAnyOf(url.hostname, storeSubdomains)) {
       let target: string | undefined
