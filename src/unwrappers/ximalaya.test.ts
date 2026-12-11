@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'bun:test'
+import { repairUrl } from 'trousse'
+import type { RepairUrlFn } from '../types.js'
 import { unwrapXimalaya } from './ximalaya.js'
+
+const defangedDotRegex = /\[\.\]/g
 
 describe('unwrapXimalaya', () => {
   it('should extract the target', () => {
@@ -45,12 +49,36 @@ describe('unwrapXimalaya', () => {
     expect(unwrapXimalaya(value)).toBeUndefined()
   })
 
-  it('should return undefined for a target that is not a url', () => {
+  it('should extract a target without a scheme', () => {
     const value = new URL(
       'https://jt.ximalaya.com//GKwRIJEHdJdaAK_G9QHh-p5O.m4a?channel=rss&jt=audio.xmcdn.com/episode.m4a',
     )
+    const expected = 'audio.xmcdn.com/episode.m4a'
 
-    expect(unwrapXimalaya(value)).toBeUndefined()
+    expect(unwrapXimalaya(value)).toBe(expected)
+  })
+
+  it('should check the host of the target the caller repairs', () => {
+    const repairUrlFn: RepairUrlFn = (url, base) => {
+      return repairUrl(url.replaceAll(defangedDotRegex, '.'), base)
+    }
+    const value = new URL(
+      'https://jt.ximalaya.com//GKwRIJEHdJdaAK_G9QHh-p5O.m4a?channel=rss&jt=https://audio[.]xmcdn[.]com/episode.m4a',
+    )
+    const expected = 'https://audio[.]xmcdn[.]com/episode.m4a'
+
+    expect(unwrapXimalaya(value, { repairUrlFn })).toBe(expected)
+  })
+
+  it('should return undefined for a target the caller repairs outside xmcdn.com', () => {
+    const repairUrlFn: RepairUrlFn = (url, base) => {
+      return repairUrl(url.replaceAll(defangedDotRegex, '.'), base)
+    }
+    const value = new URL(
+      'https://jt.ximalaya.com//GKwRIJEHdJdaAK_G9QHh-p5O.m4a?channel=rss&jt=https://example[.]com/episode.m4a',
+    )
+
+    expect(unwrapXimalaya(value, { repairUrlFn })).toBeUndefined()
   })
 
   it('should return undefined when the target is missing', () => {
