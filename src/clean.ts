@@ -565,10 +565,13 @@ const isUnwrapperList = (
 
 // Apply unwrappers in order and return the first extracted target URL that survives cleaning,
 // serialized as in purifyUrl, or undefined when none match or the input cannot be parsed.
-export const unwrapUrl = (
+export function unwrapUrl(url: string, options?: UnwrapUrlOptions): string | undefined
+/** @deprecated Pass the list as `{ unwrappers }` instead. */
+export function unwrapUrl(url: string, unwrappers: ReadonlyArray<UrlUnwrapper>): string | undefined
+export function unwrapUrl(
   url: string,
   unwrappersOrOptions?: ReadonlyArray<UrlUnwrapper> | UnwrapUrlOptions,
-): string | undefined => {
+): string | undefined {
   const options = isUnwrapperList(unwrappersOrOptions)
     ? { unwrappers: unwrappersOrOptions }
     : unwrappersOrOptions

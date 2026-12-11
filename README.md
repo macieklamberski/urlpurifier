@@ -133,7 +133,7 @@ unwrapUrl(url, {
 })
 ```
 
-The second argument also takes the unwrapper list alone, as `unwrapUrl(url, unwrappers)`.
+The second argument still takes the unwrapper list alone, as `unwrapUrl(url, unwrappers)`. That form is deprecated: pass `{ unwrappers }`. It is removed in 4.0.0.
 
 An unwrapper list that arrives a second time is indexed by host and cached per array, so a url runs only the unwrappers that can match its host. To change a list, pass a new array.
 
