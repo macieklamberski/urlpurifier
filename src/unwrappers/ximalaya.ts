@@ -1,5 +1,6 @@
 import { parseUrl } from 'trousse'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { repairTarget } from '../utils/targets.js'
 
 const filePathRegex = /^\/\/[^/]+$/
 const targetHostRegex = /\.xmcdn\.com$/
@@ -28,7 +29,7 @@ export const unwrapXimalaya = createUnwrapper({
 
     // The prefix forwards only to Ximalaya's own audio hosts and answers 200 with no redirect for
     // any other target.
-    const targetHost = parseUrl(target)?.hostname
+    const targetHost = parseUrl(repairTarget(target, undefined, options.repairUrlFn))?.hostname
 
     if (targetHost && targetHostRegex.test(targetHost)) {
       return target
