@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Naver outbound link redirect (cc.loginfra.com/cc?u=<target>) and search result click
 // (search.naver.com/p/crd/rd?u=<target>, also on m.search.naver.com). Naver is a major Korean

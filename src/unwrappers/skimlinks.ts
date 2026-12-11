@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Skimlinks affiliate redirect (go.skimresources.com/?url=<target>,
 // go.skimlinks.com/?url=<target>), also on the publisher host go.nypost.com.

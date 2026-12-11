@@ -1,4 +1,4 @@
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
 
 const hostRegex = /^ci\d+\.googleusercontent\.com$/
 const pathRegex = /^\/(?:proxy|meips)\/[^/]+$/i

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // AffiliateFuture affiliate click (scripts.affiliatefuture.com/AFClick.asp?affiliateID=<id>&
 // merchantID=<id>&url=<target>).

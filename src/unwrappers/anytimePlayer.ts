@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Anytime Player subscribe button (anytimeplayer.app/subscribe?url=<feed>, also /subscribe.html).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.

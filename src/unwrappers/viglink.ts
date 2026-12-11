@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // VigLink affiliate redirect (redirect.viglink.com/?u=<target> or ?out=<target>) and click api
 // (api.viglink.com/api/click?out=<target>, also on apicdn.viglink.com and, through the LinkWithin

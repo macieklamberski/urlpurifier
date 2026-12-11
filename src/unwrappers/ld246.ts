@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // LianDi community outbound link redirect (ld246.com/forward?goto=<target>), also on link.ld246.com
 // and the old hacpai.com and link.hacpai.com.

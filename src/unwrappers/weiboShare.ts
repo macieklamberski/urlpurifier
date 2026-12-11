@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Weibo share (service.weibo.com/share/share.php?url=<target>, on service.weibo.com and
 // v.t.sina.com.cn). title= is the message text and pic= an image, so neither is read.

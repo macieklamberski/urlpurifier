@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Yet Another Mail Merge click tracker (<sender>-dot-yamm-track.appspot.com/Redirect?link=<target>,
 // also the bare yamm-track.appspot.com). App Engine routes every `<label>-dot-` host to the same

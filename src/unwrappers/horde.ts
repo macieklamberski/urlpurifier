@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // The install directory, such as /horde/ or /hwebmail/, or none. Horde 3 serves util/go.php too.
 const pathRegex = /^(?:\/[a-z0-9]+)?\/(?:services|util)\/go\.php$/i

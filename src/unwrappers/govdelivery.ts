@@ -1,5 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { createUnwrapper, decodeEncodedScheme } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { decodeEncodedScheme } from '../utils/targets.js'
 
 // The target is written unencoded after the first marker, so its own query, and any later `&&&`,
 // belong to it. Without type=click the same path serves the open-tracking pixel.

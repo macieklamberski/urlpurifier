@@ -1,5 +1,5 @@
 import { decodeBase64 } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // XenGenTr external link redirect add-on for XenForo, on each forum's own host
 // (<host>/yonlendirme?to=<base64>). The to param is a base64-encoded target URL.

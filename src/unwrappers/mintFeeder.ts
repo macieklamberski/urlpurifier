@@ -1,5 +1,6 @@
 import { getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // Feeder pepper of the self-hosted Mint stats package, which counts clicks from a site's feed on
 // its own host (<host>/feeder/?FeederAction=clicked&feed=<name>&seed=<target>). The exact path, the

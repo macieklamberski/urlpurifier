@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Dyn email click tracker (link.email.dynect.net/link.php?DynEngagement=true&...&R=<target>, also
 // on icm-tracking.meltwater.com).

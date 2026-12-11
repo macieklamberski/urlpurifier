@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // WordPress.com email click tracker (public-api.wordpress.com/bar/?redirect_to=<target>).
 // Opt-in: unwrapping removes the sender's click count. The host is matched exactly, as

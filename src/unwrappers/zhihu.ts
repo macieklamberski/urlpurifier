@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Zhihu external redirect (link.zhihu.com/?target=<target>).
 export const unwrapZhihu = createQueryUnwrapper({

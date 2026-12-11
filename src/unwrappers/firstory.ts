@@ -1,5 +1,6 @@
-import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { readParamTarget, readPathTarget } from '../utils/targets.js'
 
 const trackPrefixRegex = /^\/track\/[^/]+\/[^/]+\//i
 const playPathRegex = /^\/play\.[a-z0-9]+$/i

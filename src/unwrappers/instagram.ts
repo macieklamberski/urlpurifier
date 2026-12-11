@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Instagram outbound link shim (l.instagram.com/?u=<target>, also lm.instagram.com).
 export const unwrapInstagram = createQueryUnwrapper({

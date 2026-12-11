@@ -1,6 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 // The first segment is the language pair plus an optional session token. A target with no
 // scheme segment is http.

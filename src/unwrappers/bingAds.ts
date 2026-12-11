@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 import { hosts as bingHosts } from './bing.js'
 
 // Bing Ads click redirect (www.bing.com/{aclk,aclick}?u=<base64 of the percent-encoded target>).

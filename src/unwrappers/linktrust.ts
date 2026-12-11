@@ -1,5 +1,6 @@
 import { hasQueryParam, isAnyOf, isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const params = ['url', 'u', 'nonencodedurl']
 

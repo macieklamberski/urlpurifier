@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Google redirect (google.<TLD>/url?url=<target> or google.<TLD>/url?q=<target>).
 export const unwrapGoogle = createQueryUnwrapper({

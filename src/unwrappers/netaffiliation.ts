@@ -1,5 +1,6 @@
 import { isHttpUrl } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // The query opens with the click id as a bare key, such as `?P5139555780512191&redir=`.
 const merchantQueryRegex = /^\?P[0-9A-F]{13,16}&/i

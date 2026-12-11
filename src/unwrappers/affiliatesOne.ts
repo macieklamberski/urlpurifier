@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const pathRegex = /^\/track\/clicks\/\d+\/c627c2b[0-9a-f]+$/i
 

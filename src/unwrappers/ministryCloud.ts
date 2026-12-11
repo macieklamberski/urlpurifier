@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The segment after r/ is a base64 JSON id naming the site, sermon and media file.
 const mediaPrefixRegex = /^\/r\/[^/]+\//i

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Adjust deep-link tracker (app.adjust.com/<token>?redirect=<target>, also redirect_windows and
 // fallback, on app.adjust.net.in too). A param can hold the app's own scheme, `myapp://`, which

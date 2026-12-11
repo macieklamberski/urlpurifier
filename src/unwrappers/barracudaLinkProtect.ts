@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Barracuda Email Protection link rewriting (linkprotect.cudasvc.com/url?a=<target>).
 // Opt-in: unwrapping skips the gateway's click-time check of the target.

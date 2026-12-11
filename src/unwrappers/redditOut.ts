@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const outPathRegex = /^\/(?:t\d_[a-z0-9]+)?$/i
 

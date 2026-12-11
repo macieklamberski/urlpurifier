@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // bol.com partner program click (partner.bol.com/click/click?t=url&url=<target>, also on
 // partnerprogramma.bol.com and tracking.bol.com).

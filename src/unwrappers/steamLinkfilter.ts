@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Steam outbound link filter (steamcommunity.com/linkfilter/?url=<target> or ?u=<target>).
 export const unwrapSteamLinkfilter = createQueryUnwrapper({

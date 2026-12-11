@@ -1,5 +1,6 @@
-import { resolveArchivedTarget } from '../pathTarget.js'
-import { createUnwrapper, isFoldedHostOf } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { resolveArchivedTarget } from '../utils/targets.js'
 
 // Legacy replay on wayback.vefsafn.is: a 14-digit timestamp after the wayback prefix.
 const waybackPathRegex = /^\/wayback\/\d{14}\/(?<target>.+)$/i

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { purifyUrl } from '../clean.js'
-import { unwrapperHosts } from '../utils.js'
+import { unwrapperHosts } from '../utils/factories.js'
 import { unwrapDerefMail } from './derefMail.js'
 
 const unclaimedLightmailerPaths: Array<string> = [

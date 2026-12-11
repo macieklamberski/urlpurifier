@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Topsec email link scanner (scanner.topsec.com/?d=<n>&r=<mode>&u=<target>&t=<signature>).
 // Opt-in: unwrapping skips the gateway's click-time check of the target.

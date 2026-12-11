@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Glue Up association CRM email click tracker
 // (<organization>.glueup.com/track/rd?tracking_id=<id>&redirect_url=<target>&ts=<n>&ps=<signature>).

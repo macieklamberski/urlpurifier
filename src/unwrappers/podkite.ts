@@ -1,6 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readPathTarget } from '../utils/targets.js'
 
 const schemePrefixRegex = /^\/(?<scheme>https?)\/[^/]+\//i
 

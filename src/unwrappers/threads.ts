@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Threads outbound link shim (l.threads.com or l.threads.net with ?u=<target>).
 export const unwrapThreads = createQueryUnwrapper({

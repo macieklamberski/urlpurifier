@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // SalesforceIQ sales email click tracker
 // (app.salesforceiq.com/r?target=<id>&t=<token>&url=<target>, also app-frankfurt.salesforceiq.com).

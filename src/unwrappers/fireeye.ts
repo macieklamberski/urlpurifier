@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // FireEye email link protection (protect2.fireeye.com/v1/url?u=<target> or /url?u=<target>).
 // Opt-in: unwrapping skips the gateway's click-time check of the target.

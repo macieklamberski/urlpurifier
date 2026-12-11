@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // My AOL feeds subscribe button (feeds.my.aol.com/add.jsp?url=<feed>).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.

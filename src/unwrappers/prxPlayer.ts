@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // PRX Play podcast player and its embed (play.prx.org/listen?ge=<episode guid>&uf=<feed>, also /e).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.

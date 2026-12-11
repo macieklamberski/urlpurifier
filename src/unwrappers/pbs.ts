@@ -1,5 +1,5 @@
-import { createPathUnwrapper } from '../pathTarget.js'
-import { encodedSchemePattern } from '../utils.js'
+import { createPathUnwrapper } from '../utils/factories.js'
+import { encodedSchemePattern } from '../utils/patterns.js'
 
 // PBS resolves a target without a scheme as a path on www.pbs.org.
 const redirPrefixRegex = new RegExp(

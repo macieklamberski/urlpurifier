@@ -1,5 +1,5 @@
 import { getQueryParam } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 const extractLogExternalLink = createQueryUnwrapper({
   hosts: ['ok.ru', 'odnoklassniki.ru'],

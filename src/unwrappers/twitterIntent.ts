@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const pathRegex = /^\/(?:intent\/(?:tweet|post)|share)\/?$/i
 

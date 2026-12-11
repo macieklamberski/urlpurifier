@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Storify click counter on links in embedded stories
 // (stats.storify.com/record/click?sid=<story id>&redirect=<target>). Storify closed in 2018, and

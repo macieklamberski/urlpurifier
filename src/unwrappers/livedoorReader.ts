@@ -1,6 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { createPathUnwrapper } from '../pathTarget.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createPathUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const hosts = 'reader.livedoor.com'
 

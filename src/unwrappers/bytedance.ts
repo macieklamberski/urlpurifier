@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // ByteDance outbound link redirect (link.wtturl.cn/?target=<target>&scene=im&aid=<app id>), also on
 // the overseas host sg-link.byteoversea.com.

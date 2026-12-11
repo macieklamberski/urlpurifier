@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Google Ads click redirect (google.<TLD>/aclk?adurl=<target>,
 // {google.<TLD>,googleads.g.doubleclick.net}/pagead/iclk?adurl=<target>,

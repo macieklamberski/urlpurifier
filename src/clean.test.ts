@@ -14,7 +14,7 @@ import {
   createUnwrapper,
   unwrapperHosts,
   unwrapperSegments,
-} from './utils.js'
+} from './utils/factories.js'
 
 const defangedSchemeRegex = /^hxxps:/i
 

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Smart AdServer, now Equativ, ad click
 // (<host>.smartadserver.com/click?imgid=<id>&insid=<id>&go=<target>).

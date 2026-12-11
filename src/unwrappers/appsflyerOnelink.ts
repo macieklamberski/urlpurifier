@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // A OneLink is /<template id> or /<template id>/<short link id>.
 const pathRegex = /^\/[A-Za-z0-9]+(?:\/[A-Za-z0-9]+)?$/

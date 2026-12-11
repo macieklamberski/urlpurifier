@@ -1,5 +1,5 @@
 import { decodeBase64Url, isString, parseJson } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const decodeKey = (key: string): string | undefined => {
   const target = parseJson<{ url?: unknown }>(decodeBase64Url(key))?.url

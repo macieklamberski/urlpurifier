@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Adrecord affiliate click (click.adrecord.com/?c=<id>&p=<id>&url=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

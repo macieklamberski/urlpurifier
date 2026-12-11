@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Evernote outbound link redirect (www.evernote.com/OutboundRedirect.action?dest=<target>).
 export const unwrapEvernote = createQueryUnwrapper({

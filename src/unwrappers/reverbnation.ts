@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const paths = ['/fan_reach/pt', '/c/fan_reach/pt', '/controller/fan_reach/pt']
 

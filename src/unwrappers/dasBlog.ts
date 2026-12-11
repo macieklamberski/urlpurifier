@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // The click-through counter at the blog root or under one blog folder.
 const pathRegex = /^(?:\/[^/]+)?\/ct\.ashx$/i

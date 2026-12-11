@@ -1,6 +1,7 @@
 import { decodeBase64UrlBinary } from 'trousse'
-import { decodePathTarget } from '../pathTarget.js'
-import { base64UrlCharPattern, createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { base64UrlCharPattern } from '../utils/patterns.js'
+import { decodePathTarget } from '../utils/targets.js'
 
 const articleIdRegex = new RegExp(
   `^/(?:__i/rss/rd/|rss/)?articles/(?<id>${base64UrlCharPattern}+)$`,

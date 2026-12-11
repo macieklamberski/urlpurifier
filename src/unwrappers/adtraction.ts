@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Adtraction affiliate click (track.adtraction.com/t/t?a=<id>&as=<id>&url=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

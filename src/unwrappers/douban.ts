@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Douban external link redirect (www.douban.com/link2/?url=<target>, also on book.douban.com and
 // dongxi.douban.com).

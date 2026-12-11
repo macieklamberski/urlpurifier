@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // arXiv outbound link redirect on abstract pages (arxiv.org/ct?url=<target>&v=<checksum>).
 export const unwrapArxiv = createQueryUnwrapper({

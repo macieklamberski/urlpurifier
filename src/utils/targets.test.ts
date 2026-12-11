@@ -1,0 +1,247 @@
+import { describe, expect, it } from 'bun:test'
+import { decodeBase64 } from 'trousse'
+import {
+  decodePathTarget,
+  readDecodedParamTarget,
+  readParamTarget,
+  repairTarget,
+  resolvePathTarget,
+} from './targets.js'
+
+const junkHostTargets = [
+  '%20www.example.com/ep.mp3',
+  '.www.example.com/ep.mp3',
+  'www.example.com:/ep.mp3',
+]
+
+const nonUrlTargets = [
+  '/local/page',
+  'Example News Today',
+  'mailto:jobs@example.com',
+  'myapp://open',
+  'com.example.app://open/post',
+  '2024/https://example.com/page',
+  '05.10.2025:',
+  'D:\\zyfiles\\x\\2000C0JK.txt',
+  '.l.WwRzQ--~D',
+  'https://example.com@example.net/',
+]
+
+describe('repairTarget', () => {
+  it.each(junkHostTargets)('should repair %s behind https', (value) => {
+    const expected = 'https://www.example.com/ep.mp3'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
+  it('should read a title written as a dotted host with a colon as a url', () => {
+    const value = 'P.L.Travers:'
+    const expected = 'https://p.l.travers/'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
+  it('should resolve a path target against the base', () => {
+    const value = '/media/photo.png'
+    const expected = 'https://example.com/media/photo.png'
+
+    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should keep the host of a target written behind a slash beside a base', () => {
+    const value = '/https://www.example.org/post'
+    const expected = 'https://www.example.org/post'
+
+    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should read a target with no scheme as a host beside a base', () => {
+    const value = 'www.example.org/post'
+    const expected = 'https://www.example.org/post'
+
+    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should return undefined for a path target without a base', () => {
+    expect(repairTarget('/media/photo.png')).toBeUndefined()
+  })
+
+  it('should repair a chain of escaped ampersands', () => {
+    const value =
+      'https://play.example.com/store/apps/details?id=com.example.game&amp;amp;amp;hl=fr'
+    const expected = 'https://play.example.com/store/apps/details?id=com.example.game&hl=fr'
+
+    expect(repairTarget(value)).toBe(expected)
+  })
+
+  it.each(nonUrlTargets)('should return undefined for %s', (value) => {
+    expect(repairTarget(value)).toBeUndefined()
+  })
+})
+
+describe('readParamTarget', () => {
+  it('should read a raw plus in an encoded target as a space by default', () => {
+    const value = new URL('https://share.example.com/?url=https%3A%2F%2Fwww.example.com%2Fa+b')
+    const expected = 'https://www.example.com/a b'
+
+    expect(readParamTarget(value, 'url', {})).toBe(expected)
+  })
+
+  it('should keep a raw plus in an encoded target with plus set to keep', () => {
+    const value = new URL('https://share.example.com/?url=https%3A%2F%2Fwww.example.com%2Fa+b')
+    const expected = 'https://www.example.com/a+b'
+
+    expect(readParamTarget(value, 'url', { plus: 'keep' })).toBe(expected)
+  })
+
+  it('should read a raw plus in an unencoded target as a space with plus set to space', () => {
+    const value = new URL('https://share.example.com/?url=https://www.example.com/a+b')
+    const expected = 'https://www.example.com/a b'
+
+    expect(readParamTarget(value, 'url', { plus: 'space' })).toBe(expected)
+  })
+
+  it('should return undefined for a relative value', () => {
+    const value = new URL('https://share.example.com/?url=/local/page')
+
+    expect(readParamTarget(value, 'url', {})).toBeUndefined()
+  })
+
+  it('should return undefined for a value in another scheme', () => {
+    const value = new URL('https://share.example.com/?url=myapp://open')
+
+    expect(readParamTarget(value, 'url', {})).toBeUndefined()
+  })
+
+  it('should drop the link fragment', () => {
+    const value = new URL('https://share.example.com/?url=https://www.example.com/episode&t=#195')
+    const expected = 'https://www.example.com/episode'
+
+    expect(readParamTarget(value, 'url', {})).toBe(expected)
+  })
+})
+
+describe('readDecodedParamTarget', () => {
+  it('should return the target a base64 value holds', () => {
+    const value = new URL('https://click.example.com/?u=aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcG9zdA')
+    const expected = 'https://www.example.com/post'
+
+    expect(readDecodedParamTarget(value, 'u', decodeBase64, {})).toBe(expected)
+  })
+
+  it('should return undefined for a relative value that decodes to junk', () => {
+    const value = new URL('https://click.example.com/?u=/local/page')
+
+    expect(readDecodedParamTarget(value, 'u', decodeBase64, {})).toBeUndefined()
+  })
+})
+
+describe('decodePathTarget', () => {
+  it('should decode a target whose scheme is percent-encoded', () => {
+    const value = 'https%3A%2F%2Fexample.com%2Fa%2520b.mp3'
+    const expected = 'https://example.com/a%20b.mp3'
+
+    expect(decodePathTarget(value)).toBe(expected)
+  })
+
+  it('should decode a target whose scheme is percent-encoded twice', () => {
+    const value = 'https%253A%252F%252Fexample.com%252Fa.mp3'
+    const expected = 'https://example.com/a.mp3'
+
+    expect(decodePathTarget(value)).toBe(expected)
+  })
+
+  it('should decode a target whose slashes are percent-encoded after a raw colon', () => {
+    const value = 'https:%2F%2Fexample.com%2Fnews'
+    const expected = 'https://example.com/news'
+
+    expect(decodePathTarget(value)).toBe(expected)
+  })
+
+  it('should decode a target whose slashes are percent-encoded twice after a raw colon', () => {
+    const value = 'https:%252F%252Fexample.com%252Fnews'
+    const expected = 'https://example.com/news'
+
+    expect(decodePathTarget(value)).toBe(expected)
+  })
+
+  it('should decode a target whose colon alone is percent-encoded', () => {
+    const value = 'http%3A//example.com/a%20b'
+    const expected = 'http://example.com/a b'
+
+    expect(decodePathTarget(value)).toBe(expected)
+  })
+
+  it('should keep a raw target with a scheme as written', () => {
+    const value = 'https://example.com/a%20b.mp3'
+    const expected = 'https://example.com/a%20b.mp3'
+
+    expect(decodePathTarget(value)).toBe(expected)
+  })
+
+  it('should keep a raw target without a scheme as written', () => {
+    const value = 'example.com/a%2Fb.mp3'
+    const expected = 'example.com/a%2Fb.mp3'
+
+    expect(decodePathTarget(value)).toBe(expected)
+  })
+})
+
+describe('resolvePathTarget', () => {
+  it('should keep the query of the link after a raw target', () => {
+    const value = new URL('https://wrapper.example.com/r/https://example.com/post?id=7')
+    const target = 'https://example.com/post'
+    const expected = 'https://example.com/post?id=7'
+
+    expect(resolvePathTarget(value, target)).toBe(expected)
+  })
+
+  it('should drop the query of the link after an encoded target', () => {
+    const value = new URL('https://wrapper.example.com/r/https%3A%2F%2Fexample.com%2Fpost?w=640')
+    const target = 'https%3A%2F%2Fexample.com%2Fpost'
+    const expected = 'https://example.com/post'
+
+    expect(resolvePathTarget(value, target)).toBe(expected)
+  })
+
+  it('should drop the query of the link after a target encoded twice', () => {
+    const value = new URL(
+      'https://wrapper.example.com/r/https%253A%252F%252Fexample.com%252Fpost?w=640',
+    )
+    const target = 'https%253A%252F%252Fexample.com%252Fpost'
+    const expected = 'https://example.com/post'
+
+    expect(resolvePathTarget(value, target)).toBe(expected)
+  })
+
+  it('should keep the query of the link after a target with its colon alone encoded', () => {
+    const value = new URL('https://wrapper.example.com/r/https%3A//example.com/post?id=7')
+    const target = 'https%3A//example.com/post'
+    const expected = 'https://example.com/post?id=7'
+
+    expect(resolvePathTarget(value, target)).toBe(expected)
+  })
+
+  it('should give a target without a scheme the scheme passed', () => {
+    const value = new URL('https://wrapper.example.com/r/example.com/post')
+    const target = 'example.com/post'
+    const expected = 'http://example.com/post'
+
+    expect(resolvePathTarget(value, target, 'http')).toBe(expected)
+  })
+
+  it('should keep the scheme of a decoded target over the scheme passed', () => {
+    const value = new URL('https://wrapper.example.com/r/https%3A%2F%2Fexample.com%2Fpost')
+    const target = 'https%3A%2F%2Fexample.com%2Fpost'
+    const expected = 'https://example.com/post'
+
+    expect(resolvePathTarget(value, target, 'http')).toBe(expected)
+  })
+
+  it('should leave a target without a scheme as written with no scheme passed', () => {
+    const value = new URL('https://wrapper.example.com/r/example.com/post')
+    const target = 'example.com/post'
+
+    expect(resolvePathTarget(value, target)).toBe(target)
+  })
+})

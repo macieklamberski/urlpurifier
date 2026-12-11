@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // digidip affiliate redirect (<publisher>.digidip.net/visit?url=<target> and
 // tracking.r.digidip.net/v1/redirect?url=<target>).

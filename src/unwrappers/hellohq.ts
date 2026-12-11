@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // helloHQ newsletter click tracker on its numbered hosts
 // (f<n>.hqlabs.de/Helper/LinkHelper.aspx?mailingId=<id>[&key=<key>]&href=<target>).

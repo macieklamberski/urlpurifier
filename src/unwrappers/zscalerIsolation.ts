@@ -1,4 +1,5 @@
-import { createQueryUnwrapper, uuidPattern } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
+import { uuidPattern } from '../utils/patterns.js'
 
 const sessionPathRegex = new RegExp(`^/profile/${uuidPattern}/zia-session/$`, 'i')
 

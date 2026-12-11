@@ -1,7 +1,8 @@
 import { isAnyOf } from 'trousse'
-import { isEncodedPathTarget, resolvePathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, encodedSchemePattern, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { encodedSchemePattern } from '../utils/patterns.js'
+import { isEncodedPathTarget, readParamTarget, resolvePathTarget } from '../utils/targets.js'
 
 const formPathRegex = /^\/(?:entry|add|entry\/panel)\/?$/i
 const schemePathRegex = new RegExp(`^/entry/(?<target>${encodedSchemePattern}.+)$`, 'i')

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Hacker News submit link (news.ycombinator.com/submitlink?u=<target>&t=<title>). The `t=` beside
 // it is the story title.

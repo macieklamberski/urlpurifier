@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Suruga-ya affiliate redirect (affiliate.suruga-ya.jp/modules/af/af_jump.php?user_id=<id>&
 // goods_url=<target>).

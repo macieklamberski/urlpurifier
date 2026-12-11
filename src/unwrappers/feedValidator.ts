@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // FeedValidator.org result page (feedvalidator.org/check.cgi?url=<feed>, also /check and on www.),
 // and its copies on www.atomenabled.org/feedvalidator/ and feeds.archive.org/validator/.

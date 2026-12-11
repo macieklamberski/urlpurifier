@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Authors and publications get their own `<name>.medium.com`, so the hosts match exactly.
 const hosts = ['medium.com', 'gen.medium.com']

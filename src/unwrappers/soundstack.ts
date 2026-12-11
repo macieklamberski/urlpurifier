@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 const accountPrefixRegex = /^\/[a-z0-9]{6}\//
 

@@ -1,5 +1,6 @@
-import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper, isFoldedHostOf } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { readPathTarget } from '../utils/targets.js'
 
 // On 2.gum.fm the target follows the host, so the first segment has to look like a host.
 const hostPrefixRegex = /^\/(?=[a-z0-9-]+(?:\.[a-z0-9-]+)+\/)/i

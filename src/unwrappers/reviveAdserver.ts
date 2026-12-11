@@ -1,5 +1,6 @@
 import { decodePercent, hasQueryParam, isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // The delivery directory varies per install, such as /www/delivery/ or /openx/www/delivery/.
 // ck.php is the click script, cl.php the signed one.

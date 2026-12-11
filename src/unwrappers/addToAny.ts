@@ -1,6 +1,7 @@
 import { isAnyOf, parseUrl } from 'trousse'
 import type { UrlUnwrapperOptions } from '../types.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const servicePathRegex = /^\/add_to\/[^/]+$/i
 const menuPaths = ['/share', '/share_save']

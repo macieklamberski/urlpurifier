@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Travelpayouts affiliate redirect (tp.media/r?u=<target>) and its older custom link
 // (c<n>.travelpayouts.com/click?custom_url=<target>).

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Centrum.cz and Atlas.cz webmail dereferrer (redir.netcentrum.cz/?noaudit&url=<target>).
 export const unwrapNetcentrum = createQueryUnwrapper({

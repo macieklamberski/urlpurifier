@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Gurunavi affiliate click (gaff.gurunavi.jp/track/gc.php?ga_bid=<id>&ga_pid=<id>&ga_red=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

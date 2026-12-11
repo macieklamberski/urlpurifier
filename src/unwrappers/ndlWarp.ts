@@ -1,5 +1,6 @@
-import { resolveArchivedTarget } from '../pathTarget.js'
-import { createUnwrapper, isFoldedHostOf } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { resolveArchivedTarget } from '../utils/targets.js'
 
 // A 14-digit timestamp after the web prefix.
 const webPathRegex = /^\/web\/\d{14}\/(?<target>.+)$/i

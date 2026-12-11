@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Rambler Mail link redirect (mail.rambler.ru/m/redirect?url=<target>&hash=<signature>).
 export const unwrapRamblerMail = createQueryUnwrapper({

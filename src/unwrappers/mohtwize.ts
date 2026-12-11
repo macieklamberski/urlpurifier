@@ -1,5 +1,7 @@
 import { isAnyOf } from 'trousse'
-import { createUnwrapper, decodeEncodedScheme, httpSchemeRegex } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { httpSchemeRegex } from '../utils/patterns.js'
+import { decodeEncodedScheme } from '../utils/targets.js'
 
 const carrierPrefixRegex = /^\?fileURL=\//i
 

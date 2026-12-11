@@ -1,6 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, decodeEncodedScheme, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { decodeEncodedScheme, readParamTarget, resolvePathTarget } from '../utils/targets.js'
 
 const feedPathRegex =
   /^\/i\/(?:subscription|discover\/sources\/search)\/feed(?:\/|%2F)(?<target>.+)$/i

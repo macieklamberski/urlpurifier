@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // PR Newswire release click tracker (c212.net or edge.prnewswire.com /c/link/?u=<target>).
 // Opt-in: unwrapping removes the issuer's click stats from the wire.

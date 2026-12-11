@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // FeedLand single-feed river and feed info page (feedland.org/?river=<feed>,
 // feedland.org/?feedurl=<feed>).

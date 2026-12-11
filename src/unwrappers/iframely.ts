@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Iframely embed frame around the provider's player (cdn.iframe.ly/api/iframe?url=<page>, also on
 // iframely.net and if-cdn.com).

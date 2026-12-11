@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // The add link follows the `*` unencoded, so its own query is the redirect's query.
 const usRedirectPathRegex =

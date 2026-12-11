@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Squarespace Email Campaigns click tracker (engage.squarespace-mail.com/r?u=<target>, also on
 // four-character subdomains such as f69e.engage and on mgcp01.engage to mgcp03.engage).

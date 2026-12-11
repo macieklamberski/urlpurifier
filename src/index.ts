@@ -43,8 +43,6 @@ export {
   unwrapThreadsShim,
   unwrapYouTube,
 } from './deprecated.js'
-export type { PathUnwrapperConfig } from './pathTarget.js'
-export { createPathUnwrapper } from './pathTarget.js'
 export type {
   PurifyUrlOptions,
   RepairUrlFn,
@@ -547,11 +545,12 @@ export { unwrapZhihu } from './unwrappers/zhihu.js'
 export { unwrapZix } from './unwrappers/zix.js'
 export { unwrapZscalerIsolation } from './unwrappers/zscalerIsolation.js'
 export type {
-  PlusReading,
+  PathUnwrapperConfig,
   QueryUnwrapperConfig,
-  TargetDecoder,
   UnwrapperBaseConfig,
   UnwrapperConfig,
   UnwrapperHosts,
-} from './utils.js'
-export { createQueryUnwrapper, createUnwrapper } from './utils.js'
+} from './utils/factories.js'
+export { createPathUnwrapper, createQueryUnwrapper, createUnwrapper } from './utils/factories.js'
+export type { PlusReading } from './utils/params.js'
+export type { TargetDecoder } from './utils/targets.js'

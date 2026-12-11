@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Yahoo Mail image proxy (ecp.yusercontent.com/mail?url=<source>).
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.

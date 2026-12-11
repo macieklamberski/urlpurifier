@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // DuckDuckGo image proxy (external-content.duckduckgo.com/iu/?u=<source>).
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.

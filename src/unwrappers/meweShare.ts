@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // MeWe share (mewe.com/share?link=<target>).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.

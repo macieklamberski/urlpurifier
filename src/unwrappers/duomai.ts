@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Duomai affiliate click (c.duomai.com/track.php?site_id=<id>&aid=<id>&t=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

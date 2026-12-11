@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Dropbox outbound link redirect (www.dropbox.com/referrer_cleansing_redirect?url=<target>) and
 // the Paper external link (www.dropbox.com/paper/ep/redirect/external-link?url=<target>, also

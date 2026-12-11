@@ -1,5 +1,6 @@
 import { decodeBase64Url, isString, parseJson } from 'trousse'
-import { base64UrlCharPattern, createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { base64UrlCharPattern } from '../utils/patterns.js'
 
 const redirectPathRegex = new RegExp(
   String.raw`^/redirect/2/(?<payload>${base64UrlCharPattern}+)\.${base64UrlCharPattern}+$`,

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const clickPathRegex = /^\/(?:g|goto)\/[0-9a-z]+\/$/i
 

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // 1C-Bitrix statistics module outbound link counter on each site's own host
 // (<host>/bitrix/redirect.php?event1=&event2=&event3=&goto=<target>).

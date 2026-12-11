@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // Campaign and placement ids joined by underscores, then the target with no scheme. The first
 // segment of the target must be a host: a dot, no colon.

@@ -1,6 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper, readQueryTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readPathTarget, readQueryTarget } from '../utils/targets.js'
 
 // The free domains a site may also live on, beside the brand's own domains.
 const domains = ['3dn.ru', 'at.ua', 'clan.su', 'do.am', 'moy.su', 'my1.ru', 'narod.ru', 'usite.pro']

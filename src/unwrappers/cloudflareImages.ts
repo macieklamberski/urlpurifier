@@ -1,5 +1,6 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, encodedSchemePattern } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { encodedSchemePattern } from '../utils/patterns.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 // The resizing source is an absolute url or a path on the zone's own origin.
 const imagePathRegex = /^\/cdn-cgi\/image\/[^/]+\/(?<source>.+)$/i

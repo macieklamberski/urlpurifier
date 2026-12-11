@@ -1,5 +1,6 @@
 import { getQueryParam, isAnyOf } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // H|<n>|<n>|<n> on a campaign send, TH|teste|<n>|<n> on a test send.
 const idRegex = /^T?H\|(?:\d+|teste)\|\d+\|\d+$/

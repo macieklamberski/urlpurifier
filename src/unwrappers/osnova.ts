@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Osnova, the platform behind vc.ru and dtf.ru, outbound link redirect
 // (api.vc.ru/v2.8/redirect?to=<target>&postId=<id>).

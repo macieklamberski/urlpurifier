@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 const campaignPrefixRegex = /^\/p\/[A-Z0-9]{5}\//i
 

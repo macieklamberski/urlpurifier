@@ -11,8 +11,8 @@ import { unwrapFacebook } from './unwrappers/facebook.js'
 import { unwrapInstagram } from './unwrappers/instagram.js'
 import { unwrapThreads } from './unwrappers/threads.js'
 import { unwrapYoutube } from './unwrappers/youtube.js'
-import type { QueryUnwrapperConfig } from './utils.js'
-import { createQueryUnwrapper } from './utils.js'
+import type { QueryUnwrapperConfig } from './utils/factories.js'
+import { createQueryUnwrapper } from './utils/factories.js'
 
 /** @deprecated Use `purifyUrl` instead. */
 export const cleanUrl = purifyUrl

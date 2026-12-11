@@ -1,19 +1,15 @@
 import { describe, expect, it } from 'bun:test'
 import { decodeBase64, getQueryParam } from 'trousse'
-import type { UrlUnwrapper } from './types.js'
+import { purifyUrl } from '../clean.js'
+import type { UrlUnwrapper } from '../types.js'
 import {
+  createPathUnwrapper,
   createQueryUnwrapper,
   createUnwrapper,
-  getBrandLabels,
-  getLastSegment,
-  httpSchemeRegex,
-  isFoldedHostOf,
-  readDecodedParamTarget,
-  readParamTarget,
-  repairTarget,
   unwrapperHosts,
   unwrapperSegments,
-} from './utils.js'
+} from './factories.js'
+import { httpSchemeRegex } from './patterns.js'
 
 const exampleSubdomainRegex = /\.example\.com$/
 const clickPathRegex = /^\/click\/\d+$/
@@ -21,25 +17,8 @@ const clickHostRegex = /^click\d+\.example\.com$/
 const wwwHostRegex = /^www\.example\.com$/
 const lowercasePathRegex = /^\/[a-z]+$/
 const redirectHostRegex = /^redirect\.example\.com$/
-
-const junkHostTargets = [
-  '%20www.example.com/ep.mp3',
-  '.www.example.com/ep.mp3',
-  'www.example.com:/ep.mp3',
-]
-
-const nonUrlTargets = [
-  '/local/page',
-  'Example News Today',
-  'mailto:jobs@example.com',
-  'myapp://open',
-  'com.example.app://open/post',
-  '2024/https://example.com/page',
-  '05.10.2025:',
-  'D:\\zyfiles\\x\\2000C0JK.txt',
-  '.l.WwRzQ--~D',
-  'https://example.com@example.net/',
-]
+const prefixRegex = /^\/r\/\d+\//
+const prefixHostRegex = /^prefix\.example\.com$/
 
 describe('createQueryUnwrapper', () => {
   it('should match a global path regex on every call', () => {
@@ -1428,205 +1407,148 @@ describe('createUnwrapper with brands', () => {
   })
 })
 
-describe('isFoldedHostOf', () => {
-  it('should match the www. form of a listed host', () => {
-    const value = new URL('https://www.redirect.example.com/')
-
-    expect(isFoldedHostOf(value, ['redirect.example.com'])).toBe(true)
+describe('createPathUnwrapper', () => {
+  const unwrap = createPathUnwrapper({
+    hosts: 'prefix.example.com',
+    prefix: prefixRegex,
   })
 
-  it('should match the bare form of a listed www. host', () => {
-    const value = new URL('https://redirect.example.com/')
+  it('should return the target behind the prefix', () => {
+    const value = new URL('https://prefix.example.com/r/42/www.example.org/episode.mp3')
+    const expected = 'www.example.org/episode.mp3'
 
-    expect(isFoldedHostOf(value, 'www.redirect.example.com')).toBe(true)
+    expect(unwrap(value)).toBe(expected)
   })
 
-  it('should return false on the www. form of a host given as a regex', () => {
-    const value = new URL('https://www.redirect.example.com/')
+  it('should keep the scheme of a target that has one', () => {
+    const value = new URL('https://prefix.example.com/r/42/http://www.example.org/episode.mp3')
+    const expected = 'http://www.example.org/episode.mp3'
 
-    expect(isFoldedHostOf(value, redirectHostRegex)).toBe(false)
-  })
-})
-
-describe('getLastSegment', () => {
-  it('should return the last segment of a path', () => {
-    const value = '/forum/go.php'
-    const expected = 'go.php'
-
-    expect(getLastSegment(value)).toBe(expected)
+    expect(unwrap(value)).toBe(expected)
   })
 
-  it('should return the segment before a trailing slash', () => {
-    const value = '/forum/redirect/'
-    const expected = 'redirect'
+  it('should decode a target whose scheme is percent-encoded', () => {
+    const value = new URL(
+      'https://prefix.example.com/r/42/https%3A%2F%2Fwww.example.org%2Fepisode.mp3',
+    )
+    const expected = 'https://www.example.org/episode.mp3'
 
-    expect(getLastSegment(value)).toBe(expected)
+    expect(unwrap(value)).toBe(expected)
   })
 
-  it('should return an empty segment for the root path', () => {
-    const value = '/'
-    const expected = ''
+  it('should drop the query of the link after an encoded target', () => {
+    const value = new URL(
+      'https://prefix.example.com/r/42/https%3A%2F%2Fwww.example.org%2Fepisode.mp3%3Ft%3D60?ref=feed',
+    )
+    const expected = 'https://www.example.org/episode.mp3?t=60'
 
-    expect(getLastSegment(value)).toBe(expected)
+    expect(unwrap(value)).toBe(expected)
   })
 
-  it('should return an empty segment for a path ending in two slashes', () => {
-    const value = '/redirect//'
-    const expected = ''
+  it('should keep the query and fragment of the link', () => {
+    const value = new URL('https://prefix.example.com/r/42/www.example.org/episode.mp3?t=60#notes')
+    const expected = 'www.example.org/episode.mp3?t=60#notes'
 
-    expect(getLastSegment(value)).toBe(expected)
+    expect(unwrap(value)).toBe(expected)
   })
 
-  it('should return the segment in lowercase', () => {
-    const value = '/Forum/GO.PHP'
-    const expected = 'go.php'
+  it('should drop the link fragment when ignoreLinkFragment is set', () => {
+    const unwrapIgnoring = createPathUnwrapper({
+      hosts: 'prefix.example.com',
+      prefix: prefixRegex,
+      ignoreLinkFragment: true,
+    })
+    const value = new URL('https://prefix.example.com/r/42/www.example.org/episode.mp3?t=60#notes')
+    const expected = 'www.example.org/episode.mp3?t=60'
 
-    expect(getLastSegment(value)).toBe(expected)
-  })
-})
-
-describe('getBrandLabels', () => {
-  it('should return the host itself for a host of one label', () => {
-    const value = 'localhost'
-    const expected = ['localhost']
-
-    expect(getBrandLabels(value)).toEqual(expected)
+    expect(unwrapIgnoring(value)).toBe(expected)
   })
 
-  it('should return the label before the tld for a host of two labels', () => {
-    const value = 'example.com'
-    const expected = ['example']
+  it('should return undefined on the www. form of the host when foldWww is false', () => {
+    const unwrapExact = createPathUnwrapper({
+      hosts: 'prefix.example.com',
+      prefix: prefixRegex,
+      foldWww: false,
+    })
+    const value = new URL('https://www.prefix.example.com/r/42/www.example.org/episode.mp3')
 
-    expect(getBrandLabels(value)).toEqual(expected)
+    expect(unwrapExact(value)).toBeUndefined()
   })
 
-  it('should return the labels before a tld of one or two labels for a longer host', () => {
-    const value = 'www.example.co.uk'
-    const expected = ['co', 'example']
+  it('should return undefined for another host', () => {
+    const value = new URL('https://other.example.com/r/42/www.example.org/episode.mp3')
 
-    expect(getBrandLabels(value)).toEqual(expected)
+    expect(unwrap(value)).toBeUndefined()
   })
 
-  it('should return both labels of a host of three labels', () => {
-    const value = 'example.co.uk'
-    const expected = ['co', 'example']
+  it('should return undefined for a path without the prefix', () => {
+    const value = new URL('https://prefix.example.com/feed/www.example.org/episode.mp3')
 
-    expect(getBrandLabels(value)).toEqual(expected)
+    expect(unwrap(value)).toBeUndefined()
   })
 
-  it('should drop a trailing dot', () => {
-    const value = 'www.example.com.'
-    const expected = ['example', 'www']
+  it('should leave a feed scheme to the url repair', () => {
+    const value = 'https://prefix.example.com/r/42/feed://www.example.org/feed.xml'
+    const expected = 'https://www.example.org/feed.xml'
 
-    expect(getBrandLabels(value)).toEqual(expected)
-  })
-})
-
-describe('repairTarget', () => {
-  it.each(junkHostTargets)('should repair %s behind https', (value) => {
-    const expected = 'https://www.example.com/ep.mp3'
-
-    expect(repairTarget(value)).toBe(expected)
+    expect(purifyUrl(value, { unwrappers: [unwrap] })).toBe(expected)
   })
 
-  it('should read a title written as a dotted host with a colon as a url', () => {
-    const value = 'P.L.Travers:'
-    const expected = 'https://p.l.travers/'
+  it('should give a target without a scheme http when the scheme is http', () => {
+    const unwrapHttp = createPathUnwrapper({
+      hosts: 'prefix.example.com',
+      prefix: prefixRegex,
+      scheme: 'http',
+    })
+    const value = new URL('https://prefix.example.com/r/42/www.example.org/episode.mp3')
+    const expected = 'http://www.example.org/episode.mp3'
 
-    expect(repairTarget(value)).toBe(expected)
+    expect(unwrapHttp(value)).toBe(expected)
   })
 
-  it('should resolve a path target against the base', () => {
-    const value = '/media/photo.png'
-    const expected = 'https://example.com/media/photo.png'
+  it('should give a target without a scheme the scheme of the link when the scheme is inherit', () => {
+    const unwrapLink = createPathUnwrapper({
+      hosts: 'prefix.example.com',
+      prefix: prefixRegex,
+      scheme: 'inherit',
+    })
+    const value = new URL('http://prefix.example.com/r/42/www.example.org/episode.mp3')
+    const expected = 'http://www.example.org/episode.mp3'
 
-    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+    expect(unwrapLink(value)).toBe(expected)
   })
 
-  it('should keep the host of a target written behind a slash beside a base', () => {
-    const value = '/https://www.example.org/post'
-    const expected = 'https://www.example.org/post'
+  it('should match a subdomain of a domain given as domains', () => {
+    const unwrapDomain = createPathUnwrapper({
+      domains: 'example.com',
+      prefix: prefixRegex,
+    })
+    const value = new URL('https://cdn.example.com/r/42/www.example.org/episode.mp3')
+    const expected = 'www.example.org/episode.mp3'
 
-    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+    expect(unwrapDomain(value)).toBe(expected)
   })
 
-  it('should read a target with no scheme as a host beside a base', () => {
-    const value = 'www.example.org/post'
-    const expected = 'https://www.example.org/post'
+  it('should return undefined on a listed host that match does not match', () => {
+    const unwrapMatched = createPathUnwrapper({
+      subdomains: 'example.com',
+      match: prefixHostRegex,
+      prefix: prefixRegex,
+    })
+    const value = new URL('https://www.example.com/r/42/www.example.org/episode.mp3')
 
-    expect(repairTarget(value, 'https://example.com')).toBe(expected)
+    expect(unwrapMatched(value)).toBeUndefined()
   })
 
-  it('should return undefined for a path target without a base', () => {
-    expect(repairTarget('/media/photo.png')).toBeUndefined()
-  })
+  it('should return the target on a host that match matches', () => {
+    const unwrapMatched = createPathUnwrapper({
+      subdomains: 'example.com',
+      match: prefixHostRegex,
+      prefix: prefixRegex,
+    })
+    const value = new URL('https://prefix.example.com/r/42/www.example.org/episode.mp3')
+    const expected = 'www.example.org/episode.mp3'
 
-  it('should repair a chain of escaped ampersands', () => {
-    const value =
-      'https://play.example.com/store/apps/details?id=com.example.game&amp;amp;amp;hl=fr'
-    const expected = 'https://play.example.com/store/apps/details?id=com.example.game&hl=fr'
-
-    expect(repairTarget(value)).toBe(expected)
-  })
-
-  it.each(nonUrlTargets)('should return undefined for %s', (value) => {
-    expect(repairTarget(value)).toBeUndefined()
-  })
-})
-
-describe('readParamTarget', () => {
-  it('should read a raw plus in an encoded target as a space by default', () => {
-    const value = new URL('https://share.example.com/?url=https%3A%2F%2Fwww.example.com%2Fa+b')
-    const expected = 'https://www.example.com/a b'
-
-    expect(readParamTarget(value, 'url', {})).toBe(expected)
-  })
-
-  it('should keep a raw plus in an encoded target with plus set to keep', () => {
-    const value = new URL('https://share.example.com/?url=https%3A%2F%2Fwww.example.com%2Fa+b')
-    const expected = 'https://www.example.com/a+b'
-
-    expect(readParamTarget(value, 'url', { plus: 'keep' })).toBe(expected)
-  })
-
-  it('should read a raw plus in an unencoded target as a space with plus set to space', () => {
-    const value = new URL('https://share.example.com/?url=https://www.example.com/a+b')
-    const expected = 'https://www.example.com/a b'
-
-    expect(readParamTarget(value, 'url', { plus: 'space' })).toBe(expected)
-  })
-
-  it('should return undefined for a relative value', () => {
-    const value = new URL('https://share.example.com/?url=/local/page')
-
-    expect(readParamTarget(value, 'url', {})).toBeUndefined()
-  })
-
-  it('should return undefined for a value in another scheme', () => {
-    const value = new URL('https://share.example.com/?url=myapp://open')
-
-    expect(readParamTarget(value, 'url', {})).toBeUndefined()
-  })
-
-  it('should drop the link fragment', () => {
-    const value = new URL('https://share.example.com/?url=https://www.example.com/episode&t=#195')
-    const expected = 'https://www.example.com/episode'
-
-    expect(readParamTarget(value, 'url', {})).toBe(expected)
-  })
-})
-
-describe('readDecodedParamTarget', () => {
-  it('should return the target a base64 value holds', () => {
-    const value = new URL('https://click.example.com/?u=aHR0cHM6Ly93d3cuZXhhbXBsZS5jb20vcG9zdA')
-    const expected = 'https://www.example.com/post'
-
-    expect(readDecodedParamTarget(value, 'u', decodeBase64, {})).toBe(expected)
-  })
-
-  it('should return undefined for a relative value that decodes to junk', () => {
-    const value = new URL('https://click.example.com/?u=/local/page')
-
-    expect(readDecodedParamTarget(value, 'u', decodeBase64, {})).toBeUndefined()
+    expect(unwrapMatched(value)).toBe(expected)
   })
 })

@@ -1,6 +1,7 @@
 import { decodePercent } from 'trousse'
-import { addArchivedScheme, decodePathTarget, isEncodedPathTarget } from '../pathTarget.js'
-import { createUnwrapper, isFoldedHostOf } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { addArchivedScheme, decodePathTarget, isEncodedPathTarget } from '../utils/targets.js'
 
 const hosts = [
   'web.archive.org',

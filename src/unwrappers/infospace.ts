@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // InfoSpace metasearch result click behind Dogpile, WebCrawler and others
 // (click.infospace.com/ClickHandler.ashx?du=<display url>&ru=<target>, also on the ccs., cs. and

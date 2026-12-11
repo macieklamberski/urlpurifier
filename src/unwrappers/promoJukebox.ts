@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Promo Jukebox music-promotion newsletter click tracker
 // (www.promojukebox.com/nwldel/link/?nlsendlistid=<n>&checkcode=<hex>&urlcc=<hex>&url=<target>).

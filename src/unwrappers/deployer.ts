@@ -1,5 +1,6 @@
 import { decodeBase64, hasQueryParam, isAnyOf } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readDecodedParamTarget } from '../utils/targets.js'
 
 const paths = ['/link.php', '/wta/link.php']
 

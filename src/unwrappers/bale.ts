@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Bale messenger outbound link redirect (l.ble.ir/?l=<target>&spec=<sender ids>).
 export const unwrapBale = createQueryUnwrapper({

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Dzen away redirect (dzen.ru/away?to=<target>).
 export const unwrapDzen = createQueryUnwrapper({

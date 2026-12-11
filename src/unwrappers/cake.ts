@@ -1,5 +1,6 @@
 import { hasQueryParam, isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // CAKE affiliate click on any host (<tracking host>/?a=<affiliate>&c=<creative>&ckmrdr=<target>).
 // Opt-in: unwrapping drops the publisher's commission. Networks and advertisers run it on their own

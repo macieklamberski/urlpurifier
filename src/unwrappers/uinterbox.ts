@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Uinterbox affiliate click on a merchant's tracking host
 // (afiliadoscasadellibro.uinterbox.com/tracking/clk?act=<id>&pub=<id>&url=<target>).

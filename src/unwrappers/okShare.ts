@@ -1,5 +1,7 @@
 import { getQueryParam, isAnyOf } from 'trousse'
-import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const hosts = ['odnoklassniki.ru', 'ok.ru']
 const connectHosts = ['connect.ok.ru']

@@ -1,5 +1,5 @@
 import { getSubdomain } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 // turbopages.org answers 404 as of 2026-09-27, so only archived feeds carry its links.
 const turbopagesPathRegex = /^\/[^/]+\/s\/(?<path>.+)$/i

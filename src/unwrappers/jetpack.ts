@@ -1,5 +1,5 @@
-import { decodePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { decodePathTarget } from '../utils/targets.js'
 
 const sourcePathRegex = /^\/(?<source>.+)$/
 

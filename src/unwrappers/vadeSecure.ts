@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Vade Secure link rewriting (antiphishing.vadesecure.com/v4?u=<target>) and its Microsoft 365
 // and Google Workspace proxy (m365.eu.vadesecure.com/safeproxy/v4?u=<target>, also /v3, on

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // JustWatch provider click (click.justwatch.com/a?r=<target>&cx=<context>, also e.justwatch.com).
 // Opt-in: unwrapping drops the publisher's commission. The click is a referral to a streaming

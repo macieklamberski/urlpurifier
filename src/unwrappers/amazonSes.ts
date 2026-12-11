@@ -1,6 +1,6 @@
 import { isHostOrSubdomainOf, isHttpUrl } from 'trousse'
-import { decodePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { decodePathTarget } from '../utils/targets.js'
 
 const awstrackPathRegex = /^\/L0\/(?<target>.+?)\/\d+\/[^/]+\/[^/]+$/i
 const customPathRegex = /^\/CL0\/(?<target>.+?)\/\d+\/[^/]+-000000\/[^/]+$/i

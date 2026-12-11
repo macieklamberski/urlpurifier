@@ -1,5 +1,5 @@
-import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper, readQueryTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readPathTarget, readQueryTarget } from '../utils/targets.js'
 
 // anonym.to shows its home page for a path target written `http:/` with one slash.
 const pathTargetRegex = /^\/(?=https?:\/\/)/

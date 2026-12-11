@@ -1,6 +1,8 @@
 import { getQueryParam, getSubdomain, isAnyOf, isBrandDomainOf, startsWithAnyOf } from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const googleTranslatePaths = ['/translate', '/website']
 

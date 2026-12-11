@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Google Bookmarks add and edit form (www.google.com/bookmarks/mark?op=edit&bkmk=<target>, also
 // ?op=add).

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Bizrate comparison-shopping redirect (rd.bizrate.com/rd?t=<target>, also on www.bizrate.com).
 // Opt-in: unwrapping drops the publisher's commission.

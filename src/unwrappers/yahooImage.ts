@@ -1,5 +1,6 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, encodedSchemePattern, readPathSource } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { encodedSchemePattern } from '../utils/patterns.js'
+import { readPathSource, resolvePathTarget } from '../utils/targets.js'
 
 const sourcePathRegex = new RegExp(`^/.*?/api/res/.*?(?<source>${encodedSchemePattern}.+)$`, 'i')
 

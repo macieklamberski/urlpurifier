@@ -1,6 +1,6 @@
 import { isAnyOf, startsWithAnyOf } from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
 
 const pathRegex = /^\/[cv]\/(?<secure>s\/)?(?<target>.+)$/i
 

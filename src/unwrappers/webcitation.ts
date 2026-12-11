@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // `/query` looks a snapshot up by url and date, `/<id>` names one snapshot.
 const pathRegex = /^\/(?:query|[0-9A-Za-z]{9})$/i

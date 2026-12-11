@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Slickdeals outbound deal link (slickdeals.net/?sdtid=<id>&u2=<target>).
 // Opt-in: unwrapping drops the publisher's commission. Slickdeals earns a commission on the

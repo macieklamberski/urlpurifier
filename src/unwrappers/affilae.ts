@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Affilae affiliate click (lb.affilae.com/r/?p=<program id>&af=<id>&lp=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

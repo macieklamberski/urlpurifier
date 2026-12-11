@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Newswire release and email click tracker (stats.newswire.com/x/html?final=<base64url>&sig=…,
 // also stats.nwe.io and stats.mediadboutreach.com).

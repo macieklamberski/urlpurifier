@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Link-A affiliate click (link-a.net/gate.php?...&mallurl1=<target>, and
 // cl.link-ag.net/click_product_link/<id>/<id>?redirect_url=<target>).

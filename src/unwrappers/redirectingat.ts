@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Skimlinks family affiliate redirect (go.redirectingat.com/?url=<target>, also on
 // redirectingat.com and wordpress.redirectingat.com).

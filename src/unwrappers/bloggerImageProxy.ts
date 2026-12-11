@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Google gadget image proxy, as Blogger serves it, on three host shapes:
 // - images-blogger-opensocial.googleusercontent.com/gadgets/proxy?url=<source>

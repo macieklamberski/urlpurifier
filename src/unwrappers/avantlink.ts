@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // AvantLink affiliate click redirect (www.avantlink.com/click.php?url=<target>, also on
 // classic.avantlink.com and the bare domain).

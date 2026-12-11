@@ -1,5 +1,5 @@
 import { isAnyOf } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 // Zanox writes an unencoded target between double brackets, so the target's own `&` splits the
 // outer query and only the raw query holds the whole target.

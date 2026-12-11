@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // RSS Advisory Board feed validator ((www.)rssboard.org/rss-validator/check.cgi?url=<feed>).
 // Opt-in: unwrapping returns the feed the tool was given, not the tool's view of it.

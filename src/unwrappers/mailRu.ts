@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Mail.ru webmail link checker (checklink.mail.ru/proxy?es=<sig>&egid=<sig>&url=<target>) and
 // click redirect (click.mail.ru/redir?u=<target>&s=<sig>, also click.my.mail.ru).

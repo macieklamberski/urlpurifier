@@ -1,5 +1,6 @@
-import { decodePathTarget } from '../pathTarget.js'
-import { createUnwrapper, uuidPattern } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { uuidPattern } from '../utils/patterns.js'
+import { decodePathTarget } from '../utils/targets.js'
 
 // The campaign id, a link hash, then the target percent-encoded as one path segment.
 const pathRegex = new RegExp(`^/c/${uuidPattern}/[0-9a-f]{8}/(?<target>[^/]+)$`, 'i')

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Jianshu external link redirect (links.jianshu.com/go?to=<target>), and the older one on the root
 // path (link.jianshu.com/?t=<target>).

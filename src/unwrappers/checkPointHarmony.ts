@@ -1,4 +1,6 @@
-import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const hosts = [
   'avanan.url-protection.com',

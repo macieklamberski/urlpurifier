@@ -1,4 +1,6 @@
-import { createUnwrapper, decodeEncodedScheme, getParamValues } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { getParamValues } from '../utils/params.js'
+import { decodeEncodedScheme } from '../utils/targets.js'
 
 // A site with a base path serves the optimizer under it.
 const imagePathRegex = /^(?:\/[^/]+)*\/_next\/image$/i

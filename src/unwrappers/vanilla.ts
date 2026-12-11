@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // A locale or subcommunity prefix, such as /en/ or /en/madden-nfl/.
 const pathRegex = /^(?:\/[^/]+){0,2}\/home\/leaving$/i

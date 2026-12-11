@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // lnkam campaign click (go.lnkam.com/link/r?campaign_id=<id>&u=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

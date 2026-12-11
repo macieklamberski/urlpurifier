@@ -1,5 +1,5 @@
 import { decodeBase64 } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const decodeTwice = (value: string): string | undefined => {
   const decodedOnce = decodeBase64(value)

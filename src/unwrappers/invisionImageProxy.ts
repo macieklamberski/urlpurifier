@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const pathRegex = /^(?:\/[^/]+)*\/applications\/core\/interface\/imageproxy\/imageproxy\.php$/i
 

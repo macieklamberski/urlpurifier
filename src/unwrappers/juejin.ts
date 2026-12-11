@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Juejin external link redirect (link.juejin.cn/?target=<target>), also on the old link.juejin.im.
 export const unwrapJuejin = createQueryUnwrapper({

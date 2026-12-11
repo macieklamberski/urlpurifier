@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The proxy script, also in its German edition, then the target.
 const prefixRegex = /^\/cgi-bin\/anon-www(?:_de)?\.cgi\//i

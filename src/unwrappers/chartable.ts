@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The id is optional, but without one only a target that keeps its scheme can be told from an id.
 const trackPrefixRegex = /^\/track\/(?:[a-z0-9]+\/|(?=https?:\/))/i
