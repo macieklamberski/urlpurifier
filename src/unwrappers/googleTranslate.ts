@@ -1,7 +1,6 @@
 import { getQueryParam, getSubdomain, isAnyOf, isBrandDomainOf, startsWithAnyOf } from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper, isFoldedHostOf, readParamTarget } from '../utils.js'
-import { googleTldPattern } from './google.js'
 
 const googleTranslatePaths = ['/translate', '/website']
 
@@ -61,9 +60,10 @@ export const unwrapGoogleTranslate = createUnwrapper({
   hosts: frameHosts,
   subdomains: proxyDomains,
   // translate.google.<TLD> and its www. host as the walk shows them, the frame host and the proxy.
-  match: new RegExp(
-    String.raw`^(?:(?:www\.)?translate\.google\.${googleTldPattern}|translate\.googleusercontent\.com|.+\.translate\.goog)$`,
-  ),
+  match: [
+    /^(?:www\.)?translate\.google\./,
+    /^(?:translate\.googleusercontent\.com|.+\.translate\.goog)$/,
+  ],
   unwrap: (url, options) => {
     const proxyTarget = extractWebsiteProxy(url, options)
 

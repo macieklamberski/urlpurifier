@@ -7,7 +7,6 @@ import {
   isFoldedHostOf,
   readParamTarget,
 } from '../utils.js'
-import { googleHostRegex } from './google.js'
 
 const feedPathRegex = /^\/reader\/(?:view|m\/view|lite|preview\/\*)\/feed\/(?<target>.+)$/i
 const addPathRegex = /^\/ig\/(?:add|addtoreader)$/i
@@ -20,7 +19,6 @@ const hosts = 'fusion.google.com'
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
 export const unwrapGoogleReader = createUnwrapper({
   brands: 'google',
-  match: googleHostRegex,
   ignoreLinkFragment: true,
   unwrap: (url, options) => {
     const match = feedPathRegex.exec(url.pathname)

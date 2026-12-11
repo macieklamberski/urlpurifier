@@ -12,6 +12,7 @@ import {
   imageExtensions,
   installerExtensions,
   isAnyOf,
+  isBrandDomainOf,
   isFunction,
   isHostname,
   isHostOf,
@@ -36,8 +37,9 @@ type HostList = Pattern | ReadonlyArray<Pattern>
 
 // `hosts` matches a host exactly, or by regex, and a plain host also matches its `www.` or bare
 // form. `domains` also matches every subdomain, and `subdomains` matches only the subdomains, never
-// the domain itself. `brands` matches a brand on any tld, as `getBrandLabels` reads it, and with
-// any of the other three also those. `anyHost` matches every host, for a path shape senders run on
+// the domain itself. `brands` matches a brand on any ending, as trousse's `isBrandDomainOf` reads
+// it, and with any of the other three also those. A `match` regex then picks the brand's
+// subdomains, such as `/^news\.google\./`. `anyHost` matches every host, for a path shape senders run on
 // their own domains, and skips the host index.
 export type UnwrapperHosts =
   | {
@@ -530,8 +532,8 @@ export const isFoldedHostOf = (url: URL, hosts: HostList): boolean => {
 
 // The labels a brand can take in `host`: the one before a tld of one or two labels, so both
 // `google` in `www.google.co.uk` and `google` in `google.com`, or the host itself when it has one
-// label. Every registrable domain trousse's `isBrandDomainOf` reads ends in one of them. The host
-// is read as `normalizeHost` writes it, as the index reads it.
+// label. The host index looks a brand up by these, and every brand `isBrandDomainOf` takes is one
+// of them. The host is read as `normalizeHost` writes it, as the index reads it.
 export const getBrandLabels = (hostname: string): Array<string> => {
   const host = normalizeHost(hostname)
   const last = host.lastIndexOf('.')
@@ -624,7 +626,7 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
     }
 
     if (config.brands !== undefined) {
-      if (getBrandLabels(url.hostname).some((label) => isAnyOf(label, config.brands))) {
+      if (isBrandDomainOf(url, config.brands)) {
         return true
       }
 
