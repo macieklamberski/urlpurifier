@@ -1,6 +1,6 @@
 import { isAnyOf, startsWithAnyOf } from 'trousse'
 import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, getBrandHostCheck, readParamTarget } from '../utils.js'
+import { createUnwrapper, readParamTarget } from '../utils.js'
 
 const amazonPathRegex = /^\/x\/c\/[^/]+\/(?<target>https?:\/\/.+)$/i
 const storeRedirectPathRegex = /^\/gp\/redirect\.html(?:\/ref=.+)?$/i
@@ -18,7 +18,7 @@ export const unwrapAmazonAffiliate = createUnwrapper({
   brands: 'amazon',
   subdomains: 'amazon-adsystem.com',
   match: [
-    getBrandHostCheck('amazon', /^(?:www|smile|affiliate-program)\.$/),
+    /^(?:www|smile|affiliate-program)\.amazon\./,
     /^(?:aax(?:-[a-z]+)*\.amazon-adsystem\.com|aax-us-iad\.amazon\.com)$/,
   ],
   unwrap: (url) => {
