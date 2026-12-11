@@ -12,6 +12,7 @@ import {
   imageExtensions,
   installerExtensions,
   isAnyOf,
+  isBrandDomainOf,
   isFunction,
   isHostname,
   isHostOf,
@@ -147,11 +148,6 @@ const dottedHostRegex = /[^.]\.[^.]/
 const schemeRegex = /^(?:https?:|[a-z][a-z\d+.-]*:\/\/)/i
 const sitePathRegex = /^\/(?!\/)/
 const hostEndRegex = /[/?#]/
-
-// The ending of a brand's own domain, as `.com`, `.de`, `.cat` or `.co.uk`: one or two labels of two or
-// three letters. It reads no list of real endings, so `google.it.ao` and `google.net` pass, and so
-// does a lookalike such as `google.oc`, which unwraps harmlessly.
-export const brandEndingPattern = String.raw`[a-z]{2,3}(?:\.[a-z]{2,3})?`
 
 // A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`, or `https:%2F%2F`
 // with its colon left raw) when the carrier encoded its target twice.
@@ -526,6 +522,21 @@ export const foldWwwHosts = (hosts: HostList): Array<Pattern> => {
 // bare form, for a module that tells its shapes apart by host.
 export const isFoldedHostOf = (url: URL, hosts: HostList): boolean => {
   return isHostOf(url, foldWwwHosts(hosts))
+}
+
+// A host check for a brand's own domain under any ending, as `google.de`, `google.cat` or
+// `google.it.ao`, read with trousse's `isBrandDomainOf`, with the labels in front that `labels`
+// takes, such as `/^(?:www\.)?$/`.
+export const getBrandHostCheck = /* #__NO_SIDE_EFFECTS__ */ (
+  brand: string,
+  labels: RegExp,
+): HostCheck => {
+  return (host) => {
+    return (
+      isBrandDomainOf(`https://${host}`, brand) &&
+      labels.test(host.slice(0, host.lastIndexOf(`${brand}.`)))
+    )
+  }
 }
 
 // The labels a brand can take in `host`: the one before a tld of one or two labels, so both
