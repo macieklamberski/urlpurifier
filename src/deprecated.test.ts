@@ -11,7 +11,7 @@ import { unwrapFacebook } from './unwrappers/facebook.js'
 import { unwrapInstagram } from './unwrappers/instagram.js'
 import { unwrapThreads } from './unwrappers/threads.js'
 import { unwrapYoutube } from './unwrappers/youtube.js'
-import { createQueryUnwrapper } from './utils.js'
+import { createQueryUnwrapper } from './utils/factories.js'
 
 const newNames: Record<string, unknown> = {
   cleanUrl: purifyUrl,

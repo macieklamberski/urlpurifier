@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Embedly embed frame around the provider's player
 // (cdn.embedly.com/widgets/media.html?src=<player>&url=<page>). The player in `src` comes first,

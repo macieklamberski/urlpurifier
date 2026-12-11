@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // `link` is the deep link the creator set. `ofl` is a desktop fallback page, which can be a
 // generic landing page in place of the linked one, so it is read only when `link` is absent.

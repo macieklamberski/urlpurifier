@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Podcast Ready subscribe button (www.podcastready.com/oneclick_bookmark.php?url=<feed>), a dead
 // service.

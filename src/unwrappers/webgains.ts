@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Webgains affiliate click (track.webgains.com/click.html?wgtarget=<target>), also served from
 // the Webgains-owned assets.ikhnaie.link and assets.ikhnaie.me.

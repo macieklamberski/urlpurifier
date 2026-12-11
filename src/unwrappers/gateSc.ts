@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // gate.sc link rewriter in podcast show notes (gate.sc/?url=<target>&token=<id>), operator unknown.
 // The host answers 403 to every client, so the link no longer forwards.

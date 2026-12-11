@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // A 14-digit timestamp after the replay prefix.
 const prefixRegex = /^\/wayback\/\d{14}\//i

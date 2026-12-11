@@ -1,5 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createPathUnwrapper, createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 const legacyPrefixRegex = /^\/l\/[\w-]+[/;]/i
 

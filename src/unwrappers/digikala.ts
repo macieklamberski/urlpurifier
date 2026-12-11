@@ -1,5 +1,5 @@
 import { decodeBase64 } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const pathRegex = /^\/api\/v1\/Click\/b\/[A-Za-z0-9]+$/i
 

@@ -1,4 +1,5 @@
-import { base64UrlCharPattern, createQueryUnwrapper } from '../utils.js'
+import { base64UrlCharPattern } from '../patterns.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // A hex digest, then the link id.
 const linkPathRegex = new RegExp(`^/u/[0-9a-f]{8}/${base64UrlCharPattern}+$`, 'i')

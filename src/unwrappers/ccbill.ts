@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // CCBill affiliate referral (refer.ccbill.com/cgi-bin/clicks.cgi?CA=<client>&PA=<affiliate>
 // &HTML=<target>, also html=<target>).

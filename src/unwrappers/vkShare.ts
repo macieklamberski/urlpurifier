@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // VK share (vk.com/share.php?url=<page>, also on vk.ru, the www. and new. hosts, and the old
 // vkontakte.ru). The title=, description=, image= and comment= beside it never carry the page.

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // FanBridge mailing-list click tracker (clicks.fanbridge.com/l.php?cid=<id>&sid=<id>&url=<target>).
 // Opt-in: unwrapping removes the sender's click count.

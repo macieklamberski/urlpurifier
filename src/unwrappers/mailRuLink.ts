@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Mail.ru Mail link shim (e.mail.ru/cgi-bin/link?check=1&cnf=<id>&url=<target>, also on
 // win.mail.ru, which forwards to e.mail.ru).

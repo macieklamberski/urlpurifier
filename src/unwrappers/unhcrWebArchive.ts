@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // A 14-digit timestamp at the root, with `if_` for the frame replay. The archive answers a root
 // `if_` link with a 404, but the link still holds the page the reader wants.

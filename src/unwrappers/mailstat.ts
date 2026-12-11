@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The target follows the message and link ids unencoded, often with a single slash after the
 // scheme.

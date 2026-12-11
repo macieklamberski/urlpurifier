@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 const clickPrefixRegex = /^\/[A-Za-z0-9]+\/e=[^/]*\/(?=https?:(?:\/|%2f).*$)/i
 

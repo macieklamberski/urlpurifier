@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Buffer share form (bufferapp.com/add?url=<page>, also buffer.com/add, their www. hosts and
 // publish.buffer.com/compose, where /add redirects).

@@ -1,4 +1,4 @@
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
 
 const nicoMsRegex = /^\/(?<id>(?:sm|nm|so|im|lv)\w+)$/i
 

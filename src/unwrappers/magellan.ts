@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 const prefixRegex = /^\/(?:e\/p?\d+|track)\//i
 

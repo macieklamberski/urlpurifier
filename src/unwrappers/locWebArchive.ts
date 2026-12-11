@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The collection name, then a 14-digit timestamp, with `*` for the capture calendar.
 const prefixRegex = /^\/(?:all|legacy|congressional-record)\/\d{14}\*?\//i

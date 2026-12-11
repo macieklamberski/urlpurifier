@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // A forum root prefix, such as /forum/ or /ru/forum/.
 const pathRegex = /^(?:\/[^/]+){0,2}\/away\.php$/i

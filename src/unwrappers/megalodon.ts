@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The snapshot is its capture time, `YYYY-MMDD-HHMM-SS`.
 const prefixRegex = /^\/\d{4}-\d{4}-\d{4}-\d{2}\//

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 // The suffix each cloud's proxy appends to every target host.
 const proxySuffixes = ['.mcas.ms', '.mcas-gov.us', '.mcas-gov.ms']

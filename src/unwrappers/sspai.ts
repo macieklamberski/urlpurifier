@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Sspai external link redirect (sspai.com/link?target=<target>).
 export const unwrapSspai = createQueryUnwrapper({

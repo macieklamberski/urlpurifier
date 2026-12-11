@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // TripleLift native ad click (eb2.3lift.com/pass?tl_clickthrough=true&redir=<target>).
 // Opt-in: unwrapping removes the click attribution.

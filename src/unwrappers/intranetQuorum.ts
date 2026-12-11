@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Intranet Quorum constituent email click tracker
 // (outreach.senate.gov/iqextranet/iqClickTrk.aspx?cid=<office>&redirect=<target>).

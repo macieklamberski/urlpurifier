@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Constant Contact email click tracker (r20.rs6.net/tn.jsp?t=<id>&p=<target>, also rs6.net). Only
 // older links carry the target.

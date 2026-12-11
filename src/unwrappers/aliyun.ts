@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Alibaba Cloud developer community outbound link redirect
 // (yq.aliyun.com/go/articleRenderRedirect?url=<target>).

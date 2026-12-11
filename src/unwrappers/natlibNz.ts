@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // A 14-digit timestamp after the web archive prefix.
 const prefixRegex = /^\/webarchive\/\d{14}\//i

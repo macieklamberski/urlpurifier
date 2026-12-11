@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Yelp outbound link redirect (www.yelp.com/biz_redir?url=<target>, also /redir).
 export const unwrapYelp = createQueryUnwrapper({

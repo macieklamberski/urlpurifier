@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // FTC leaving-site page (www.ftc.gov/now-leaving?external_url=<target>&back_url=<page>), also on
 // consumer.ftc.gov and consumidor.ftc.gov. The page named the target and linked on to it until

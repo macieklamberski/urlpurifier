@@ -1,5 +1,5 @@
-import { createPathUnwrapper } from '../pathTarget.js'
-import { encodedSchemePattern } from '../utils.js'
+import { encodedSchemePattern } from '../patterns.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 const redirectPrefixRegex = new RegExp(`^/r/(?=${encodedSchemePattern}.+$)`, 'i')
 

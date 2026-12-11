@@ -1,5 +1,6 @@
 import { getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // 2Checkout affiliate redirect on secure.2checkout.com, secure.avangate.com and merchants' hosts:
 // /affiliate.php?ACCOUNT=<merchant>&AFFILIATE=<id>&PATH=<target>. The path, both ids and an http

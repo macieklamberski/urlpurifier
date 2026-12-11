@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Fiverr affiliate redirect (go.fiverr.com/visit/?bta=<id>&landingPage=<target>, also
 // track.fiverr.com).

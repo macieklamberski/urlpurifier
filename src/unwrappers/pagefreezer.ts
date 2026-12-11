@@ -1,5 +1,7 @@
-import { resolveArchivedTarget } from '../pathTarget.js'
-import { createUnwrapper, isFoldedHostOf, readParamTarget, uuidPattern } from '../utils.js'
+import { uuidPattern } from '../patterns.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { readParamTarget, resolveArchivedTarget } from '../utils/targets.js'
 
 // The collection, then a dd-mm-yyyyTHH:MM capture time.
 const publicPathRegex =

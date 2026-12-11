@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Marketwire release click tracker (ctt.marketwire.com/?release=<id>&id=<id>&type=1&url=<target>).
 // Opt-in: unwrapping removes the issuer's click stats from the wire.

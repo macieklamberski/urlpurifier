@@ -1,5 +1,6 @@
-import { readPathTarget } from '../pathTarget.js'
-import { createQueryUnwrapper, createUnwrapper, encodedSchemePattern } from '../utils.js'
+import { encodedSchemePattern } from '../patterns.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { readPathTarget } from '../utils/targets.js'
 
 const hosts = 'dstats.net'
 

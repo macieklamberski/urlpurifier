@@ -1,5 +1,5 @@
-import { decodePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { decodePathTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/[\w-]+\/(?<target>https?(?:%3A|%253A)(?:%2F|%252F){2}[^/]*)$/i
 

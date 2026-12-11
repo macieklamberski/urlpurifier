@@ -1,4 +1,5 @@
-import { createUnwrapper, readQueryTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readQueryTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/[^/]+\/outgoing$/i
 

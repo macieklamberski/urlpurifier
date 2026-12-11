@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // MyCommerce Share-it affiliate link (www.shareit.com/affiliate.html?affiliateid=<id>&target=
 // <target>, also on esd.element5.com and secure.shareit.com/shareit/affiliate.html).

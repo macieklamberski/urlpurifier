@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Flipboard outbound redirect (flipboard.com/redirect?url=<target>).
 export const unwrapFlipboard = createQueryUnwrapper({

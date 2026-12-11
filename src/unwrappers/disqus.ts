@@ -1,10 +1,7 @@
 import { isAnyOf } from 'trousse'
-import {
-  base64UrlCharPattern,
-  createUnwrapper,
-  readDecodedParamTarget,
-  readParamTarget,
-} from '../utils.js'
+import { base64UrlCharPattern } from '../patterns.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readDecodedParamTarget, readParamTarget } from '../utils/targets.js'
 
 const paths = ['/', '/url']
 

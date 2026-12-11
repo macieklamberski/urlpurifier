@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // WP Poczta and o2 webmail dereferrer (zasobygwp.pl/redirect?sig=<sig>&url=<base64>). The url
 // param is a base64url-encoded target URL.

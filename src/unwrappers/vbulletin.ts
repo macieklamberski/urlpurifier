@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // A forum root prefix, such as /forum/ or /boards/.
 const pathRegex = /^(?:\/[^/]+)?\/redirect-to\/$/i

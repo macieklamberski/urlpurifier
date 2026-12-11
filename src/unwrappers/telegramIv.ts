@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Telegram Instant View (t.me/iv?url=<target>&rhash=<hash>).
 // Opt-in: unwrapping returns the live page, not the copy. Opt in by passing a custom unwrappers

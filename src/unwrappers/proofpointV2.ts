@@ -1,5 +1,5 @@
 import { decodePercent } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const decodeTarget = (value: string): string => {
   return decodePercent(value.replaceAll('-', '%').replaceAll('_', '/'))

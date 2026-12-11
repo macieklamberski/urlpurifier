@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // ICPTrack email click tracker (click.icptrack.com/icp/relay.php?...&destination=<target>, also
 // /icp/rclick.php, the account hosts click-<n>.icptrack.com and ic1.icptrack.com).

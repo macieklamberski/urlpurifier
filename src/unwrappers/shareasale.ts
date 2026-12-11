@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // ShareASale affiliate redirect (shareasale.com/r.cfm?urllink=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

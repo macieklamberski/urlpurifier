@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const hosts = [
   'emlblog.com',

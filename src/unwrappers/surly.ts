@@ -1,5 +1,5 @@
 import { decodePercent } from 'trousse'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
 
 // The partner's toolbar id, `AA` and six digits, may follow the target.
 const pathRegex = /^\/o\/(?<target>[^/].*?)(?:\/AA\d{6})?$/i

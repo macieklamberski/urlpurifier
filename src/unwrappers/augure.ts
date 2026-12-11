@@ -1,5 +1,5 @@
 import { decodeBase64 } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // The account id, then a message id joined to the sender's domain.
 const pathRegex = /^\/(?:pub|www)\/tracking\/\d+\/[^/]+$/i

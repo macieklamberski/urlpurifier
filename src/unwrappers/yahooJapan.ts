@@ -1,5 +1,6 @@
 import { decodeBase64Url } from 'trousse'
-import { base64UrlCharPattern, createUnwrapper } from '../utils.js'
+import { base64UrlCharPattern } from '../patterns.js'
+import { createUnwrapper } from '../utils/factories.js'
 
 const pathRegex = new RegExp(
   `^(?:/[^/]+)*/RU=(?<encoded>${base64UrlCharPattern}+)(?:/R[A-Z]=[^/]*)*(?:;.*)?$`,

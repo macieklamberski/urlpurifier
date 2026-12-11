@@ -1,6 +1,6 @@
 import { isHttpUrl } from 'trousse'
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/gate\/big5\/(?<target>[\w-]+(?:\.[\w-]+)+(?:\/.*)?)$/i
 

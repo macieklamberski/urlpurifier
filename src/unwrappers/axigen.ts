@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Axigen WebMail link redirect on an organization's own mail server
 // (<mail host>/redir.hsp?url=<target>). Each organization runs it on its own host, so the exact

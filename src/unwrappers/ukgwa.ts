@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The snapshot is a 14-digit timestamp with an optional replay modifier, or `+` for the latest.
 const prefixRegex = /^(?:\/ukgwa)?\/(?:\d{14}(?:mp_|tf_|uo_)?|\+)\//i

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // LINE share (social-plugins.line.me/lineit/share?url=<target>, and the spellings that redirect to
 // it: social-plugins.line.me/lineit/share/ui and /social-plugin/share, lineit.line.me/share and

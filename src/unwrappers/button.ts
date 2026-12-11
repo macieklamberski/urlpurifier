@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Button affiliate link redirect (r.bttn.io/?btn_url=<target>&btn_ref=org-<id>, also the custom
 // domains r.amzlink.to and r.nypostlink.com).

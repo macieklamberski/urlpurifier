@@ -1,5 +1,5 @@
-import { addArchivedScheme, resolvePathTarget } from '../pathTarget.js'
-import { appendLinkFragment, createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { addArchivedScheme, appendLinkFragment, resolvePathTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/(?:\d{14}|\d{4}\.\d{2}\.\d{2}-\d{6}|o\/[^/]+|newest)\/(?<target>.+)$/i
 const escapedQueryRegex = /%3F/i

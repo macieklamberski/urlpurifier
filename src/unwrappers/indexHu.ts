@@ -1,5 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper, readParamTarget } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const sectionParamRegex = /^index_[a-z]+_cikklink$/
 

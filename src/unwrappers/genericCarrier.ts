@@ -1,5 +1,7 @@
 import { isAnyOf } from 'trousse'
-import { createUnwrapper, decodeEncodedScheme, decodeParamValue } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { decodeParamValue } from '../utils/params.js'
+import { decodeEncodedScheme } from '../utils/targets.js'
 
 const httpTargetRegex = /^https?:\/\//i
 

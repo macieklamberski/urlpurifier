@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Gab share form (gab.com/compose?url=<page>, on the bare and www. hosts).
 // Opt-in: unwrapping returns the shared page, not the form that shares it. The `text=` beside it is

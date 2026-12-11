@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // A newsletter's `<list>,<issue>/<timestamp>/<ids>/m<n>` or the bare `_`, then `/-/` and the
 // target with no scheme. A target that keeps its scheme lands on a broken `http://https:/…`, so

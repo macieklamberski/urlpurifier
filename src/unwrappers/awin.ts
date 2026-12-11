@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Awin affiliate redirect ([www.]awin1.com/cread.php?ued=<target> or ?p=<target>, and
 // [www.]awin1.com/awclick.php?p=<target> or ?ued=<target>).

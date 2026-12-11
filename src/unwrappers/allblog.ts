@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The segment before the target is the post's id, and the target keeps its scheme.
 const linkPrefixRegex = /^\/\d+\/(?=https?:\/)/i

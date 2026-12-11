@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // hearthis.at outbound link shim on profile and track descriptions
 // (hearthis.at/l.php?url=<target>).

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Expedia Group affiliate link
 // (expedia.com/affiliate?siteid=<id>&landingPage=<target>&camref=<id>).

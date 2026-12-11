@@ -1,5 +1,5 @@
 import { parseUrl } from 'trousse'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 const filePathRegex = /^\/\/[^/]+$/
 const targetHostRegex = /\.xmcdn\.com$/

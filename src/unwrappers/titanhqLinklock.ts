@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // TitanHQ LinkLock email link rewriting (linklock.titanhq.com/analyse?url=<target>&data=<blob>).
 // Opt-in: unwrapping skips the gateway's click-time check of the target.

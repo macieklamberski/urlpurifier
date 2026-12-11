@@ -1,5 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { createUnwrapper, readQueryTail } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readQueryTail } from '../utils/targets.js'
 
 const carrierRegex = /[?&]url=/i
 

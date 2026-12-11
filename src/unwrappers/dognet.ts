@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Dognet affiliate click (go.dognet.com/?chid=<id>&url=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

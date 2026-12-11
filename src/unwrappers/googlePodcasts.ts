@@ -5,7 +5,9 @@ import {
   isAnyOf,
   isUtf8Binary,
 } from 'trousse'
-import { createUnwrapper, isFoldedHostOf, readDecodedParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { isFoldedHostOf } from '../utils/hosts.js'
+import { readDecodedParamTarget } from '../utils/targets.js'
 
 const showPathRegex = /^\/(?:u\/\d+\/)?feed\/(?<feed>[\w%=-]+)(?:\/episode\/[\w%=-]+)?\/?$/i
 

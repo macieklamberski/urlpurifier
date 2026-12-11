@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The collection, an end-of-term harvest such as peth04 or a congressional one such as
 // congress117th, then a 14-digit timestamp.

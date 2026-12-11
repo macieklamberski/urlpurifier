@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // HackerOne outbound link redirect on reports
 // (hackerone.com/redirect?signature=<sig>&url=<target>).

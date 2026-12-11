@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Lever Analytics email click tracker (t.lever-analytics.com/email-link?dest=<target>).
 // Opt-in: unwrapping removes the sender's click count.

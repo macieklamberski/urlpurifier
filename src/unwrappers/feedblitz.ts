@@ -1,5 +1,5 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/~\/t\/0\/[0_]\/[^/]+(?:\/full)?\/~(?<target>.+)$/i
 

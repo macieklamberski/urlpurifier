@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { unwrapperHosts } from '../utils.js'
+import { unwrapperHosts } from '../utils/factories.js'
 import { unwrapSmartAdserver } from './smartAdserver.js'
 
 describe('unwrapSmartAdserver', () => {

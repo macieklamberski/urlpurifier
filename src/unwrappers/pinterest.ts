@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Pinterest outbound link shim (www.pinterest.com/offsite/?token=<token>&url=<target>, also with
 // shatoken, and on its regional hosts). It answers 404 today, so unwrapping is the only way these

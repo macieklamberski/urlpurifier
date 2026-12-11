@@ -1,5 +1,5 @@
-import { createPathUnwrapper } from '../pathTarget.js'
-import { hexIdPattern } from '../utils.js'
+import { hexIdPattern } from '../patterns.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The target follows `realurl=` in the path unencoded, often with a single slash after the scheme.
 const clickPrefixRegex = new RegExp(

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Trend Micro Click Time Protection (<product>-ctp.trendmicro.com/wis/clicktime/v1/query
 // ?url=<target>, also on cas5-0-urlprotect.trendmicro.com), one host per product and version.

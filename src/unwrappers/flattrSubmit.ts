@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Flattr auto-submit button (flattr.com/submit/auto?user_id=<creator>&url=<page>&title=…), which
 // registers the page as a thing to support for the creator.

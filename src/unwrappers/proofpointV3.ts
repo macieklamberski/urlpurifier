@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
 
 // A service that rewrites the link's query, such as govdelivery adding its own, escapes the `;` and
 // `!` that close the mangled url as `%3B` and `%21`.

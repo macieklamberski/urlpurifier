@@ -1,5 +1,5 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 // Some links put `n/<base64url link text>/` between the token and the target.
 const pathRegex = /^\/r\/[\w-]+\/(?:n\/[\w-]+\/)?(?<target>.+)$/i

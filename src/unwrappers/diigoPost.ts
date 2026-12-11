@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Diigo bookmark button (www.diigo.com/post?url=<target>&title=&desc=, also on diigo.com and
 // secure.diigo.com). The `title=` and `desc=` beside it are free text.

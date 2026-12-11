@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Tradedoubler affiliate redirect (?url=<target> on /click at clk., clkuk., clkde. and tracker.
 // tradedoubler.com).

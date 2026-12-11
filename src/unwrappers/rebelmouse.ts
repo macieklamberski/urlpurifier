@@ -1,6 +1,7 @@
 import { encodePathSegment, getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
 import type { UrlUnwrapperOptions } from '../types.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const playerPath = '/res/scraper/embed/'
 const tweetPath = '/res/community/twitter_embed/'

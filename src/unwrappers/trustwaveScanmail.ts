@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Trustwave email security link rewriting (scanmail.trustwave.com/?c=<n>&d=<blob>&u=<target>).
 // Opt-in: unwrapping skips the gateway's click-time check of the target.

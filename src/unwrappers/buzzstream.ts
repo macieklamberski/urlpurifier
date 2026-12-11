@@ -1,4 +1,5 @@
-import { createQueryUnwrapper, hexIdPattern } from '../utils.js'
+import { hexIdPattern } from '../patterns.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const clickPathRegex = new RegExp(`^/1/l/${hexIdPattern}$`, 'i')
 

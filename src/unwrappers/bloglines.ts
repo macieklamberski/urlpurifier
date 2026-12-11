@@ -1,6 +1,7 @@
 import { isAnyOf } from 'trousse'
-import { createPathUnwrapper, decodePathTarget, isEncodedPathTarget } from '../pathTarget.js'
-import { createUnwrapper, encodedSchemePattern, readParamTarget } from '../utils.js'
+import { encodedSchemePattern } from '../patterns.js'
+import { createPathUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { decodePathTarget, isEncodedPathTarget, readParamTarget } from '../utils/targets.js'
 
 const formPathRegex = /^\/sub\/?$/i
 const rawFeedPrefixRegex = new RegExp(`^/sub/(?=${encodedSchemePattern})`, 'i')

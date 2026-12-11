@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // QQ Mail reader subscribe link (mail.qq.com/cgi-bin/feed?u=<feed>).
 // Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.

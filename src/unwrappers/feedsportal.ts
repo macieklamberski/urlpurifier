@@ -1,5 +1,5 @@
 import { isHttpUrl } from 'trousse'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
 
 const feedsportalPathRegex = /\/(?<id>[0-9A-Za-z]{20,})\/story01\.htm$/i
 

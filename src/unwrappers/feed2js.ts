@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Feed2JS feed widget ([www.]feed2js.org/feed2js.php?src=<feed>, and its copy on
 // [www.]feedroll.com/rssviewer/feed2js.php?src=<feed>).

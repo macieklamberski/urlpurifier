@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // CleverComm newsletter click tracker (editor.clevercomm.com/y.z?l=<target>&j=<n>&e=<n>&t=h).
 // Opt-in: unwrapping removes the sender's click count.

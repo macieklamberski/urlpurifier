@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // GeoRiot / Geni.us geo-targeted affiliate redirect
 // (target.georiot.com/Proxy.ashx?GR_URL=<target>, also on buy.geni.us and the custom domains

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Rediffmail webmail link redirect (www.rediffmail.com/cgi-bin/red.cgi?red=<target>&isImage=0),
 // also on links.rediff.com, where the www host now sends it.

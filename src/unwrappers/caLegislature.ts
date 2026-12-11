@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // California Legislature constituent email click tracker
 // (lcmspubcontact.lc.ca.gov/PublicLCMS/LinkTracking.php?id=<link>&url=<target>).

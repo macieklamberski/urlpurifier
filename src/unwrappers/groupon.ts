@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Groupon affiliate click (tracking.groupon.com/r?tsToken=<token>&url=<target>, and the per-country
 // hosts such as t.groupon.co.uk and t.grouponnz.co.nz).

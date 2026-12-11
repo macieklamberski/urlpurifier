@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // PhilPapers outbound link to a work's source (philpapers.org/go.pl?id=<id>&proxyId=&u=<target>).
 export const unwrapPhilpapers = createQueryUnwrapper({

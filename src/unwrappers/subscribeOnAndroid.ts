@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The feed follows the host, so the first segment has to look like a host, or a scheme some
 // publishers leave on the feed. The site's own pages, such as /help/ and /favicon.ico, do not.

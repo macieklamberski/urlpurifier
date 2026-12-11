@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // BlinkList bookmark button (www.blinklist.com/index.php?Action=Blink/addblink.php&Url=<page>, also
 // on the bare host).

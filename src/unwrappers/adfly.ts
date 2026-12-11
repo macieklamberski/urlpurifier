@@ -1,5 +1,6 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, httpSchemeRegex } from '../utils.js'
+import { httpSchemeRegex } from '../patterns.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/\d+\/(?:banner\/|int\/)?(?<target>.+)$/i
 // A scheme-less target starts with a dotted host, which tells it from a custom alias.

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Windows Live Favorites bookmark form (favorites.live.com/quickadd.aspx?url=<target>), never the
 // title= text.

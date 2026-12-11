@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // ValueCommerce affiliate redirect (ck.jp.ap.valuecommerce.com/servlet/referral?vc_url=<target>,
 // atq.ck.valuecommerce.com/servlet/atq/referral?vc_url=<target> and

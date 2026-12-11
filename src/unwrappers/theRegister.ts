@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The counter forwards only to The Register's own sites, so the target must start with one of
 // them, with or without its scheme. Any other host lands on a missing page on theregister.com.

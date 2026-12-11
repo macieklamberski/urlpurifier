@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Tumblr outbound redirect (t.umblr.com/redirect?z=<target>).
 export const unwrapTumblr = createQueryUnwrapper({

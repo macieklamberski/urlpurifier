@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // LinkConnector affiliate click (www.linkconnector.com/ta.php?lc=<id>&url=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

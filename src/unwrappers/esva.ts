@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // ESVA email link protection (urlsand.esvalabs.com/?u=<target>).
 // Opt-in: unwrapping skips the gateway's click-time check of the target.

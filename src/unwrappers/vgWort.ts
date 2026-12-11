@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // The counter id.
 const pathRegex = /^\/na\/[0-9a-f]+$/i

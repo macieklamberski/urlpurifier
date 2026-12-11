@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // The Mint install folder, such as /stats/ or /mint/, then the Downloads pepper's script.
 const pathRegex = /^\/[^/]+\/pepper\/orderedlist\/downloads\/download\.php$/i

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // WordPress.com outbound link tracker (go2.wordpress.com/?id=<id>&url=<target>).
 // Opt-in: unwrapping drops the publisher's commission. The id looks like an affiliate publisher id.

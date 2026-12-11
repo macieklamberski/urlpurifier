@@ -1,5 +1,5 @@
-import { createPathUnwrapper } from '../pathTarget.js'
-import { encodedSchemePattern } from '../utils.js'
+import { encodedSchemePattern } from '../patterns.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // The show slug, an optional one-letter segment, and then the target, which starts with a scheme
 // or a host. A path with no host after the show is a file Blubrry hosts itself.

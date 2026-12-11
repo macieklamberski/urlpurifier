@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // WikiZero Wikipedia mirror proxy (www.wikizero.biz/index.php?q=<base64url>). The q param is a
 // base64url-encoded Wikipedia URL without padding.

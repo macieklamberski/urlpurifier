@@ -1,5 +1,5 @@
 import { isRegionHostOf } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // LinkedIn share (linkedin.com/shareArticle?url=<page>, /sharing/share-offsite?url=,
 // /cws/share?url= and /share?url=, each also with a trailing slash, on www., bare and the

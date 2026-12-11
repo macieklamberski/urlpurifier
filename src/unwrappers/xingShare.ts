@@ -1,5 +1,7 @@
 import { isAnyOf, parseUrl } from 'trousse'
-import { createUnwrapper, getParamValues, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { getParamValues } from '../utils/params.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const sharePathRegex =
   /^\/(?:spi\/shares\/new|social_plugins\/share(?:\/new)?|social\/share\/spi)\/?$/i

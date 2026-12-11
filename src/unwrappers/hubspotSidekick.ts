@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const clickPathRegex = /^\/(?:e1t|s[12]t)\/c\/5\/[^/]+$/i
 

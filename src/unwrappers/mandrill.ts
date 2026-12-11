@@ -1,5 +1,5 @@
 import { decodeBase64Url, isString, parseJson } from 'trousse'
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const hosts = ['go.mnsvc.com', 'mandrillapp.com']
 

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Proofpoint URLDefense v1 (urldefense.proofpoint.com/v1/url?u=<target>), with the target
 // percent-encoded as any query value.

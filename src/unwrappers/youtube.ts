@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // YouTube external redirect (www.youtube.com/redirect?q=<target>).
 export const unwrapYoutube = createQueryUnwrapper({

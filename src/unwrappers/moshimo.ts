@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Moshimo affiliate click (af.moshimo.com/af/c/click?url=<target>, also on c.af.moshimo.com and
 // f.moshimo.com).

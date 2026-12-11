@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // TradeTracker affiliate click (tc.tradetracker.net/?c=<campaign>&m=<material>&a=<affiliate>
 // &u=<target>).

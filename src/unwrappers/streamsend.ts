@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Some senders left the recipient hash unrendered, such as `{{{tracking_hash}}}`, so the two
 // hash segments take any characters.

@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Recruitics job-listings redirect (jsv3.recruitics.com/redirect?rx_url=<target>).
 // Opt-in: unwrapping removes the click attribution.

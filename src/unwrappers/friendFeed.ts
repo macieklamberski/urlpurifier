@@ -1,5 +1,6 @@
 import { isAnyOf, parseUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // FriendFeed share links (friendfeed.com/share?url=<page>, /share?link=, the bookmarklet frame at
 // /share/bookmarklet/frame#url=, and the root form /?url=). The `title=` beside them is free text.

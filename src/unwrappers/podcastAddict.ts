@@ -1,6 +1,7 @@
-import { readPathTarget } from '../pathTarget.js'
+import { encodedSchemePattern } from '../patterns.js'
 import type { UrlUnwrapper } from '../types.js'
-import { createUnwrapper, encodedSchemePattern } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readPathTarget } from '../utils/targets.js'
 
 const feedPrefixRegex = /^\/feed\//i
 const encodedFeedPathRegex = new RegExp(`^/feed/${encodedSchemePattern}%(?:25)?2f`, 'i')

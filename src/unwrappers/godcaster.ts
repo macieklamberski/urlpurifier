@@ -1,5 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createPathUnwrapper, createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 // The first number is the show, as in the show's feeds.godcaster.fm/player_<n>.xml.
 const episodePrefixRegex = /^\/act\/e\/\d+\/\d+\/\d+\//i

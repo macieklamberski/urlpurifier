@@ -1,6 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { readPathTarget } from '../pathTarget.js'
-import { createUnwrapper } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readPathTarget } from '../utils/targets.js'
 
 const optionsRegex = /^\/:(?<options>[^/]*)\//
 // morss reads one option segment, so a second `:` segment is part of the target and 404s.

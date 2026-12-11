@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Ehub affiliate click (ehub.cz/system/scripts/click.php?a_aid=<id>&a_bid=<id>&desturl=<target>).
 // Opt-in: unwrapping drops the publisher's commission.

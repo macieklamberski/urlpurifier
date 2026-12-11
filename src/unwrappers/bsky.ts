@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Bluesky outbound link redirect (go.bsky.app/redirect?u=<target>).
 export const unwrapBsky = createQueryUnwrapper({

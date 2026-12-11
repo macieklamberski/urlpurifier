@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // weserv image proxy (wsrv.nl/?url=<source>). weserv reads a raw `+` in the source literally.
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.

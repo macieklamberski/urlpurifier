@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Proofpoint TAP URL Isolation link rewriting in email
 // (urlisolation.com/browser?clickId=<id>&traceToken=<token>&url=<target>).

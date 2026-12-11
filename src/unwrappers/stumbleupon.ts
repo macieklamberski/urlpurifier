@@ -1,5 +1,5 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 const hosts = 'stumbleupon.com'
 

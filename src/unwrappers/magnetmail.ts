@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // MagnetMail email click tracker ([www.]mmsend<n>.com/link.cfm?r=<id>&sid=<id>&m=<id>&u=<account>
 // &s=<target>).

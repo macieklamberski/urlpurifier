@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // AliExpress Portals affiliate deep link (s.click.aliexpress.com/deep_link.htm?aff_short_key=<id>&
 // dl_target_url=<target>).

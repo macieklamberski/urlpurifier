@@ -1,5 +1,6 @@
 import { hasQueryParam, isAnyOf, isHttpUrl } from 'trousse'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // HasOffers (TUNE) affiliate click on any host
 // (<network>.go2cloud.org/aff_c?offer_id=<id>&aff_id=<id>&url=<target>).

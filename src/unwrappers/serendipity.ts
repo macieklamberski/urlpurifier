@@ -1,5 +1,6 @@
 import { decodeBase64, hasQueryParam, isHttpUrl } from 'trousse'
-import { createUnwrapper, readDecodedParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readDecodedParamTarget } from '../utils/targets.js'
 
 // The exit tracker at the blog root or under one blog folder.
 const pathRegex = /^(?:\/[^/]+)?\/exit\.php$/i

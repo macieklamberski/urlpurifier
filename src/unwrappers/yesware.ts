@@ -1,5 +1,6 @@
-import { resolvePathTarget } from '../pathTarget.js'
-import { createQueryUnwrapper, createUnwrapper, hexIdPattern } from '../utils.js'
+import { hexIdPattern } from '../patterns.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { resolvePathTarget } from '../utils/targets.js'
 
 const trackPathRegex = new RegExp(
   String.raw`^/tt/[\da-f]{40}/${hexIdPattern}/${hexIdPattern}/(?<target>.+)$`,

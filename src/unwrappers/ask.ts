@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // Ask.com search result click redirect (wzus.ask.com/r?...&u=<target>).
 export const unwrapAsk = createQueryUnwrapper({

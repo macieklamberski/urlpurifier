@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 const hosts = ['facebook.com', 'm.facebook.com', 'pt-br.facebook.com', 'de.facebook.com']
 

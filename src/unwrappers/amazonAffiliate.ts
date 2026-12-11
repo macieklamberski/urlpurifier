@@ -1,6 +1,6 @@
 import { isAnyOf, isHostOf } from 'trousse'
-import { resolvePathTarget } from '../pathTarget.js'
-import { createUnwrapper, readParamTarget } from '../utils.js'
+import { createUnwrapper } from '../utils/factories.js'
+import { readParamTarget, resolvePathTarget } from '../utils/targets.js'
 
 const amazonPathRegex = /^\/x\/c\/[^/]+\/(?<target>https?:\/\/.+)$/i
 const storeRedirectPathRegex = /^\/gp\/redirect\.html(?:\/ref=.+)?$/i

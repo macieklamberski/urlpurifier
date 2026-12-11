@@ -1,4 +1,4 @@
-import { createPathUnwrapper } from '../pathTarget.js'
+import { createPathUnwrapper } from '../utils/factories.js'
 
 // Stops before the path's first run of slashes with a host behind it, unless an encoded quote
 // or angle bracket shows markup in the path, or the run follows a raw or encoded `:` or `=`, as a

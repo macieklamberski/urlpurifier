@@ -1,4 +1,4 @@
-import { createQueryUnwrapper } from '../utils.js'
+import { createQueryUnwrapper } from '../utils/factories.js'
 
 // communicationAds affiliate click (www.communicationads.net/tc.php?t=<campaign id>&
 // deeplink=<target>).

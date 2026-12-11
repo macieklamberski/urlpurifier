@@ -1,6 +1,6 @@
-import { decodePathTarget } from '../pathTarget.js'
 import type { UrlUnwrapper } from '../types.js'
-import { createQueryUnwrapper, createUnwrapper } from '../utils.js'
+import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
+import { decodePathTarget } from '../utils/targets.js'
 
 const hosts = ['inoreader.com', 'jp.inoreader.com']
 
