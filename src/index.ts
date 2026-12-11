@@ -51,6 +51,7 @@ export type {
   TrackingEntry,
   TrackingParam,
   TrackingValueTest,
+  UnwrapUrlOptions,
   UrlUnwrapper,
   UrlUnwrapperOptions,
 } from './types.js'

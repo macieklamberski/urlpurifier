@@ -8,6 +8,12 @@ export type UrlUnwrapperOptions = {
   repairUrlFn?: RepairUrlFn
 }
 
+// What `unwrapUrl` takes in place of a bare unwrapper list.
+export type UnwrapUrlOptions = {
+  unwrappers?: ReadonlyArray<UrlUnwrapper>
+  repairUrlFn?: RepairUrlFn
+}
+
 // Extracts the wrapped target URL when the given URL matches a known
 // redirect or tracking wrapper. Returns undefined when it does not apply.
 export type UrlUnwrapper = (url: URL, options?: UrlUnwrapperOptions) => string | undefined

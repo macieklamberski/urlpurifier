@@ -1383,6 +1383,39 @@ describe('purifyUrl with a malformed target', () => {
   })
 })
 
+describe('unwrapUrl with options', () => {
+  const repairUrlFn: RepairUrlFn = (url, base) => {
+    return repairUrl(url.replace(defangedSchemeRegex, 'https:'), base)
+  }
+
+  it('should repair the target with a custom repairUrlFn', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn })).toBe(expected)
+  })
+
+  it('should use the default unwrappers when the options name none', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUrl(value, { repairUrlFn })).toBe(expected)
+  })
+
+  it('should use the unwrapper list from the options', () => {
+    const value = 'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2Fpost'
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(expected)
+  })
+
+  it('should leave a defanged target alone with the default repair', () => {
+    const value = 'https://www.google.com/url?q=hxxps://example.com/post'
+
+    expect(unwrapUrl(value, {})).toBeUndefined()
+  })
+})
+
 describe('purifyUrl with a custom repairUrlFn', () => {
   // Security mail defangs a link as `hxxps://`, which trousse's `repairUrl` leaves alone.
   const repairUrlFn: RepairUrlFn = (url, base) => {

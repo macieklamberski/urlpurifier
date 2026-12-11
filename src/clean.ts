@@ -14,6 +14,7 @@ import type {
   PurifyUrlOptions,
   TrackingEntry,
   TrackingParam,
+  UnwrapUrlOptions,
   UrlUnwrapper,
   UrlUnwrapperOptions,
 } from './types.js'
@@ -555,12 +556,23 @@ const applyUnwrappers = (
   return applyUnwrappers(sessionless, unwrappers, index, options)
 }
 
+// `Array.isArray` narrows a readonly array union to `any[]` and leaves the other member in place.
+const isUnwrapperList = (
+  value: ReadonlyArray<UrlUnwrapper> | UnwrapUrlOptions | undefined,
+): value is ReadonlyArray<UrlUnwrapper> => {
+  return Array.isArray(value)
+}
+
 // Apply unwrappers in order and return the first extracted target URL that survives cleaning,
 // serialized as in purifyUrl, or undefined when none match or the input cannot be parsed.
 export const unwrapUrl = (
   url: string,
-  unwrappers: ReadonlyArray<UrlUnwrapper> = defaultUnwrappers,
+  unwrappersOrOptions?: ReadonlyArray<UrlUnwrapper> | UnwrapUrlOptions,
 ): string | undefined => {
+  const options = isUnwrapperList(unwrappersOrOptions)
+    ? { unwrappers: unwrappersOrOptions }
+    : unwrappersOrOptions
+  const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const parsed = parseUrl(url)
 
   if (!parsed) {
@@ -568,7 +580,9 @@ export const unwrapUrl = (
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  const target = applyUnwrappers(parsed, unwrappers, index, {})
+  const target = applyUnwrappers(parsed, unwrappers, index, {
+    repairUrlFn: options?.repairUrlFn,
+  })
 
   if (!target) {
     return

@@ -122,9 +122,18 @@ The earlier names, `cleanUrl` and `CleanUrlOptions`, still work. Both are deprec
 
 So do these earlier export names, each deprecated beside its new one and removed in 4.0.0: `sessionParams` for `sessionIdParams`, `trackingParamsLiterals` and `trackingParamsPatterns` for `knownTrackingParamLiterals` and `knownTrackingParamPatterns`, `unwrapYouTube` for `unwrapYoutube`, and `unwrapBlueskyRedirect`, `unwrapFacebookShim`, `unwrapInstagramShim` and `unwrapThreadsShim` for `unwrapBsky`, `unwrapFacebook`, `unwrapInstagram` and `unwrapThreads`.
 
-### `unwrapUrl(url, unwrappers?)`
+### `unwrapUrl(url, options?)`
 
 Runs one pass of the unwrappers and returns the first target, or `undefined`.
+
+```ts
+unwrapUrl(url, {
+  unwrappers: defaultUnwrappers, // Unwrappers to try, in order.
+  repairUrlFn: repairUrl, // Repairs each unwrapped target, as in purifyUrl.
+})
+```
+
+The second argument also takes the unwrapper list alone, as `unwrapUrl(url, unwrappers)`.
 
 An unwrapper list that arrives a second time is indexed by host and cached per array, so a url runs only the unwrappers that can match its host. To change a list, pass a new array.
 
