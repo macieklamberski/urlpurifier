@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { purifyUrl } from '../clean.js'
 import { unwrapMcas } from './mcas.js'
 
 describe('unwrapMcas', () => {
@@ -22,12 +23,11 @@ describe('unwrapMcas', () => {
   })
 
   it('should strip the proxy suffix from a target with no path', () => {
-    const value = new URL(
-      'https://mcas-proxyweb.mcas.ms/certificate-checker?login=false&originalUrl=http%3A%2F%2Fwww.example.com.mcas.ms%3FMcasTsid%3D20892&McasCSRF=2295e13e90127103c96f8cc0ba71aac7773ca3b1e764e419fc73c9aac276c41f',
-    )
+    const value =
+      'https://mcas-proxyweb.mcas.ms/certificate-checker?login=false&originalUrl=http%3A%2F%2Fwww.example.com.mcas.ms%3FMcasTsid%3D20892&McasCSRF=2295e13e90127103c96f8cc0ba71aac7773ca3b1e764e419fc73c9aac276c41f'
     const expected = 'http://www.example.com/?McasTsid=20892'
 
-    expect(unwrapMcas(value)).toBe(expected)
+    expect(purifyUrl(value, { unwrappers: [unwrapMcas] })).toBe(expected)
   })
 
   it('should strip the government cloud suffix from the host of the target', () => {
@@ -58,12 +58,11 @@ describe('unwrapMcas', () => {
   })
 
   it('should repair a target without a scheme', () => {
-    const value = new URL(
-      'https://mcas-proxyweb.mcas.ms/certificate-checker?login=false&originalUrl=example.com.mcas.ms/post',
-    )
+    const value =
+      'https://mcas-proxyweb.mcas.ms/certificate-checker?login=false&originalUrl=example.com.mcas.ms/post'
     const expected = 'https://example.com/post'
 
-    expect(unwrapMcas(value)).toBe(expected)
+    expect(purifyUrl(value, { unwrappers: [unwrapMcas] })).toBe(expected)
   })
 
   it('should return undefined when originalUrl param is missing', () => {
