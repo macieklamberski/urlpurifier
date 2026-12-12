@@ -1,4 +1,4 @@
-import { encodedSchemePattern } from '../patterns.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createPathUnwrapper } from '../utils/factories.js'
 
 // The converter path, then the target host, with a doubled slash or the target's scheme kept.

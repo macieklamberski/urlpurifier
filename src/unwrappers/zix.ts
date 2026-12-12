@@ -1,4 +1,4 @@
-import { base64UrlCharPattern } from '../patterns.js'
+import { base64UrlCharPattern } from '../constants.js'
 import { createQueryUnwrapper } from '../utils/factories.js'
 
 // A hex digest, then the link id.

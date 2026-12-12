@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { decodeBase64, getQueryParam } from 'trousse'
 import { purifyUrl } from '../clean.js'
-import { httpSchemeRegex } from '../patterns.js'
+import { httpSchemeRegex } from '../constants.js'
 import type { UrlUnwrapper } from '../types.js'
 import {
   createPathUnwrapper,

@@ -1,5 +1,5 @@
 import { isAnyOf } from 'trousse'
-import { encodedSchemePattern } from '../patterns.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createPathUnwrapper, createUnwrapper } from '../utils/factories.js'
 import { decodePathTarget, isEncodedPathTarget, readParamTarget } from '../utils/targets.js'
 

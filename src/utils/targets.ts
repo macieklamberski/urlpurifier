@@ -18,7 +18,7 @@ import {
   subtitleExtensions,
   videoExtensions,
 } from 'trousse'
-import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../patterns.js'
+import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../constants.js'
 import type { RepairUrlFn, UrlUnwrapperOptions } from '../types.js'
 import { getParamValues, type PlusReading } from './params.js'
 

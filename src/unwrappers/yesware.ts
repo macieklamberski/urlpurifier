@@ -1,4 +1,4 @@
-import { hexIdPattern } from '../patterns.js'
+import { hexIdPattern } from '../constants.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 import { resolvePathTarget } from '../utils/targets.js'
 

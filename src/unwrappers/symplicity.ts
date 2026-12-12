@@ -1,4 +1,4 @@
-import { hexIdPattern } from '../patterns.js'
+import { hexIdPattern } from '../constants.js'
 import { createPathUnwrapper } from '../utils/factories.js'
 
 // The target follows `realurl=` in the path unencoded, often with a single slash after the scheme.

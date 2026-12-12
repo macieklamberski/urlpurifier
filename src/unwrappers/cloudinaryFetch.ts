@@ -1,5 +1,5 @@
 import { decodePercent } from 'trousse'
-import { encodedSchemePattern } from '../patterns.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { decodeEncodedScheme, isEncodedPathTarget, readPathSource } from '../utils/targets.js'
 

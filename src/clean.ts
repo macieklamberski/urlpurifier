@@ -1,6 +1,6 @@
 import { fixEscapedAmpersands, normalizeUrl, parseUrl, stripWww } from 'trousse'
+import { controlCharactersRegex } from './constants.js'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
-import { controlCharactersRegex } from './patterns.js'
 import type {
   PurifyUrlOptions,
   TrackingParam,
