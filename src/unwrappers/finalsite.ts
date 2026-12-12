@@ -1,6 +1,6 @@
-import { hasQueryParam, isAnyOf, isHttpUrl } from 'trousse'
+import { hasQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readParamTarget } from '../utils/targets.js'
 
 const paths = ['/forward.cfm', '/cf_news/forward.cfm']
 
@@ -20,7 +20,7 @@ export const unwrapFinalsite = createUnwrapper({
     // the last one holds the target.
     const target = readParamTarget(url, 'dest', { ...options, index: -1 })
 
-    if (!target || !isHttpUrl(target)) {
+    if (!isHttpTarget(target, options)) {
       return
     }
 

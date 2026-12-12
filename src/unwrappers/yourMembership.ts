@@ -1,6 +1,6 @@
-import { getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
+import { getQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readParamTarget } from '../utils/targets.js'
 
 const ymlinkRegex = /^\d+$/
 
@@ -21,7 +21,7 @@ export const unwrapYourMembership = createUnwrapper({
 
     const target = readParamTarget(url, 'finalurl', options)
 
-    if (target && isHttpUrl(target)) {
+    if (isHttpTarget(target, options)) {
       return target
     }
   },

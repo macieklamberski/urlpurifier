@@ -1,6 +1,6 @@
-import { decodeBase64, getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
+import { decodeBase64, getQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readDecodedParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readDecodedParamTarget } from '../utils/targets.js'
 
 // DataLife Engine leaving redirect (<site host>/engine/go.php?url=<base64>, also routed as
 // /index.php?do=go&url=<base64>). Each site runs the CMS on its own host, so the exact path and a
@@ -18,7 +18,7 @@ export const unwrapDatalifeEngine = createUnwrapper({
 
     const target = readDecodedParamTarget(url, 'url', decodeBase64, options)
 
-    if (target && isHttpUrl(target)) {
+    if (isHttpTarget(target, options)) {
       return target
     }
   },

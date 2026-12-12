@@ -1,6 +1,6 @@
-import { decodePercent, hasQueryParam, isHttpUrl } from 'trousse'
+import { decodePercent, hasQueryParam } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readParamTarget } from '../utils/targets.js'
 
 // The delivery directory varies per install, such as /www/delivery/ or /openx/www/delivery/.
 // ck.php is the click script, cl.php the signed one.
@@ -34,7 +34,7 @@ export const unwrapReviveAdserver = createUnwrapper({
 
       const target = decodePercent(url.search.slice(index + marker.length))
 
-      if (isHttpUrl(target)) {
+      if (isHttpTarget(target, options)) {
         return target
       }
 
@@ -47,7 +47,7 @@ export const unwrapReviveAdserver = createUnwrapper({
 
     const target = readParamTarget(url, 'dest', options)
 
-    if (!target || !isHttpUrl(target)) {
+    if (!isHttpTarget(target, options)) {
       return
     }
 

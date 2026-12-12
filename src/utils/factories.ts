@@ -4,7 +4,6 @@ import {
   isFunction,
   isHostOf,
   isHostOrSubdomainOf,
-  isHttpUrl,
   isPresent,
   isString,
   isSubdomainOf,
@@ -15,6 +14,7 @@ import type { PlusReading } from './params.js'
 import {
   appendLinkFragment,
   decodeEncodedTarget,
+  isHttpTarget,
   readDecodedParamTarget,
   readParamTarget,
   readPathTarget,
@@ -95,7 +95,7 @@ export type QueryUnwrapperConfig = UnwrapperBaseConfig &
     path?: string | RegExp | ReadonlyArray<string>
     params: string | ReadonlyArray<string>
     index?: number // The value of a repeated param to read, such as -1 for the last
-    requireHttp?: boolean // A value counts only when it parses as an http url, before any repair
+    requireHttp?: boolean // A value counts only when the url repair turns it into an http url
   }
 
 type OmitEach<Type, Key extends PropertyKey> = Type extends unknown ? Omit<Type, Key> : never
@@ -326,8 +326,8 @@ const createQueryShapesUnwrapper = (config: QueryShapesConfig): UrlUnwrapper => 
 // on `path` when given: an exact path or a list, compared in any case, or a regex. A value the
 // readers skip, such as an app's own `myapp://open`, a relative path such as `/local/page` or a
 // title, moves on to the next param. A host with no scheme, or with a port as `example.com:8080/`,
-// is repaired, unless `requireHttp` is set: then a value moves on unless it already parses as an
-// http url, as `isHttpUrl` reads it, which an `anyHost` module needs to tell its carrier from
+// is repaired. With `requireHttp`, a value moves on unless the url repair turns it into an http
+// url, as `isHttpTarget` reads it, which an `anyHost` module needs to tell its carrier from
 // another site's param. With `shapes`, each entry is such an unwrapper of its own, tried in order.
 export const createQueryUnwrapper: CreateQueryUnwrapper = (config) => {
   if ('shapes' in config) {
@@ -361,7 +361,7 @@ export const createQueryUnwrapper: CreateQueryUnwrapper = (config) => {
           ? readDecodedParamTarget(url, param, decode, { ...options, index })
           : readParamTarget(url, param, { ...options, index, plus })
 
-        if (!target || (requireHttp && !isHttpUrl(target))) {
+        if (!target || (requireHttp && !isHttpTarget(target, options))) {
           continue
         }
 

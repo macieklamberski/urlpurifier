@@ -18,8 +18,8 @@ describe('unwrapFeedsportal', () => {
     expect(unwrapFeedsportal(value)).toBeUndefined()
   })
 
-  it('should return undefined when the decoded result has no http(s) prefix', () => {
-    const value = new URL('http://rss.feedsportal.com/c/x/0Zexample0Nzzzzzzzzzz/story01.htm')
+  it('should return undefined when the decoded result is no url', () => {
+    const value = new URL('http://rss.feedsportal.com/c/x/0Zexamplezzzzzzzzzzzzz/story01.htm')
 
     expect(unwrapFeedsportal(value)).toBeUndefined()
   })

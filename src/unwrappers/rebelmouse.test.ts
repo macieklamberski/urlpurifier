@@ -99,12 +99,13 @@ describe('unwrapRebelmouse', () => {
     expect(unwrapRebelmouse(value)).toBeUndefined()
   })
 
-  it('should return undefined for a player without a scheme in video_url', () => {
+  it('should extract a player without a scheme in video_url', () => {
     const value = new URL(
       'https://www.example.com/res/scraper/embed/?video_url=player.example.org%2Fembed%2F123',
     )
+    const expected = 'player.example.org/embed/123'
 
-    expect(unwrapRebelmouse(value)).toBeUndefined()
+    expect(unwrapRebelmouse(value)).toBe(expected)
   })
 
   it('should return undefined for a player frame without a carrier', () => {

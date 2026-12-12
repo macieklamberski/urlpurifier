@@ -1,6 +1,6 @@
-import { getQueryParam, isAnyOf, isHttpUrl } from 'trousse'
+import { getQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { isHttpTarget, readParamTarget } from '../utils/targets.js'
 
 // 2Checkout affiliate redirect on secure.2checkout.com, secure.avangate.com and merchants' hosts:
 // /affiliate.php?ACCOUNT=<merchant>&AFFILIATE=<id>&PATH=<target>. The path, both ids and an http
@@ -20,7 +20,7 @@ export const unwrapTwoCheckout = createUnwrapper({
 
     const target = readParamTarget(url, 'PATH', options)
 
-    if (!target || !isHttpUrl(target)) {
+    if (!isHttpTarget(target, options)) {
       return
     }
 

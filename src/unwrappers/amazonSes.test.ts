@@ -12,10 +12,11 @@ describe('unwrapAmazonSes', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapAmazonSes] })).toBe(expected)
   })
 
-  it('should keep the wrapper for a target without a scheme on a sender host', () => {
+  it('should extract a target without a scheme on a sender host', () => {
     const value = `https://links.example.com/CL0/www.example.com/post${tail}`
+    const expected = 'https://www.example.com/post'
 
-    expect(purifyUrl(value, { unwrappers: [unwrapAmazonSes] })).toBe(value)
+    expect(purifyUrl(value, { unwrappers: [unwrapAmazonSes] })).toBe(expected)
   })
 
   it('should extract target from the path', () => {
