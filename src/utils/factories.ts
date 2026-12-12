@@ -9,98 +9,26 @@ import {
   isSubdomainOf,
 } from 'trousse'
 import locales from '../locales.json' with { type: 'json' }
-import type { UrlUnwrapper, UrlUnwrapperOptions } from '../types.js'
+import type {
+  PathUnwrapperConfig,
+  QueryUnwrapperConfig,
+  UnwrapperConfig,
+  UnwrapperHosts,
+  UrlUnwrapper,
+} from '../types.js'
 import { foldWwwHosts, getLastSegment, type HostList, normalizeHost } from './hosts.js'
-import type { PlusReading } from './params.js'
 import {
   appendLinkFragment,
   decodeEncodedTarget,
   readDecodedParamTarget,
   readParamTarget,
   readPathTarget,
-  type TargetDecoder,
-  type TargetScheme,
 } from './targets.js'
-
-// `hosts` matches a host exactly, or by regex, and a plain host also matches its `www.` or bare
-// form. `domains` also matches every subdomain, and `subdomains` matches only the subdomains, never
-// the domain itself. `brands` matches a brand on any ending, as trousse's `isBrandDomainOf` reads
-// it, and with any of the other three also those. A `match` regex then picks the brand's
-// subdomains, such as `/^news\.google\./`. `anyHost` matches every host, for a path shape senders
-// run on their own domains, and skips the host index.
-export type UnwrapperHosts =
-  | {
-      hosts: HostList
-      domains?: never
-      subdomains?: never
-      brands?: never
-      anyHost?: never
-      lastSegment?: never
-    }
-  | {
-      domains: HostList
-      hosts?: never
-      subdomains?: never
-      brands?: never
-      anyHost?: never
-      lastSegment?: never
-    }
-  | {
-      subdomains: HostList
-      hosts?: never
-      domains?: never
-      brands?: never
-      anyHost?: never
-      lastSegment?: never
-    }
-  | {
-      brands: string | ReadonlyArray<string>
-      hosts?: HostList
-      domains?: HostList
-      subdomains?: HostList
-      anyHost?: never
-      lastSegment?: never
-    }
-  | {
-      anyHost: true
-      lastSegment?: string | ReadonlyArray<string> // Each one a matching path can end in
-      hosts?: never
-      domains?: never
-      subdomains?: never
-      brands?: never
-    }
 
 // A host entry a function decides, given the host in lowercase without its trailing dot.
 export type HostCheck = (host: string) => boolean
 
 export type HostMatch = RegExp | HostCheck
-
-export type UnwrapperBaseConfig = UnwrapperHosts & {
-  match?: HostMatch | ReadonlyArray<HostMatch> // Narrows the hosts above to those any entry takes
-  foldWww?: false // A host and its `www.` form are different services, so `hosts` match as listed
-  ignoreLinkFragment?: boolean // The link opens a page or an image, or the page reads the fragment
-  targets?: { encoded?: boolean } // Retries with the url's first encoded target decoded
-}
-
-export type UnwrapperConfig = UnwrapperBaseConfig & {
-  unwrap: (url: URL, options: UrlUnwrapperOptions) => string | undefined
-}
-
-// `decode` reads the raw value with its `+` kept, so `plus` is read only without it.
-export type QueryUnwrapperConfig = UnwrapperBaseConfig &
-  (
-    | { decode: TargetDecoder; plus?: never } // The carrier holds the target encoded, as in base64
-    | { plus?: PlusReading; decode?: never } // How the service reads a raw `+` in the target
-  ) & {
-    path?: string | RegExp | ReadonlyArray<string>
-    params: string | ReadonlyArray<string>
-    index?: number // The value of a repeated param to read, such as -1 for the last
-    /**
-     * @deprecated Has no effect, since every param read already skips a value the url repair
-     * cannot read. Removed in 4.0.0.
-     */
-    requireHttp?: boolean
-  }
 
 type OmitEach<Type, Key extends PropertyKey> = Type extends unknown ? Omit<Type, Key> : never
 
@@ -115,11 +43,6 @@ export type QueryShapesConfig = {
 export type CreateQueryUnwrapper = {
   (config: QueryShapesConfig): UrlUnwrapper
   (config: QueryUnwrapperConfig): UrlUnwrapper
-}
-
-export type PathUnwrapperConfig = UnwrapperBaseConfig & {
-  prefix: RegExp // Anchor with `^`: the target is read from where its match ends
-  scheme?: TargetScheme
 }
 
 // Whether any entry of `match` takes the url's host: a regex as `isHostOf` reads it, a host check

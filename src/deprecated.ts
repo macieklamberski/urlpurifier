@@ -5,13 +5,12 @@ import {
   knownTrackingParamPatterns,
   sessionIdParams,
 } from './defaults.js'
-import type { PurifyUrlOptions } from './types.js'
+import type { PurifyUrlOptions, QueryUnwrapperConfig } from './types.js'
 import { unwrapBsky } from './unwrappers/bsky.js'
 import { unwrapFacebook } from './unwrappers/facebook.js'
 import { unwrapInstagram } from './unwrappers/instagram.js'
 import { unwrapThreads } from './unwrappers/threads.js'
 import { unwrapYoutube } from './unwrappers/youtube.js'
-import type { QueryUnwrapperConfig } from './utils/factories.js'
 import { createQueryUnwrapper } from './utils/factories.js'
 
 /** @deprecated Use `purifyUrl` instead. Removed in 4.0.0. */

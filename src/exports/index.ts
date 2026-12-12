@@ -44,11 +44,18 @@ export {
   unwrapYouTube,
 } from '../deprecated.js'
 export type {
+  PathUnwrapperConfig,
+  PlusReading,
   PurifyUrlOptions,
+  QueryUnwrapperConfig,
   RepairUrlFn,
+  TargetDecoder,
   TrackingEntry,
   TrackingParam,
   TrackingValueTest,
+  UnwrapperBaseConfig,
+  UnwrapperConfig,
+  UnwrapperHosts,
   UnwrapUrlOptions,
   UrlUnwrapper,
   UrlUnwrapperOptions,
@@ -544,13 +551,4 @@ export { unwrapZencastr } from '../unwrappers/zencastr.js'
 export { unwrapZhihu } from '../unwrappers/zhihu.js'
 export { unwrapZix } from '../unwrappers/zix.js'
 export { unwrapZscalerIsolation } from '../unwrappers/zscalerIsolation.js'
-export type {
-  PathUnwrapperConfig,
-  QueryUnwrapperConfig,
-  UnwrapperBaseConfig,
-  UnwrapperConfig,
-  UnwrapperHosts,
-} from '../utils/factories.js'
 export { createPathUnwrapper, createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
-export type { PlusReading } from '../utils/params.js'
-export type { TargetDecoder } from '../utils/targets.js'

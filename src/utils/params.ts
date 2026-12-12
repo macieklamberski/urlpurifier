@@ -1,9 +1,7 @@
 import { decodeFormPart, decodePercent, getQueryParamValues } from 'trousse'
+import type { PlusReading } from '../types.js'
 
 const unencodedTargetRegex = /^(?:https?:\/|\/\/|[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?\/)/iu
-
-// A raw `+` read as a space, or kept as a `+`, where a service reads it one way whatever the value.
-export type PlusReading = 'space' | 'keep'
 
 // A raw query param value decoded as `URLSearchParams` does, except that a malformed escape stays
 // as written, and a `+` stays in an unencoded target, as in `wgtarget=https://example.com/a+b/`,

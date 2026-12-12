@@ -19,8 +19,8 @@ import {
   videoExtensions,
 } from 'trousse'
 import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../constants.js'
-import type { RepairUrlFn, UrlUnwrapperOptions } from '../types.js'
-import { getParamValues, type PlusReading } from './params.js'
+import type { PlusReading, RepairUrlFn, TargetDecoder, UrlUnwrapperOptions } from '../types.js'
+import { getParamValues } from './params.js'
 
 // What a target without a scheme forwards to: https, http or the link's own. Without a scheme
 // given, `purifyUrl` gives it https.
@@ -267,8 +267,6 @@ export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOp
 
   return repairTarget(target, undefined, options.repairUrlFn) !== undefined
 }
-
-export type TargetDecoder = (value: string) => string | undefined
 
 // The target a carrier param holds encoded, such as in base64: the first value, or the one at
 // `index`, decoded by `decode`, and decoded once more when it still holds an encoded scheme. The
