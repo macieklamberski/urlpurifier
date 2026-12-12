@@ -8,6 +8,7 @@ import {
   isString,
   isSubdomainOf,
 } from 'trousse'
+import locales from '../locales.json' with { type: 'json' }
 import type { UrlUnwrapper, UrlUnwrapperOptions } from '../types.js'
 import { foldWwwHosts, getLastSegment, type HostList, normalizeHost } from './hosts.js'
 import type { PlusReading } from './params.js'
@@ -249,11 +250,11 @@ export const createUnwrapper = (config: UnwrapperConfig): UrlUnwrapper => {
 
   // `getLastSegment` never returns a slash, so a segment holding one, or no segment, never matches.
   if (segments?.length === 0) {
-    throw new Error('lastSegment needs at least one segment')
+    throw new Error(locales.errors.lastSegmentEmpty)
   }
 
   if (segments?.some((segment) => segment.includes('/'))) {
-    throw new Error('lastSegment cannot hold a slash')
+    throw new Error(locales.errors.lastSegmentHasSlash)
   }
 
   const unwrap: UrlUnwrapper = (url, options = {}) => {

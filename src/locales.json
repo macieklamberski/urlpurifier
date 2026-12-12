@@ -1,0 +1,6 @@
+{
+  "errors": {
+    "lastSegmentEmpty": "lastSegment needs at least one segment",
+    "lastSegmentHasSlash": "lastSegment cannot hold a slash"
+  }
+}
