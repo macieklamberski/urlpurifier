@@ -1,6 +1,6 @@
 // Repairs a url string before it is parsed, such as trousse's `repairUrl`, resolving it against
-// `base` when given.
-export type RepairUrlFn = (url: string, base?: string) => string
+// `baseUrl` when given.
+export type RepairUrlFn = (url: string, baseUrl?: string) => string
 
 // What `purifyUrl` passes to every unwrapper. A target is repaired with `repairUrlFn`, trousse's
 // `repairUrl` when it is not given.

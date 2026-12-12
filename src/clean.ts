@@ -24,7 +24,7 @@ import {
 // `http:// https://host` and a host such as `example.com)` through `repairTarget`.
 const cleanTarget = (
   target: string | undefined,
-  base: string,
+  baseUrl: string,
   options: UrlUnwrapperOptions,
 ): string | undefined => {
   if (!target) {
@@ -38,7 +38,7 @@ const cleanTarget = (
     return
   }
 
-  return repairTarget(trimmed, base, options.repairUrlFn)
+  return repairTarget(trimmed, baseUrl, options.repairUrlFn)
 }
 
 const protocolRelativeRegex = /^\/\/[^/]/

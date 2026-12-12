@@ -1384,8 +1384,8 @@ describe('purifyUrl with a malformed target', () => {
 })
 
 describe('unwrapUrl with options', () => {
-  const repairUrlFn: RepairUrlFn = (url, base) => {
-    return repairUrl(url.replace(defangedSchemeRegex, 'https:'), base)
+  const repairUrlFn: RepairUrlFn = (url, baseUrl) => {
+    return repairUrl(url.replace(defangedSchemeRegex, 'https:'), baseUrl)
   }
 
   it('should repair the target with a custom repairUrlFn', () => {
@@ -1418,8 +1418,8 @@ describe('unwrapUrl with options', () => {
 
 describe('purifyUrl with a custom repairUrlFn', () => {
   // Security mail defangs a link as `hxxps://`, which trousse's `repairUrl` leaves alone.
-  const repairUrlFn: RepairUrlFn = (url, base) => {
-    return repairUrl(url.replace(defangedSchemeRegex, 'https:'), base)
+  const repairUrlFn: RepairUrlFn = (url, baseUrl) => {
+    return repairUrl(url.replace(defangedSchemeRegex, 'https:'), baseUrl)
   }
 
   it('should repair the target of a factory-built unwrapper', () => {
