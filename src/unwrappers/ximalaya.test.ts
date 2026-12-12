@@ -59,8 +59,8 @@ describe('unwrapXimalaya', () => {
   })
 
   it('should check the host of the target the caller repairs', () => {
-    const repairUrlFn: RepairUrlFn = (url, base) => {
-      return repairUrl(url.replaceAll(defangedDotRegex, '.'), base)
+    const repairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      return repairUrl(url.replaceAll(defangedDotRegex, '.'), baseUrl)
     }
     const value = new URL(
       'https://jt.ximalaya.com//GKwRIJEHdJdaAK_G9QHh-p5O.m4a?channel=rss&jt=https://audio[.]xmcdn[.]com/episode.m4a',
@@ -71,8 +71,8 @@ describe('unwrapXimalaya', () => {
   })
 
   it('should return undefined for a target the caller repairs outside xmcdn.com', () => {
-    const repairUrlFn: RepairUrlFn = (url, base) => {
-      return repairUrl(url.replaceAll(defangedDotRegex, '.'), base)
+    const repairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      return repairUrl(url.replaceAll(defangedDotRegex, '.'), baseUrl)
     }
     const value = new URL(
       'https://jt.ximalaya.com//GKwRIJEHdJdaAK_G9QHh-p5O.m4a?channel=rss&jt=https://example[.]com/episode.m4a',

@@ -110,13 +110,13 @@ purifyUrl(url, {
   // The default.
   maxUnwrapDepth: 12,
   // Repairs each unwrapped target before it is parsed. Defaults to trousse's `repairUrl`.
-  repairUrlFn: (url, base) => repairUrl(url.replace(/^hxxps:/, 'https:'), base),
+  repairUrlFn: (url, baseUrl) => repairUrl(url.replace(/^hxxps:/, 'https:'), baseUrl),
 })
 ```
 
 An unwrapped target that isn't a usable URL is ignored, and the wrapper is kept.
 
-`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `base`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes one level of HTML entities, reads a feed scheme, fixes a malformed scheme or host and escaped ampersands, and adds a missing scheme. Pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it, so repair that url yourself before calling `purifyUrl`.
+`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes one level of HTML entities, reads a feed scheme, fixes a malformed scheme or host and escaped ampersands, and adds a missing scheme. Pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it, so repair that url yourself before calling `purifyUrl`.
 
 The earlier names, `cleanUrl` and `CleanUrlOptions`, still work. Both are deprecated, removed in 4.0.0.
 

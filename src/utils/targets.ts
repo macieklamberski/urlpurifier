@@ -162,13 +162,13 @@ const fileExtensions = new Set(
 // The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
 // in front when a target whose host is written dotted but with no scheme fails, as
 // `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
-// `base`, the wrapper's site. `repairUrlFn` replaces trousse's `repairUrl`. A repair that carries
-// userinfo or keeps a junk host is no target: not a hostname such as `,ccam.cc`, no dot between
-// two labels, or a file extension. A title written as a dotted host with a colon, such as
+// `baseUrl`, the wrapper's site. `repairUrlFn` replaces trousse's `repairUrl`. A repair that
+// carries userinfo or keeps a junk host is no target: not a hostname such as `,ccam.cc`, no dot
+// between two labels, or a file extension. A title written as a dotted host with a colon, such as
 // `P.L.Travers:`, still reads as one.
 export const repairTarget = (
   target: string,
-  base?: string,
+  baseUrl?: string,
   repairUrlFn: RepairUrlFn = repairUrl,
 ): string | undefined => {
   const retryBehindHttps = (): string | undefined => {
@@ -221,11 +221,11 @@ export const repairTarget = (
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
   // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
-  if (repaired || !base || !sitePathRegex.test(target)) {
+  if (repaired || !baseUrl || !sitePathRegex.test(target)) {
     return repaired
   }
 
-  return checkTarget(resolveUrl(repairUrlFn(target, base), base))
+  return checkTarget(resolveUrl(repairUrlFn(target, baseUrl), baseUrl))
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {
