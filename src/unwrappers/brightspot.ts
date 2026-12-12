@@ -13,5 +13,4 @@ export const unwrapBrightspot = createQueryUnwrapper({
   index: -1,
   plus: 'keep',
   // On any host, only an http source tells the resizer from another site's /dims4/ path.
-  requireHttp: true,
 })

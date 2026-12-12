@@ -11,5 +11,4 @@ export const unwrapVbulletin = createQueryUnwrapper({
   lastSegment: 'redirect-to',
   path: pathRegex,
   params: 'redirect',
-  requireHttp: true,
 })

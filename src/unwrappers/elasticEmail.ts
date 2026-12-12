@@ -1,6 +1,6 @@
 import { hasQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // Elastic Email click tracker, on its own <code>.trk.elasticemail.com hosts and on senders' custom
 // tracking domains (tracking.<sender domain>/tracking/click?msgid=<id>&target=<target>).
@@ -13,12 +13,6 @@ export const unwrapElasticEmail = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'target', options)
-
-    if (!isHttpTarget(target, options)) {
-      return
-    }
-
-    return target
+    return readParamTarget(url, 'target', options)
   },
 })

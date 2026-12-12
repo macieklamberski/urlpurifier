@@ -13,5 +13,4 @@ export const unwrapGfnLinkProxy = createQueryUnwrapper({
   path: pathRegex,
   params: 'to',
   decode: decodeBase64,
-  requireHttp: true,
 })

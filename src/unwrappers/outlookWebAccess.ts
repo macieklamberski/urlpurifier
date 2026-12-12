@@ -14,5 +14,4 @@ export const unwrapOutlookWebAccess = createQueryUnwrapper({
   lastSegment: ['redir.asp', 'redir.aspx'],
   path: owaPathRegex,
   params: 'URL',
-  requireHttp: true,
 })

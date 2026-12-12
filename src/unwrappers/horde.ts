@@ -10,5 +10,4 @@ export const unwrapHorde = createQueryUnwrapper({
   lastSegment: 'go.php',
   path: pathRegex,
   params: 'url',
-  requireHttp: true,
 })

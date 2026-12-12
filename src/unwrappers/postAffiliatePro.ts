@@ -12,5 +12,4 @@ export const unwrapPostAffiliatePro = createQueryUnwrapper({
   lastSegment: 'click.php',
   path: pathRegex,
   params: 'desturl',
-  requireHttp: true,
 })

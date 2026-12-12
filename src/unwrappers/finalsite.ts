@@ -1,6 +1,6 @@
 import { hasQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const paths = ['/forward.cfm', '/cf_news/forward.cfm']
 
@@ -18,12 +18,6 @@ export const unwrapFinalsite = createUnwrapper({
 
     // A Finalsite email link nested unencoded in `dest` spills its own `dest` into this query, so
     // the last one holds the target.
-    const target = readParamTarget(url, 'dest', { ...options, index: -1 })
-
-    if (!isHttpTarget(target, options)) {
-      return
-    }
-
-    return target
+    return readParamTarget(url, 'dest', { ...options, index: -1 })
   },
 })

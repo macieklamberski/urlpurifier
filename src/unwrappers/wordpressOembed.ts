@@ -1,6 +1,6 @@
 import { getQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const prettyPathRegex = /^(?:\/[^/]+)*\/wp-json\/oembed\/1\.0\/embed$/i
 const restRoutePathRegex = /^(?:\/[^/]+)*\/(?:index\.php)?$/i
@@ -20,12 +20,6 @@ export const unwrapWordpressOembed = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'url', { ...options, index: -1 })
-
-    if (!isHttpTarget(target, options)) {
-      return
-    }
-
-    return target
+    return readParamTarget(url, 'url', { ...options, index: -1 })
   },
 })

@@ -10,5 +10,4 @@ export const unwrapLogicboard = createQueryUnwrapper({
   lastSegment: 'away.php',
   path: pathRegex,
   params: 's',
-  requireHttp: true,
 })

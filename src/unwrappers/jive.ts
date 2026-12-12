@@ -7,5 +7,4 @@ export const unwrapJive = createQueryUnwrapper({
   lastSegment: 'external-link.jspa',
   path: '/external-link.jspa',
   params: 'url',
-  requireHttp: true,
 })

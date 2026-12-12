@@ -8,5 +8,4 @@ export const unwrapMail2easy = createQueryUnwrapper({
   match: /^d-click\./i,
   path: /^\/u\/\d+\/\d+\/\d+\/\d+(?:_\d+)?\/(?:[0-9a-f]+\/)?$/i,
   params: 'url',
-  requireHttp: true,
 })

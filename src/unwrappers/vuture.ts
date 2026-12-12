@@ -10,5 +10,4 @@ export const unwrapVuture = createQueryUnwrapper({
   lastSegment: ['email_handler.aspx', 'handler'],
   path: handlerPaths,
   params: 'redirect',
-  requireHttp: true,
 })

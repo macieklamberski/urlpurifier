@@ -21,5 +21,4 @@ export const unwrapMailinblack = createQueryUnwrapper({
   path: '/securelink/',
   params: 'key',
   decode: decodeKey,
-  requireHttp: true,
 })

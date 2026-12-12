@@ -1,7 +1,7 @@
 import { encodePathSegment, getQueryParam, isAnyOf } from 'trousse'
 import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const playerPath = '/res/scraper/embed/'
 const tweetPath = '/res/community/twitter_embed/'
@@ -11,13 +11,7 @@ const digitsRegex = /^\d+$/
 // The frame writes `jwplayer_video_url` into a script tag on the publisher's own host. It names
 // the script with or without its scheme, and a path alone would name the publisher's own script.
 const readScriptTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
-  const target = readParamTarget(url, 'jwplayer_video_url', options)
-
-  if (!isHttpTarget(target, options)) {
-    return
-  }
-
-  return target
+  return readParamTarget(url, 'jwplayer_video_url', options)
 }
 
 const readPlayerTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
@@ -25,13 +19,7 @@ const readPlayerTarget = (url: URL, options: UrlUnwrapperOptions): string | unde
     return readScriptTarget(url, options)
   }
 
-  const target = readParamTarget(url, 'video_url', options)
-
-  if (!isHttpTarget(target, options)) {
-    return
-  }
-
-  return target
+  return readParamTarget(url, 'video_url', options)
 }
 
 const readTweetTarget = (url: URL): string | undefined => {

@@ -1,6 +1,6 @@
 import { hasQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readParamTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 // QUALITYCLICK partner software by NetSlave, run by each merchant on its own host
 // (<host>/go.cgi?pid=<partner>&wmid=<id>&cpid=<id>&target=<target>). Other scripts also answer on
@@ -18,10 +18,6 @@ export const unwrapQualityClick = createUnwrapper({
       return
     }
 
-    const target = readParamTarget(url, 'target', options)
-
-    if (isHttpTarget(target, options)) {
-      return target
-    }
+    return readParamTarget(url, 'target', options)
   },
 })
