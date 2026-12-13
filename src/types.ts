@@ -1,3 +1,7 @@
+import type { HostMatch } from './utils/factories.js'
+import type { HostList } from './utils/hosts.js'
+import type { TargetScheme } from './utils/targets.js'
+
 // Repairs a url string before it is parsed, such as trousse's `repairUrl`, resolving it against
 // `baseUrl` when given.
 export type RepairUrlFn = (url: string, baseUrl?: string) => string
@@ -39,4 +43,89 @@ export type PurifyUrlOptions = {
   trackingParams?: ReadonlyArray<TrackingParam>
   maxUnwrapDepth?: number
   repairUrlFn?: RepairUrlFn
+}
+
+// A raw `+` read as a space, or kept as a `+`, where a service reads it one way whatever the value.
+export type PlusReading = 'space' | 'keep'
+
+export type TargetDecoder = (value: string) => string | undefined
+
+// `hosts` matches a host exactly, or by regex, and a plain host also matches its `www.` or bare
+// form. `domains` also matches every subdomain, and `subdomains` matches only the subdomains, never
+// the domain itself. `brands` matches a brand on any ending, as trousse's `isBrandDomainOf` reads
+// it, and with any of the other three also those. A `match` regex then picks the brand's
+// subdomains, such as `/^news\.google\./`. `anyHost` matches every host, for a path shape senders
+// run on their own domains, and skips the host index.
+export type UnwrapperHosts =
+  | {
+      hosts: HostList
+      domains?: never
+      subdomains?: never
+      brands?: never
+      anyHost?: never
+      lastSegment?: never
+    }
+  | {
+      domains: HostList
+      hosts?: never
+      subdomains?: never
+      brands?: never
+      anyHost?: never
+      lastSegment?: never
+    }
+  | {
+      subdomains: HostList
+      hosts?: never
+      domains?: never
+      brands?: never
+      anyHost?: never
+      lastSegment?: never
+    }
+  | {
+      brands: string | ReadonlyArray<string>
+      hosts?: HostList
+      domains?: HostList
+      subdomains?: HostList
+      anyHost?: never
+      lastSegment?: never
+    }
+  | {
+      anyHost: true
+      lastSegment?: string | ReadonlyArray<string> // Each one a matching path can end in
+      hosts?: never
+      domains?: never
+      subdomains?: never
+      brands?: never
+    }
+
+export type UnwrapperBaseConfig = UnwrapperHosts & {
+  match?: HostMatch | ReadonlyArray<HostMatch> // Narrows the hosts above to those any entry takes
+  foldWww?: false // A host and its `www.` form are different services, so `hosts` match as listed
+  ignoreLinkFragment?: boolean // The link opens a page or an image, or the page reads the fragment
+  targets?: { encoded?: boolean } // Retries with the url's first encoded target decoded
+}
+
+export type UnwrapperConfig = UnwrapperBaseConfig & {
+  unwrap: (url: URL, options: UrlUnwrapperOptions) => string | undefined
+}
+
+// `decode` reads the raw value with its `+` kept, so `plus` is read only without it.
+export type QueryUnwrapperConfig = UnwrapperBaseConfig &
+  (
+    | { decode: TargetDecoder; plus?: never } // The carrier holds the target encoded, as in base64
+    | { plus?: PlusReading; decode?: never } // How the service reads a raw `+` in the target
+  ) & {
+    path?: string | RegExp | ReadonlyArray<string>
+    params: string | ReadonlyArray<string>
+    index?: number // The value of a repeated param to read, such as -1 for the last
+    /**
+     * @deprecated Has no effect, since every param read already skips a value the url repair
+     * cannot read. Removed in 4.0.0.
+     */
+    requireHttp?: boolean
+  }
+
+export type PathUnwrapperConfig = UnwrapperBaseConfig & {
+  prefix: RegExp // Anchor with `^`: the target is read from where its match ends
+  scheme?: TargetScheme
 }

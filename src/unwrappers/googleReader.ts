@@ -1,5 +1,5 @@
 import { isAnyOf } from 'trousse'
-import { httpSchemeRegex } from '../patterns.js'
+import { httpSchemeRegex } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
 import { appendLinkFragment, decodePathTarget, readParamTarget } from '../utils/targets.js'

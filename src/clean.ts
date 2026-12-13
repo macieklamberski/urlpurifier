@@ -1,6 +1,6 @@
 import { fixEscapedAmpersands, normalizeUrl, parseUrl, stripWww } from 'trousse'
+import { controlCharactersRegex } from './constants.js'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
-import { controlCharactersRegex } from './patterns.js'
 import type {
   PurifyUrlOptions,
   TrackingParam,
@@ -295,7 +295,7 @@ const isUnwrapperList = (
 // Apply unwrappers in order and return the first extracted target URL that survives cleaning,
 // serialized as in purifyUrl, or undefined when none match or the input cannot be parsed.
 export function unwrapUrl(url: string, options?: UnwrapUrlOptions): string | undefined
-/** @deprecated Pass the list as `{ unwrappers }` instead. */
+/** @deprecated Pass the list as `{ unwrappers }` instead. Removed in 4.0.0. */
 export function unwrapUrl(url: string, unwrappers: ReadonlyArray<UrlUnwrapper>): string | undefined
 export function unwrapUrl(
   url: string,

@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { base64UrlCharPattern } from '../patterns.js'
+import { base64UrlCharPattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 
 const pathRegex = new RegExp(

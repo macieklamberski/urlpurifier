@@ -1,4 +1,4 @@
-import { encodedSchemePattern } from '../patterns.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createPathUnwrapper } from '../utils/factories.js'
 
 const sourcePrefixRegex = new RegExp(`^/dynamic/image/.*?(?=${encodedSchemePattern}.+$)`, 'i')

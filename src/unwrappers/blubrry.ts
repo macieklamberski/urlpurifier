@@ -1,4 +1,4 @@
-import { encodedSchemePattern } from '../patterns.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createPathUnwrapper } from '../utils/factories.js'
 
 // The show slug, an optional one-letter segment, and then the target, which starts with a scheme

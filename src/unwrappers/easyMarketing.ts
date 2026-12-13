@@ -1,5 +1,5 @@
 import { decodeBase64Url } from 'trousse'
-import { hexIdPattern } from '../patterns.js'
+import { hexIdPattern } from '../constants.js'
 import { createQueryUnwrapper } from '../utils/factories.js'
 
 const hosts = ['partnerprogramm.otto.de', 'pvn.mediamarkt.de', 'pvn.saturn.de']

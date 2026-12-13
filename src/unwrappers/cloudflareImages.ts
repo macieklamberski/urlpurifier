@@ -1,4 +1,4 @@
-import { encodedSchemePattern } from '../patterns.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { resolvePathTarget } from '../utils/targets.js'
 

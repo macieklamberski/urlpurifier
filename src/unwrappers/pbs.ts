@@ -1,4 +1,4 @@
-import { encodedSchemePattern } from '../patterns.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createPathUnwrapper } from '../utils/factories.js'
 
 // PBS resolves a target without a scheme as a path on www.pbs.org.

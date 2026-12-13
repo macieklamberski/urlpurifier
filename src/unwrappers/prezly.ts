@@ -1,4 +1,4 @@
-import { uuidPattern } from '../patterns.js'
+import { uuidPattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { decodePathTarget } from '../utils/targets.js'
 

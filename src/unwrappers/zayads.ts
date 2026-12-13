@@ -1,4 +1,4 @@
-import { base64UrlCharPattern } from '../patterns.js'
+import { base64UrlCharPattern } from '../constants.js'
 import { createPathUnwrapper } from '../utils/factories.js'
 
 const campaignPrefixRegex = new RegExp(`^/${base64UrlCharPattern}{22}/`)

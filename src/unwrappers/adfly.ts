@@ -1,4 +1,4 @@
-import { httpSchemeRegex } from '../patterns.js'
+import { httpSchemeRegex } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { resolvePathTarget } from '../utils/targets.js'
 

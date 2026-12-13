@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { Glob } from 'bun'
 import * as deprecated from './deprecated.js'
-import * as urlpurifier from './index.js'
+import * as urlpurifier from './exports/index.js'
 import type { UrlUnwrapper } from './types.js'
 
 const exportEntries: Array<[string, unknown]> = Object.entries(urlpurifier)

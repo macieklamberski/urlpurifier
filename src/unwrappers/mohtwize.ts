@@ -1,5 +1,5 @@
 import { isAnyOf } from 'trousse'
-import { httpSchemeRegex } from '../patterns.js'
+import { httpSchemeRegex } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { decodeEncodedScheme } from '../utils/targets.js'
 

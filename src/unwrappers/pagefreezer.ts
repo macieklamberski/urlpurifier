@@ -1,4 +1,4 @@
-import { uuidPattern } from '../patterns.js'
+import { uuidPattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
 import { readParamTarget, resolveArchivedTarget } from '../utils/targets.js'
