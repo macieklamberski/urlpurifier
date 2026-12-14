@@ -1,7 +1,15 @@
-import { decodeFormPart, isAnyOf, isHostOf, isString, stripWww } from 'trousse'
+import {
+  decodeFormPart,
+  getQueryPairs,
+  getWwwPair,
+  isAnyOf,
+  isHostOf,
+  isString,
+  stripWww,
+} from 'trousse'
 import { sessionIdParams } from '../tracking/session.js'
 import type { TrackingEntry, TrackingParam } from '../types.js'
-import { getWwwPair, normalizeHost } from './hosts.js'
+import { normalizeHost } from './hosts.js'
 
 type TrackingMatcher = {
   literals: Set<string>
@@ -132,7 +140,7 @@ const matchesEntry = (
 }
 
 export const getPairHost = (url: URL): PairHost => {
-  return { host: stripWww(normalizeHost(url.hostname)), url, hostMatches: new Map() }
+  return { host: stripWww(normalizeHost(url)), url, hostMatches: new Map() }
 }
 
 // A query pair decoded as `URLSearchParams` decodes it, except that an escape that is not UTF-8,
@@ -149,20 +157,20 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
   return [decodeFormPart(name), decodeFormPart(value)]
 }
 
-const isSignaturePair = (pair: QueryPair | undefined): boolean => {
-  return isAnyOf(pair?.[0], signatureParams, (value) => value.toLowerCase())
+const isSignaturePair = (pair: QueryPair): boolean => {
+  return isAnyOf(pair[0], signatureParams, (value) => value.toLowerCase())
 }
 
-// The query's pairs as URLSearchParams splits them: one leading `?` after the url's own is dropped,
-// so `page??utm_source=` reads `utm_source` as its first name.
-const getQueryPairs = (url: URL): Array<string> => {
+// The query's pairs as written, split as getQueryPairs splits them: one leading `?` after the url's
+// own is dropped, so `page??utm_source=` reads `utm_source` as its first name.
+const getRawQueryPairs = (url: URL): Array<string> => {
   const query = url.search.slice(1)
 
   return (query.startsWith('?') ? query.slice(1) : query).split('&')
 }
 
 const hasSignatureParam = (url: URL): boolean => {
-  return getQueryPairs(url).map(readQueryPair).some(isSignaturePair)
+  return getQueryPairs(url).some(isSignaturePair)
 }
 
 // Takes the lowercased name and the decoded value.
@@ -221,12 +229,12 @@ export const deleteTrackingParams = (
   url: URL,
   trackingParams: ReadonlyArray<TrackingParam>,
 ): void => {
-  const pairs = getQueryPairs(url)
-  const entries = pairs.map(readQueryPair)
-
-  if (entries.some(isSignaturePair)) {
+  if (hasSignatureParam(url)) {
     return
   }
+
+  const pairs = getRawQueryPairs(url)
+  const entries = pairs.map(readQueryPair)
 
   const matcher = getTrackingMatcher(trackingParams)
 

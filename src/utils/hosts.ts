@@ -1,13 +1,11 @@
-import { isHostOf, isString, type Pattern, stripWww } from 'trousse'
+import { getHostname, getWwwPair, isHostOf, isString, type Pattern, toPatternList } from 'trousse'
 
 export type HostList = Pattern | ReadonlyArray<Pattern>
 
-// A hostname in lowercase without its trailing dot, as `isHostOf` compares it: `example.com.` names
-// the same host as `example.com`.
-export const normalizeHost = (hostname: string): string => {
-  const host = hostname.toLowerCase()
-
-  return host.endsWith('.') ? host.slice(0, -1) : host
+// The url's hostname in lowercase without its trailing dot, as `isHostOf` compares it:
+// `example.com.` names the same host as `example.com`.
+export const normalizeHost = (url: URL): string => {
+  return getHostname(url)?.toLowerCase() ?? ''
 }
 
 // The last segment of `pathname` in lowercase, with one trailing slash ignored, so `/a/go.php` and
@@ -18,17 +16,10 @@ export const getLastSegment = (pathname: string): string => {
   return pathname.slice(pathname.lastIndexOf('/', end - 1) + 1, end).toLowerCase()
 }
 
-// A host and its `www.` form, bare first.
-export const getWwwPair = (host: string): Array<string> => {
-  const bare = stripWww(host.toLowerCase())
-
-  return [bare, `www.${bare}`]
-}
-
 // `hosts` with each plain host's `www.` or bare form beside it, so either spelling matches and
 // registers. A regex is kept as written.
 export const foldWwwHosts = (hosts: HostList): Array<Pattern> => {
-  const list = isString(hosts) || hosts instanceof RegExp ? [hosts] : hosts
+  const list = toPatternList(hosts)
   const folded = new Set<Pattern>()
 
   for (const host of list) {
@@ -54,9 +45,8 @@ export const isFoldedHostOf = (url: URL, hosts: HostList): boolean => {
 // The labels a brand can take in `host`: the one before a tld of one or two labels, so both
 // `google` in `www.google.co.uk` and `google` in `google.com`, or the host itself when it has one
 // label. The host index looks a brand up by these, and every brand `isBrandDomainOf` takes is one
-// of them. The host is read as `normalizeHost` writes it, as the index reads it.
-export const getBrandLabels = (hostname: string): Array<string> => {
-  const host = normalizeHost(hostname)
+// of them. The host is one `normalizeHost` gave, as the index reads it.
+export const getBrandLabels = (host: string): Array<string> => {
   const last = host.lastIndexOf('.')
 
   if (last === -1) {

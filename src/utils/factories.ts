@@ -51,7 +51,7 @@ const isMatchedHost = (url: URL, match: HostMatch | ReadonlyArray<HostMatch>): b
   const entries = isFunction(match) || match instanceof RegExp ? [match] : match
 
   return entries.some((entry) =>
-    isFunction(entry) ? entry(normalizeHost(url.hostname)) : isHostOf(url, entry),
+    isFunction(entry) ? entry(normalizeHost(url)) : isHostOf(url, entry),
   )
 }
 

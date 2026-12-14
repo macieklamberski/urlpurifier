@@ -149,7 +149,7 @@ const getCandidates = (
     return unwrappers
   }
 
-  const host = normalizeHost(url.hostname)
+  const host = normalizeHost(url)
   const exact = index.byHost.get(host)
   const segment = index.bySegment.size
     ? index.bySegment.get(getLastSegment(url.pathname))
@@ -338,7 +338,7 @@ export const isTrackingParam = (
   const url = parseUrl(`https://${hostname}`)
   const pairHost: PairHost = url
     ? getPairHost(url)
-    : { host: stripWww(normalizeHost(hostname)), url: undefined, hostMatches: new Map() }
+    : { host: stripWww(hostname.toLowerCase()), url: undefined, hostMatches: new Map() }
 
   return isTrackedPair(matcher, name.toLowerCase(), value ?? '', pairHost)
 }
