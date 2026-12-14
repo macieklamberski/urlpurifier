@@ -1502,7 +1502,7 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     expect(purified).toBe(expected)
   })
 
-  it('should keep the wrapper when repairUrlFn answers with an empty string', () => {
+  it('should keep the wrapper of a target an empty repairUrlFn answer drops', () => {
     const value = 'https://www.google.com/url?q=https://example.com/post'
     const expected = 'https://www.google.com/url?q=https://example.com/post'
 
