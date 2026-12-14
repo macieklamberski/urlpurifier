@@ -1,4 +1,4 @@
-import { decodeFormPart, decodePercent, getQueryParamValues } from 'trousse'
+import { decodeFormPart, decodePercent, getFragmentParamValues, getQueryParamValues } from 'trousse'
 import type { PlusReading } from '../types.js'
 
 const unencodedTargetRegex = /^(?:https?:\/|\/\/|[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?\/)/iu
@@ -20,6 +20,18 @@ export const decodeParamValue = (raw: string, plus?: PlusReading): string => {
 // Every value of a query param, in order, its name in any case, decoded by `decodeParamValue`.
 export const getParamValues = (url: URL, name: string, plus?: PlusReading): Array<string> => {
   const raws = getQueryParamValues(url, name, { decodeValues: false, preserveEmptyValues: true })
+
+  return raws.map((raw) => decodeParamValue(raw, plus))
+}
+
+// Every value of a param in the link's fragment, as `getParamValues` reads the query. A raw `#`
+// inside the fragment ends its params.
+export const getFragmentValues = (url: URL, name: string, plus?: PlusReading): Array<string> => {
+  const fragment = url.hash.slice(1).split('#', 1)[0]
+  const raws = getFragmentParamValues(fragment, name, {
+    decodeValues: false,
+    preserveEmptyValues: true,
+  })
 
   return raws.map((raw) => decodeParamValue(raw, plus))
 }

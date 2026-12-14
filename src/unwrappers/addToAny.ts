@@ -1,7 +1,7 @@
-import { isAnyOf, parseUrl } from 'trousse'
+import { isAnyOf } from 'trousse'
 import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { readFragmentParamTarget, readParamTarget } from '../utils/targets.js'
 
 const servicePathRegex = /^\/add_to\/[^/]+$/i
 const menuPaths = ['/share', '/share_save']
@@ -15,9 +15,7 @@ const getMenuTarget = (url: URL, options: UrlUnwrapperOptions): string | undefin
     return target
   }
 
-  const fragment = parseUrl(`?${url.hash.slice(1)}`, url)
-
-  return fragment && readParamTarget(fragment, 'url', options)
+  return readFragmentParamTarget(url, 'url', options)
 }
 
 // AddToAny share links (addtoany.com/add_to/<service>?linkurl=<page>, /email?linkurl=, which

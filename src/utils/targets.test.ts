@@ -4,6 +4,7 @@ import type { RepairUrlFn } from '../types.js'
 import {
   decodePathTarget,
   readDecodedParamTarget,
+  readFragmentParamTarget,
   readParamTarget,
   repairTarget,
   resolvePathTarget,
@@ -132,6 +133,43 @@ describe('readParamTarget', () => {
     const expected = 'https://www.example.com/episode'
 
     expect(readParamTarget(value, 'url', {})).toBe(expected)
+  })
+})
+
+describe('readFragmentParamTarget', () => {
+  it('should read an encoded target from the fragment', () => {
+    const value = new URL(
+      'https://share.example.com/share#url=https%3A%2F%2Fexample.com%2Fpost&title=Post',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(readFragmentParamTarget(value, 'url', {})).toBe(expected)
+  })
+
+  it('should read an unencoded target from the fragment', () => {
+    const value = new URL('https://share.example.com/share#url=https://example.com/a+b/')
+    const expected = 'https://example.com/a+b/'
+
+    expect(readFragmentParamTarget(value, 'url', {})).toBe(expected)
+  })
+
+  it('should not read the param from the query', () => {
+    const value = new URL('https://share.example.com/share?url=https%3A%2F%2Fexample.com%2Fpost')
+
+    expect(readFragmentParamTarget(value, 'url', {})).toBeUndefined()
+  })
+
+  it('should end the params at a raw # inside the fragment', () => {
+    const value = new URL('https://share.example.com/share#url=https://example.com/post#comments')
+    const expected = 'https://example.com/post'
+
+    expect(readFragmentParamTarget(value, 'url', {})).toBe(expected)
+  })
+
+  it('should return undefined for a relative value', () => {
+    const value = new URL('https://share.example.com/share#url=/local/page')
+
+    expect(readFragmentParamTarget(value, 'url', {})).toBeUndefined()
   })
 })
 
