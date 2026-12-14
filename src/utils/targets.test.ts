@@ -159,9 +159,18 @@ describe('readFragmentParamTarget', () => {
     expect(readFragmentParamTarget(value, 'url', {})).toBeUndefined()
   })
 
-  it('should end the params at a raw # inside the fragment', () => {
+  it("should keep the target's own fragment after a raw #", () => {
     const value = new URL('https://share.example.com/share#url=https://example.com/post#comments')
-    const expected = 'https://example.com/post'
+    const expected = 'https://example.com/post#comments'
+
+    expect(readFragmentParamTarget(value, 'url', {})).toBe(expected)
+  })
+
+  it("should keep the target's own fragment before the next param", () => {
+    const value = new URL(
+      'https://share.example.com/share#url=https://example.com/post#comments&title=Post',
+    )
+    const expected = 'https://example.com/post#comments'
 
     expect(readFragmentParamTarget(value, 'url', {})).toBe(expected)
   })
