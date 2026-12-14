@@ -1,10 +1,9 @@
+import type { RepairUrlFn } from 'trousse'
 import type { HostMatch } from './utils/factories.js'
 import type { HostList } from './utils/hosts.js'
 import type { TargetScheme } from './utils/targets.js'
 
-// Repairs a url string before it is parsed, such as trousse's `repairUrl`, resolving it against
-// `baseUrl` when given.
-export type RepairUrlFn = (url: string, baseUrl?: string) => string
+export type { RepairUrlFn } from 'trousse'
 
 // What `purifyUrl` passes to every unwrapper. A target is repaired with `repairUrlFn`, trousse's
 // `repairUrl` when it is not given.

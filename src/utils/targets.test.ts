@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { decodeBase64 } from 'trousse'
+import type { RepairUrlFn } from '../types.js'
 import {
   decodePathTarget,
   readDecodedParamTarget,
@@ -32,6 +33,19 @@ describe('repairTarget', () => {
     const expected = 'https://www.example.com/ep.mp3'
 
     expect(repairTarget(value)).toBe(expected)
+  })
+
+  it('should throw when repairUrlFn answers with a promise', () => {
+    // biome-ignore lint/plugin/noDoubleCast: A caller can pass a hook answering a promise.
+    const promisingRepairUrlFn = (() => {
+      return Promise.resolve('https://example.org/other')
+    }) as unknown as RepairUrlFn
+    const value = 'https://example.com/post'
+    const throwing = () => {
+      return repairTarget(value, undefined, promisingRepairUrlFn)
+    }
+
+    expect(throwing).toThrow('repairUrlFn returned a promise')
   })
 
   it('should read a title written as a dotted host with a colon as a url', () => {

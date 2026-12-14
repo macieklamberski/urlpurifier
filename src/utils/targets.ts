@@ -2,6 +2,7 @@ import {
   archiveExtensions,
   audioExtensions,
   codeExtensions,
+  composeUrlHooks,
   decodePercent,
   documentExtensions,
   feedExtensions,
@@ -13,7 +14,6 @@ import {
   isIpAddress,
   pageExtensions,
   parseUrl,
-  repairUrl,
   resolveUrl,
   subtitleExtensions,
   videoExtensions,
@@ -159,6 +159,24 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
+const defaultRepairUrl = composeUrlHooks().repairUrl
+const composedRepairUrls = new WeakMap<RepairUrlFn, RepairUrlFn>()
+
+const getRepairUrl = (repairUrlFn: RepairUrlFn | undefined): RepairUrlFn => {
+  if (!repairUrlFn) {
+    return defaultRepairUrl
+  }
+
+  let composed = composedRepairUrls.get(repairUrlFn)
+
+  if (!composed) {
+    composed = composeUrlHooks({ repairUrlFn }).repairUrl
+    composedRepairUrls.set(repairUrlFn, composed)
+  }
+
+  return composed
+}
+
 // The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
 // in front when a target whose host is written dotted but with no scheme fails, as
 // `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
@@ -169,8 +187,9 @@ const fileExtensions = new Set(
 export const repairTarget = (
   target: string,
   baseUrl?: string,
-  repairUrlFn: RepairUrlFn = repairUrl,
+  repairUrlFn?: RepairUrlFn,
 ): string | undefined => {
+  const repair = getRepairUrl(repairUrlFn)
   const retryBehindHttps = (): string | undefined => {
     const host = target.split(hostEndRegex, 1)[0]
 
@@ -178,7 +197,7 @@ export const repairTarget = (
       return
     }
 
-    const retried = parseUrl(resolveUrl(repairUrlFn(`https://${target}`)))
+    const retried = parseUrl(resolveUrl(repair(`https://${target}`)))
 
     // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
     if (!retried || isIpAddress(retried.hostname)) {
@@ -217,7 +236,7 @@ export const repairTarget = (
     return repaired
   }
 
-  const repaired = checkTarget(resolveUrl(repairUrlFn(target)) ?? retryBehindHttps())
+  const repaired = checkTarget(resolveUrl(repair(target)) ?? retryBehindHttps())
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
   // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
@@ -225,7 +244,7 @@ export const repairTarget = (
     return repaired
   }
 
-  return checkTarget(resolveUrl(repairUrlFn(target, baseUrl), baseUrl))
+  return checkTarget(resolveUrl(repair(target, baseUrl), baseUrl))
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {
