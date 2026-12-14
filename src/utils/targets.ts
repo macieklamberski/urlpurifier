@@ -20,7 +20,7 @@ import {
 } from 'trousse'
 import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../constants.js'
 import type { PlusReading, RepairUrlFn, TargetDecoder, UrlUnwrapperOptions } from '../types.js'
-import { getParamValues } from './params.js'
+import { getFragmentValues, getParamValues } from './params.js'
 
 // What a target without a scheme forwards to: https, http or the link's own. Without a scheme
 // given, `purifyUrl` gives it https.
@@ -253,17 +253,8 @@ type ParamTargetOptions = UrlUnwrapperOptions & {
   plus?: PlusReading
 }
 
-// The target a carrier param holds, read as `getParamValues` reads it and decoded once more when
-// encoded twice: the first value, or the one at `index`, such as -1 for the last. A value the url
-// repair, `repairTarget`, cannot turn into an http url, such as a relative `/local/page`,
-// another scheme or a title without a dot, is no target. `plus` reads a raw `+` as
-// `decodeParamValue` does.
-export const readParamTarget = (
-  url: URL,
-  name: string,
-  options: ParamTargetOptions,
-): string | undefined => {
-  const value = getParamValues(url, name, options.plus).at(options.index ?? 0)
+const toParamTarget = (values: Array<string>, options: ParamTargetOptions): string | undefined => {
+  const value = values.at(options.index ?? 0)
 
   if (!value) {
     return
@@ -276,6 +267,29 @@ export const readParamTarget = (
   }
 
   return target
+}
+
+// The target a carrier param holds, read as `getParamValues` reads it and decoded once more when
+// encoded twice: the first value, or the one at `index`, such as -1 for the last. A value the url
+// repair, `repairTarget`, cannot turn into an http url, such as a relative `/local/page`,
+// another scheme or a title without a dot, is no target. `plus` reads a raw `+` as
+// `decodeParamValue` does.
+export const readParamTarget = (
+  url: URL,
+  name: string,
+  options: ParamTargetOptions,
+): string | undefined => {
+  return toParamTarget(getParamValues(url, name, options.plus), options)
+}
+
+// The target a param in the link's fragment holds, such as a share page's `#url=` its script
+// reads, read as `readParamTarget` reads a query param.
+export const readFragmentParamTarget = (
+  url: URL,
+  name: string,
+  options: ParamTargetOptions,
+): string | undefined => {
+  return toParamTarget(getFragmentValues(url, name, options.plus), options)
 }
 
 // Whether the url repair, `repairTarget` with the caller's `repairUrlFn`, turns `target` into an

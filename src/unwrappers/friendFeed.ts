@@ -1,6 +1,6 @@
-import { isAnyOf, parseUrl } from 'trousse'
+import { isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { readFragmentParamTarget, readParamTarget } from '../utils/targets.js'
 
 // FriendFeed share links (friendfeed.com/share?url=<page>, /share?link=, the bookmarklet frame at
 // /share/bookmarklet/frame#url=, and the root form /?url=). The `title=` beside them is free text.
@@ -15,9 +15,7 @@ export const unwrapFriendFeed = createUnwrapper({
 
     // The bookmarklet frame's script reads its fragment, which the server never sees.
     if (isAnyOf(url.pathname, '/share/bookmarklet/frame')) {
-      const fragment = parseUrl(`?${url.hash.slice(1)}`, url)
-
-      return fragment && readParamTarget(fragment, 'url', options)
+      return readFragmentParamTarget(url, 'url', options)
     }
 
     if (url.pathname !== '/') {
