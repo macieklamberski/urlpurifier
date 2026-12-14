@@ -1,7 +1,36 @@
 import { describe, expect, it } from 'bun:test'
-import { getBrandLabels, getLastSegment, isFoldedHostOf } from './hosts.js'
+import {
+  foldWwwHosts,
+  getBrandLabels,
+  getLastSegment,
+  isFoldedHostOf,
+  normalizeHost,
+} from './hosts.js'
 
 const redirectHostRegex = /^redirect\.example\.com$/
+
+describe('foldWwwHosts', () => {
+  it('should add the www. form of a bare host', () => {
+    const value = 'redirect.example.com'
+    const expected = ['redirect.example.com', 'www.redirect.example.com']
+
+    expect(foldWwwHosts(value)).toEqual(expected)
+  })
+
+  it('should keep an IP address alone', () => {
+    const value = '192.0.2.1'
+    const expected = ['192.0.2.1']
+
+    expect(foldWwwHosts(value)).toEqual(expected)
+  })
+
+  it('should keep a host of one label alone', () => {
+    const value = 'localhost'
+    const expected = ['localhost']
+
+    expect(foldWwwHosts(value)).toEqual(expected)
+  })
+})
 
 describe('isFoldedHostOf', () => {
   it('should match the www. form of a listed host', () => {
@@ -20,6 +49,22 @@ describe('isFoldedHostOf', () => {
     const value = new URL('https://www.redirect.example.com/')
 
     expect(isFoldedHostOf(value, redirectHostRegex)).toBe(false)
+  })
+})
+
+describe('normalizeHost', () => {
+  it('should drop a trailing dot', () => {
+    const value = new URL('https://www.example.com./')
+    const expected = 'www.example.com'
+
+    expect(normalizeHost(value)).toBe(expected)
+  })
+
+  it('should lowercase the host of a url with a scheme other than http', () => {
+    const value = new URL('feed://Example.com/rss')
+    const expected = 'example.com'
+
+    expect(normalizeHost(value)).toBe(expected)
   })
 })
 
@@ -85,13 +130,6 @@ describe('getBrandLabels', () => {
   it('should return both labels of a host of three labels', () => {
     const value = 'example.co.uk'
     const expected = ['co', 'example']
-
-    expect(getBrandLabels(value)).toEqual(expected)
-  })
-
-  it('should drop a trailing dot', () => {
-    const value = 'www.example.com.'
-    const expected = ['example', 'www']
 
     expect(getBrandLabels(value)).toEqual(expected)
   })

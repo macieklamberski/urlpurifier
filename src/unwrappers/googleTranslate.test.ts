@@ -182,6 +182,13 @@ describe('unwrapGoogleTranslate', () => {
     expect(unwrapGoogleTranslate(value)).toBe(expected)
   })
 
+  it('should drop a percent-encoded _x_tr_ param', () => {
+    const value = new URL('https://example-com.translate.goog/post?page=2&%5Fx_tr_sl=en')
+    const expected = 'https://example.com/post?page=2'
+
+    expect(unwrapGoogleTranslate(value)).toBe(expected)
+  })
+
   it('should decode a doubled dash in a website proxy host', () => {
     const value = new URL('https://www-my--site-co-uk.translate.goog/post?_x_tr_sl=en&_x_tr_tl=de')
     const expected = 'https://www.my-site.co.uk/post'

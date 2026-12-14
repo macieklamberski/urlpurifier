@@ -1,4 +1,11 @@
-import { getQueryParam, getSubdomain, isAnyOf, isBrandDomainOf, startsWithAnyOf } from 'trousse'
+import {
+  filterQuery,
+  getQueryParam,
+  getSubdomain,
+  isAnyOf,
+  isBrandDomainOf,
+  startsWithAnyOf,
+} from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
@@ -44,13 +51,9 @@ const extractWebsiteProxy: UrlUnwrapper = (url) => {
 
   const host = `${isIdn ? 'xn--' : ''}${prefix.replaceAll(singleDashRegex, '.').replaceAll('--', '-')}`
   const scheme = getQueryParam(url, `${proxyParamPrefix}sch`) === 'http' ? 'http' : 'https'
-  const query = url.search
-    .slice(1)
-    .split('&')
-    .filter((part) => part && !startsWithAnyOf(part, proxyParamPrefix))
-    .join('&')
+  const search = filterQuery(url, (name) => !startsWithAnyOf(name, proxyParamPrefix))
 
-  return `${scheme}://${host}${url.pathname}${query ? `?${query}` : ''}`
+  return `${scheme}://${host}${url.pathname}${search}`
 }
 
 // Google Translate ([www.]translate.google.<TLD>/translate?u=<target> and /website?u=<target>),

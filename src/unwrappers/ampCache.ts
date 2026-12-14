@@ -1,4 +1,4 @@
-import { isAnyOf, startsWithAnyOf } from 'trousse'
+import { filterQuery, isAnyOf, startsWithAnyOf } from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
 
@@ -17,11 +17,7 @@ const readTarget: UrlUnwrapper = (url) => {
 
   const { secure, target } = match.groups
   const scheme = secure ? 'https' : 'http'
-  const params = url.search
-    .slice(1)
-    .split('&')
-    .filter((pair) => pair && !isAnyOf(pair.split('=')[0], viewerParams))
-  const search = params.length ? `?${params.join('&')}` : ''
+  const search = filterQuery(url, (name) => !isAnyOf(name, viewerParams))
 
   return `${scheme}://${target}${search}`
 }

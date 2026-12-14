@@ -70,6 +70,24 @@ describe('unwrapAmpCache', () => {
     expect(unwrapAmpCache(value)).toBe(expected)
   })
 
+  it('should drop a percent-encoded viewer param', () => {
+    const value = new URL(
+      'https://example-com.cdn.ampproject.org/v/s/example.com/story?outputType=amp&%61mp_js_v=a6',
+    )
+    const expected = 'https://example.com/story?outputType=amp'
+
+    expect(unwrapAmpCache(value)).toBe(expected)
+  })
+
+  it('should drop a pair with no name', () => {
+    const value = new URL(
+      'https://example-com.cdn.ampproject.org/v/s/example.com/easy/10017?amp_js_v=a3&amp_gsa=1&=true&usqp=mq331AQFKAGwASA%3D',
+    )
+    const expected = 'https://example.com/easy/10017'
+
+    expect(unwrapAmpCache(value)).toBe(expected)
+  })
+
   it('should drop the viewer init params in the fragment', () => {
     const value = new URL(
       'https://example-com.cdn.ampproject.org/v/s/example.com/story.amp?amp_js_v=a6#aoh=16199813836874&referrer=https://www.google.com&amp_tf=From',
