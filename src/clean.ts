@@ -31,6 +31,7 @@ const cleanTarget = (
     return
   }
 
+  // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
   const trimmed = target.trim()
 
   // The url parser drops a tab or a line feed inside a url, so the check reads the raw target.
@@ -39,22 +40,6 @@ const cleanTarget = (
   }
 
   return repairTarget(trimmed, baseUrl, options.repairUrlFn)
-}
-
-const protocolRelativeRegex = /^\/\/[^/]/
-
-// A protocol-relative target fails the http check, so it gets `https`: `//host/path`, as Embedly
-// writes for Issuu.
-const addTargetScheme = (target: string | undefined): string | undefined => {
-  if (!target) {
-    return
-  }
-
-  if (protocolRelativeRegex.test(target)) {
-    return `https:${target}`
-  }
-
-  return target
 }
 
 type UnwrapperIndex = {
@@ -244,8 +229,7 @@ const applyUnwrappers = (
   const url = unescapeAmpersands(written)
 
   for (const unwrap of getCandidates(url, unwrappers, index)) {
-    // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
-    const target = cleanTarget(addTargetScheme(unwrap(url, options)?.trim()), url.origin, options)
+    const target = cleanTarget(unwrap(url, options), url.origin, options)
 
     if (target) {
       return target

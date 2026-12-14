@@ -17,6 +17,7 @@ import {
 } from './utils/factories.js'
 
 const defangedSchemeRegex = /^hxxps:/i
+const protocolRelativeRegex = /^\/\//
 
 const exampleUnwrapper = createQueryUnwrapper({
   hosts: 'redirect.example.com',
@@ -434,6 +435,13 @@ describe('unwrapUrl', () => {
 
   it('should give a protocol-relative target the https scheme', () => {
     const value = 'https://redirect.example.com/?target=%2F%2Fexample.com%2Fembed.html'
+    const expected = 'https://example.com/embed.html'
+
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBe(expected)
+  })
+
+  it('should give a protocol-relative target of an http wrapper the https scheme', () => {
+    const value = 'http://redirect.example.com/?target=%2F%2Fexample.com%2Fembed.html'
     const expected = 'https://example.com/embed.html'
 
     expect(unwrapUrl(value, [exampleUnwrapper])).toBe(expected)
@@ -1461,6 +1469,18 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     const expected = 'https://example.com/post'
 
     expect(purifyUrl(value, { unwrappers: [singleArgumentUnwrapper], repairUrlFn })).toBe(expected)
+  })
+
+  it('should let a custom repairUrlFn pick the scheme of a protocol-relative target', () => {
+    const httpRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      return repairUrl(url.replace(protocolRelativeRegex, 'http://'), baseUrl)
+    }
+    const value = 'https://redirect.example.com/?target=%2F%2Fexample.com%2Fembed.html'
+    const expected = 'http://example.com/embed.html'
+
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper], repairUrlFn: httpRepairUrlFn })).toBe(
+      expected,
+    )
   })
 
   it('should keep the wrapper of a target only the custom repair reads, by default', () => {

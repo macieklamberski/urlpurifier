@@ -236,6 +236,7 @@ export const repairTarget = (
     return repaired
   }
 
+  // With no base, trousse's repair gives `//host/path` https, where a base gives it the wrapper's.
   const repaired = checkTarget(resolveUrl(repair(target)) ?? retryBehindHttps())
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
