@@ -1,4 +1,4 @@
-import { fixEscapedAmpersands, normalizeUrl, parseUrl, stripWww } from 'trousse'
+import { composeUrlHooks, fixEscapedAmpersands, normalizeUrl, parseUrl, stripWww } from 'trousse'
 import { controlCharactersRegex } from './constants.js'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import type {
@@ -312,9 +312,8 @@ export function unwrapUrl(
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  const target = applyUnwrappers(parsed, unwrappers, index, {
-    repairUrlFn: options?.repairUrlFn,
-  })
+  const { repairUrl } = composeUrlHooks({ repairUrlFn: options?.repairUrlFn })
+  const target = applyUnwrappers(parsed, unwrappers, index, { repairUrlFn: repairUrl })
 
   if (!target) {
     return
@@ -365,7 +364,8 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const trackingParams = options?.trackingParams ?? defaultTrackingParams
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
-  const unwrapOptions: UrlUnwrapperOptions = { repairUrlFn: options?.repairUrlFn }
+  const { repairUrl } = composeUrlHooks({ repairUrlFn: options?.repairUrlFn })
+  const unwrapOptions: UrlUnwrapperOptions = { repairUrlFn: repairUrl }
 
   const parsed = parseUrl(url)
 

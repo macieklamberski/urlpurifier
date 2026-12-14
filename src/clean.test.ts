@@ -1486,6 +1486,40 @@ describe('purifyUrl with a custom repairUrlFn', () => {
 
     expect(purifyUrl(value, { unwrappers: [singleArgumentUnwrapper] })).toBe(expected)
   })
+
+  it('should read the target as written when repairUrlFn answers with a promise', () => {
+    // biome-ignore lint/plugin/noDoubleCast: A caller can pass a hook answering a promise.
+    const promisingRepairUrlFn = ((url: string) => {
+      return Promise.resolve(url)
+    }) as unknown as RepairUrlFn
+    const value = 'https://www.google.com/url?q=https://example.com/post'
+    const expected = 'https://example.com/post'
+    const purified = purifyUrl(value, {
+      unwrappers: [unwrapGoogle],
+      repairUrlFn: promisingRepairUrlFn,
+    })
+
+    expect(purified).toBe(expected)
+  })
+
+  it('should keep the wrapper when repairUrlFn answers with an empty string', () => {
+    const value = 'https://www.google.com/url?q=https://example.com/post'
+    const expected = 'https://www.google.com/url?q=https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: () => '' })).toBe(expected)
+  })
+
+  it('should let a throwing repairUrlFn reach the caller', () => {
+    const throwingRepairUrlFn: RepairUrlFn = () => {
+      throw new Error('The url hook failed')
+    }
+    const value = 'https://www.google.com/url?q=https://example.com/post'
+    const throwing = () => {
+      return purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: throwingRepairUrlFn })
+    }
+
+    expect(throwing).toThrow('The url hook failed')
+  })
 })
 
 describe('self-referential ref param', () => {
