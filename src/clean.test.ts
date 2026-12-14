@@ -1487,19 +1487,17 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     expect(purifyUrl(value, { unwrappers: [singleArgumentUnwrapper] })).toBe(expected)
   })
 
-  it('should read the target as written when repairUrlFn answers with a promise', () => {
+  it('should throw when repairUrlFn answers with a promise', () => {
     // biome-ignore lint/plugin/noDoubleCast: A caller can pass a hook answering a promise.
-    const promisingRepairUrlFn = ((url: string) => {
-      return Promise.resolve(url)
+    const promisingRepairUrlFn = (() => {
+      return Promise.resolve('https://example.org/other')
     }) as unknown as RepairUrlFn
     const value = 'https://www.google.com/url?q=https://example.com/post'
-    const expected = 'https://example.com/post'
-    const purified = purifyUrl(value, {
-      unwrappers: [unwrapGoogle],
-      repairUrlFn: promisingRepairUrlFn,
-    })
+    const throwing = () => {
+      return purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: promisingRepairUrlFn })
+    }
 
-    expect(purified).toBe(expected)
+    expect(throwing).toThrow('repairUrlFn returned a promise')
   })
 
   it('should keep the wrapper of a target an empty repairUrlFn answer drops', () => {
