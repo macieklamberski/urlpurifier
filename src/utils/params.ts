@@ -25,10 +25,9 @@ export const getParamValues = (url: URL, name: string, plus?: PlusReading): Arra
 }
 
 // Every value of a param in the link's fragment, as `getParamValues` reads the query. A raw `#`
-// inside the fragment ends its params.
+// inside the fragment belongs to the value, as an unencoded target's own fragment.
 export const getFragmentValues = (url: URL, name: string, plus?: PlusReading): Array<string> => {
-  const fragment = url.hash.slice(1).split('#', 1)[0]
-  const raws = getFragmentParamValues(fragment, name, {
+  const raws = getFragmentParamValues(url.hash.slice(1), name, {
     decodeValues: false,
     preserveEmptyValues: true,
   })
