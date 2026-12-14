@@ -255,8 +255,10 @@ export const deleteTrackingParams = (
   const keptPairs = pairs.filter((_pair, index) => {
     const entry = entries[index]
 
+    // An empty pair goes with the stripped ones, or `?a=1&&fbclid=abc` keeps a separator `?a=1`
+    // lacks. A url with nothing stripped keeps its empty pairs.
     if (!entry) {
-      return true
+      return false
     }
 
     const [key, value] = entry
@@ -269,7 +271,7 @@ export const deleteTrackingParams = (
     return !isTrackedPair(matcher, name, value, pairHost)
   })
 
-  if (keptPairs.length === pairs.length) {
+  if (keptPairs.length === pairs.filter(Boolean).length) {
     return
   }
 

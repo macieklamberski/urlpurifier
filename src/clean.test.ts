@@ -762,9 +762,16 @@ describe('stripTrackingParams', () => {
     expect(stripTrackingParams(value)).toBe(expected)
   })
 
-  it('should keep an empty pair as written', () => {
+  it('should drop an empty pair along with a stripped param', () => {
     const value = 'https://example.com/post?a=1&&fbclid=abc'
-    const expected = 'https://example.com/post?a=1&'
+    const expected = 'https://example.com/post?a=1'
+
+    expect(stripTrackingParams(value)).toBe(expected)
+  })
+
+  it('should keep an empty pair when nothing is stripped', () => {
+    const value = 'https://example.com/post?a=1&&b=2'
+    const expected = 'https://example.com/post?a=1&&b=2'
 
     expect(stripTrackingParams(value)).toBe(expected)
   })
