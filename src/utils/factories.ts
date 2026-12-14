@@ -1,4 +1,5 @@
 import {
+  coerceArray,
   isAnyOf,
   isBrandDomainOf,
   isFunction,
@@ -48,7 +49,7 @@ export type CreateQueryUnwrapper = {
 // Whether any entry of `match` takes the url's host: a regex as `isHostOf` reads it, a host check
 // on the host as `normalizeHost` gives it.
 const isMatchedHost = (url: URL, match: HostMatch | ReadonlyArray<HostMatch>): boolean => {
-  const entries = isFunction(match) || match instanceof RegExp ? [match] : match
+  const entries = coerceArray(match)
 
   return entries.some((entry) =>
     isFunction(entry) ? entry(normalizeHost(url)) : isHostOf(url, entry),
@@ -281,7 +282,7 @@ export const createQueryUnwrapper: CreateQueryUnwrapper = (config) => {
         return
       }
 
-      for (const param of isString(params) ? [params] : params) {
+      for (const param of coerceArray(params)) {
         const target = decode
           ? readDecodedParamTarget(url, param, decode, { ...options, index })
           : readParamTarget(url, param, { ...options, index, plus })
