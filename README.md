@@ -116,7 +116,7 @@ purifyUrl(url, {
 
 An unwrapped target that isn't a usable URL is ignored, and the wrapper is kept.
 
-`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes one level of HTML entities, reads a feed scheme, fixes a malformed scheme or host and escaped ampersands, and adds a missing scheme. Pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it, so repair that url yourself before calling `purifyUrl`.
+`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes one level of HTML entities, reads a feed scheme, fixes a malformed scheme or host and escaped ampersands, and adds a missing scheme. Pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it. `purifyUrl` and `unwrapUrl` don't repair their input: only trousse's url hooks do, repairing, then resolving, then matching, so pass in a url that `repairAndResolveUrl` from `composeUrlHooks` already returned.
 
 The earlier names, `cleanUrl` and `CleanUrlOptions`, still work. Both are deprecated, removed in 4.0.0.
 
