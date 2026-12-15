@@ -2,7 +2,13 @@ import { describe, expect, it, mock } from 'bun:test'
 import { decodeBase64, getQueryParam, repairUrl } from 'trousse'
 import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
-import type { RepairUrlFn, TrackingParam, TrackingValueTest, UrlUnwrapper } from './types.js'
+import type {
+  PurifyUrlOptions,
+  RepairUrlFn,
+  TrackingParam,
+  TrackingValueTest,
+  UrlUnwrapper,
+} from './types.js'
 import { unwrapAddToAny } from './unwrappers/addToAny.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
@@ -545,6 +551,13 @@ describe('unwrapUrl', () => {
 
   it('should return undefined for a target with a control character', () => {
     const value = 'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2Fa%0D%0Ab'
+
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBeUndefined()
+  })
+
+  it('should return undefined for a target whose repair decodes a line feed entity', () => {
+    const value =
+      'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2Fuploads%26%2310%3B2011%2Fphoto.jpg'
 
     expect(unwrapUrl(value, [exampleUnwrapper])).toBeUndefined()
   })
@@ -1532,6 +1545,23 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     const expected = 'https://www.google.com/url?q=https://example.com/post'
 
     expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: () => '' })).toBe(expected)
+  })
+
+  it('should leave the blank edges of a target to the custom repairUrlFn', () => {
+    const singleArgumentUnwrapper: UrlUnwrapper = (url) => {
+      return url.searchParams.get('target') ?? undefined
+    }
+    const identityRepairUrlFn: RepairUrlFn = (url) => {
+      return url
+    }
+    const value = 'https://outer.example.com/?target=https%3A%2F%2Fexample.com%2Fpost%C2%A0'
+    const expected = 'https://example.com/post%C2%A0'
+    const options: PurifyUrlOptions = {
+      unwrappers: [singleArgumentUnwrapper],
+      repairUrlFn: identityRepairUrlFn,
+    }
+
+    expect(purifyUrl(value, options)).toBe(expected)
   })
 
   it('should let a throwing repairUrlFn reach the caller', () => {
