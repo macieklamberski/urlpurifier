@@ -1,4 +1,14 @@
-import { fixEscapedAmpersands, normalizeUrl, parseUrl, stripWww } from 'trousse'
+import {
+  fixEscapedAmpersands,
+  normalizeUrl,
+  parseBuiltUrl,
+  parseResolvedUrl,
+  parseUrl,
+  type ResolvedUrl,
+  stripWww,
+  toBuiltUrl,
+  toRawUrl,
+} from 'trousse'
 import { controlCharactersRegex } from './constants.js'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import type {
@@ -26,7 +36,7 @@ const cleanTarget = (
   target: string | undefined,
   baseUrl: string,
   options: UrlUnwrapperOptions,
-): string | undefined => {
+): ResolvedUrl | undefined => {
   if (!target) {
     return
   }
@@ -39,7 +49,7 @@ const cleanTarget = (
     return
   }
 
-  return repairTarget(trimmed, baseUrl, options.repairUrlFn)
+  return repairTarget(toRawUrl(trimmed), baseUrl, options.repairUrlFn)
 }
 
 type UnwrapperIndex = {
@@ -217,6 +227,7 @@ const unescapeAmpersands = (url: URL): URL => {
     return url
   }
 
+  // biome-ignore lint/plugin: The caller's hooks already read the link, and only `&amp;` changes.
   return parseUrl(unescaped) ?? url
 }
 
@@ -225,7 +236,7 @@ const applyUnwrappers = (
   unwrappers: ReadonlyArray<UrlUnwrapper>,
   index: UnwrapperIndex | undefined,
   options: UrlUnwrapperOptions,
-): string | undefined => {
+): ResolvedUrl | undefined => {
   const url = unescapeAmpersands(written)
 
   for (const unwrap of getCandidates(url, unwrappers, index)) {
@@ -239,7 +250,7 @@ const applyUnwrappers = (
   // A wrapper written with a doubled slash, `//safety/go`, matches only once collapsed. The url as
   // written goes first, so a target whose own path holds `//` keeps it.
   if (url.pathname.includes('//')) {
-    const collapsed = parseUrl(normalizeUrl(url.href, { collapseSlashes: true }))
+    const collapsed = parseBuiltUrl(toBuiltUrl(normalizeUrl(url.href, { collapseSlashes: true })))
 
     if (collapsed && collapsed.href !== url.href) {
       const target = applyUnwrappers(collapsed, unwrappers, index, options)
@@ -256,7 +267,7 @@ const applyUnwrappers = (
     return
   }
 
-  const sessionless = parseUrl(url.href)
+  const sessionless = parseBuiltUrl(toBuiltUrl(url.href))
 
   if (sessionless) {
     deleteSessionPathParams(sessionless)
@@ -289,6 +300,7 @@ export function unwrapUrl(
     ? { unwrappers: unwrappersOrOptions }
     : unwrappersOrOptions
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
+  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
   if (!parsed) {
@@ -304,7 +316,7 @@ export function unwrapUrl(
     return
   }
 
-  return parseUrl(target)?.href
+  return parseResolvedUrl(target)?.href
 }
 
 // Remove tracking params, matching names case-insensitively, and return the cleaned URL in the
@@ -313,6 +325,7 @@ export const stripTrackingParams = (
   url: string,
   trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): string => {
+  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
   if (!parsed) {
@@ -335,7 +348,7 @@ export const isTrackingParam = (
   trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): boolean => {
   const matcher = getTrackingMatcher(trackingParams)
-  const url = parseUrl(`https://${hostname}`)
+  const url = parseBuiltUrl(toBuiltUrl(`https://${hostname}`))
   const pairHost: PairHost = url
     ? getPairHost(url)
     : { host: stripWww(hostname.toLowerCase()), url: undefined, hostMatches: new Map() }
@@ -351,6 +364,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
   const unwrapOptions: UrlUnwrapperOptions = { repairUrlFn: options?.repairUrlFn }
 
+  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
   if (!parsed) {
@@ -369,7 +383,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
       break
     }
 
-    const targetParsed = parseUrl(target)
+    const targetParsed = parseResolvedUrl(target)
 
     if (!targetParsed) {
       break

@@ -1,4 +1,4 @@
-import { parseUrl } from 'trousse'
+import { parseResolvedUrl, toRawUrl } from 'trousse'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 import { repairTarget } from '../utils/targets.js'
 
@@ -29,7 +29,8 @@ export const unwrapXimalaya = createUnwrapper({
 
     // The prefix forwards only to Ximalaya's own audio hosts and answers 200 with no redirect for
     // any other target.
-    const targetHost = parseUrl(repairTarget(target, undefined, options.repairUrlFn))?.hostname
+    const repaired = repairTarget(toRawUrl(target), undefined, options.repairUrlFn)
+    const targetHost = parseResolvedUrl(repaired)?.hostname
 
     if (targetHost && targetHostRegex.test(targetHost)) {
       return target
