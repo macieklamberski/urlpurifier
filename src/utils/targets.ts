@@ -1,6 +1,7 @@
 import {
   archiveExtensions,
   audioExtensions,
+  type ComposedUrlHooks,
   codeExtensions,
   composeUrlHooks,
   decodePercent,
@@ -13,9 +14,13 @@ import {
   isHostname,
   isIpAddress,
   pageExtensions,
-  parseUrl,
-  resolveUrl,
+  parseBuiltUrl,
+  parseResolvedUrl,
+  type RawUrl,
+  type ResolvedUrl,
   subtitleExtensions,
+  toBuiltUrl,
+  toRawUrl,
   videoExtensions,
 } from 'trousse'
 import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../constants.js'
@@ -106,7 +111,9 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
       return
     }
 
-    return parseUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`)
+    return parseBuiltUrl(
+      toBuiltUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`),
+    )
   }
 
   const queryStart = url.search.search(encodedTargetRegex)
@@ -126,7 +133,7 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
     return
   }
 
-  return parseUrl(`${url.origin}${url.pathname}${decoded}${hash}`)
+  return parseBuiltUrl(toBuiltUrl(`${url.origin}${url.pathname}${decoded}${hash}`))
 }
 
 // A redirect whose `Location` has no fragment lands on the link's own, so a target without one
@@ -159,19 +166,19 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
-const defaultRepairUrl = composeUrlHooks().repairUrl
-const composedRepairUrls = new WeakMap<RepairUrlFn, RepairUrlFn>()
+const defaultUrlHooks = composeUrlHooks()
+const composedUrlHooks = new WeakMap<RepairUrlFn, ComposedUrlHooks>()
 
-const getRepairUrl = (repairUrlFn: RepairUrlFn | undefined): RepairUrlFn => {
+const getUrlHooks = (repairUrlFn: RepairUrlFn | undefined): ComposedUrlHooks => {
   if (!repairUrlFn) {
-    return defaultRepairUrl
+    return defaultUrlHooks
   }
 
-  let composed = composedRepairUrls.get(repairUrlFn)
+  let composed = composedUrlHooks.get(repairUrlFn)
 
   if (!composed) {
-    composed = composeUrlHooks({ repairUrlFn }).repairUrl
-    composedRepairUrls.set(repairUrlFn, composed)
+    composed = composeUrlHooks({ repairUrlFn })
+    composedUrlHooks.set(repairUrlFn, composed)
   }
 
   return composed
@@ -185,30 +192,30 @@ const getRepairUrl = (repairUrlFn: RepairUrlFn | undefined): RepairUrlFn => {
 // between two labels, or a file extension. A title written as a dotted host with a colon, such as
 // `P.L.Travers:`, still reads as one.
 export const repairTarget = (
-  target: string,
+  target: RawUrl,
   baseUrl?: string,
   repairUrlFn?: RepairUrlFn,
-): string | undefined => {
-  const repair = getRepairUrl(repairUrlFn)
-  const retryBehindHttps = (): string | undefined => {
+): ResolvedUrl | undefined => {
+  const hooks = getUrlHooks(repairUrlFn)
+  const retryBehindHttps = (): ResolvedUrl | undefined => {
     const host = target.split(hostEndRegex, 1)[0]
 
     if (schemeRegex.test(target) || !dottedHostRegex.test(host)) {
       return
     }
 
-    const retried = parseUrl(resolveUrl(repair(`https://${target}`)))
+    const retried = parseResolvedUrl(hooks.repairAndResolveUrl(`https://${target}`))
 
     // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
     if (!retried || isIpAddress(retried.hostname)) {
       return
     }
 
-    return retried.href
+    return hooks.resolveUrl(retried.href)
   }
 
-  const checkTarget = (repaired: string | undefined): string | undefined => {
-    const parsed = parseUrl(repaired)
+  const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined => {
+    const parsed = parseResolvedUrl(repaired)
 
     if (!repaired || !parsed) {
       return
@@ -237,7 +244,7 @@ export const repairTarget = (
   }
 
   // With no base, trousse's repair gives `//host/path` https, where a base gives it the wrapper's.
-  const repaired = checkTarget(resolveUrl(repair(target)) ?? retryBehindHttps())
+  const repaired = checkTarget(hooks.repairAndResolveUrl(target) ?? retryBehindHttps())
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
   // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
@@ -245,7 +252,7 @@ export const repairTarget = (
     return repaired
   }
 
-  return checkTarget(resolveUrl(repair(target, baseUrl), baseUrl))
+  return checkTarget(hooks.repairAndResolveUrl(target, baseUrl))
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {
@@ -262,7 +269,7 @@ const toParamTarget = (values: Array<string>, options: ParamTargetOptions): stri
 
   const target = decodeEncodedScheme(value)
 
-  if (!repairTarget(target, undefined, options.repairUrlFn)) {
+  if (!repairTarget(toRawUrl(target), undefined, options.repairUrlFn)) {
     return
   }
 
@@ -299,7 +306,7 @@ export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOp
     return false
   }
 
-  return repairTarget(target, undefined, options.repairUrlFn) !== undefined
+  return repairTarget(toRawUrl(target), undefined, options.repairUrlFn) !== undefined
 }
 
 // The target a carrier param holds encoded, such as in base64: the first value, or the one at
@@ -327,7 +334,7 @@ export const readDecodedParamTarget = (
 
   const target = decodeEncodedScheme(decoded)
 
-  if (!repairTarget(target, undefined, options.repairUrlFn)) {
+  if (!repairTarget(toRawUrl(target), undefined, options.repairUrlFn)) {
     return
   }
 
