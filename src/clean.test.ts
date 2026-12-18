@@ -7,6 +7,7 @@ import { unwrapAddToAny } from './unwrappers/addToAny.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
 import { unwrapGoogle } from './unwrappers/google.js'
+import { unwrapHrefLi } from './unwrappers/hrefLi.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
 import { unwrapWebArchive } from './unwrappers/webArchive.js'
 import {
@@ -1544,6 +1545,25 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     }
 
     expect(throwing).toThrow('The url hook failed')
+  })
+
+  it('should repair a target copied as-is from the query that is no url as written', () => {
+    const value = 'https://href.li/?http://https://example.com/paper.pdf'
+    const expected = 'https://example.com/paper.pdf'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
+  })
+
+  it('should not repair a target copied as-is from the query a second time', () => {
+    const markingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      return `${repairUrl(url, baseUrl)}#repaired`
+    }
+    const value = 'https://href.li/?https://example.com/?q=&lt;b'
+    const expected = 'https://example.com/?q=&lt;b'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi], repairUrlFn: markingRepairUrlFn })).toBe(
+      expected,
+    )
   })
 })
 

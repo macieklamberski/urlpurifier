@@ -46,6 +46,33 @@ export const decodeEncodedScheme = (value: string): string => {
   return decodePercent(value)
 }
 
+// A raw query slice is text of the link the caller's hooks already repaired, so `purifyUrl`
+// resolves it without a second repair.
+const verbatimTargets = new WeakMap<URL, string>()
+
+// A query slice decoded by `decodeEncodedScheme`, recorded as verbatim when it was raw.
+const readQuerySlice = (url: URL, slice: string): string => {
+  const target = decodeEncodedScheme(slice)
+
+  if (target === slice) {
+    verbatimTargets.set(url, target)
+  }
+
+  return target
+}
+
+// Whether `target` is the raw query slice a shared query read took from `url`, with or without
+// the link's fragment.
+export const isVerbatimTarget = (url: URL, target: string): boolean => {
+  const verbatim = verbatimTargets.get(url)
+
+  if (verbatim === undefined) {
+    return false
+  }
+
+  return target === verbatim || target === appendLinkFragment(url, verbatim)
+}
+
 // The whole query as the target, written unencoded, so a raw one is taken verbatim and an encoded
 // one is decoded by `decodeEncodedScheme`.
 export const readQueryTarget = (url: URL): string | undefined => {
@@ -55,7 +82,7 @@ export const readQueryTarget = (url: URL): string | undefined => {
     return
   }
 
-  return decodeEncodedScheme(target)
+  return readQuerySlice(url, target)
 }
 
 // The rest of the query after the first match of `carrier`, for a target that comes last and
@@ -67,7 +94,7 @@ export const readQueryTail = (url: URL, carrier: RegExp): string | undefined => 
     return
   }
 
-  return decodeEncodedScheme(url.search.slice(match.index + match[0].length))
+  return readQuerySlice(url, url.search.slice(match.index + match[0].length))
 }
 
 const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
@@ -183,12 +210,42 @@ const getUrlHooks = (repairUrlFn: RepairUrlFn | undefined): ComposedUrlHooks => 
   return composed
 }
 
+// A repair that carries userinfo or keeps a junk host is no target: not a hostname such as
+// `,ccam.cc`, no dot between two labels, or a file extension.
+const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined => {
+  const parsed = parseResolvedUrl(repaired)
+
+  if (!repaired || !parsed) {
+    return
+  }
+
+  // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
+  if (parsed.username || parsed.password) {
+    return
+  }
+
+  const { hostname } = parsed
+
+  if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
+    return
+  }
+
+  if (!isHostname(hostname)) {
+    return
+  }
+
+  if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
+    return
+  }
+
+  return repaired
+}
+
 // The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
 // in front when a target whose host is written dotted but with no scheme fails, as
 // `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
-// `baseUrl`, the wrapper's site. `repairUrlFn` replaces trousse's `repairUrl`. A repair that
-// carries userinfo or keeps a junk host is no target: not a hostname such as `,ccam.cc`, no dot
-// between two labels, or a file extension. A title written as a dotted host with a colon, such as
+// `baseUrl`, the wrapper's site. `repairUrlFn` replaces trousse's `repairUrl`. A repair
+// `checkTarget` refuses is no target. A title written as a dotted host with a colon, such as
 // `P.L.Travers:`, still reads as one.
 export const repairTarget = (
   target: RawUrl,
@@ -213,35 +270,6 @@ export const repairTarget = (
     return hooks.resolveUrl(retried.href)
   }
 
-  const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined => {
-    const parsed = parseResolvedUrl(repaired)
-
-    if (!repaired || !parsed) {
-      return
-    }
-
-    // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
-    if (parsed.username || parsed.password) {
-      return
-    }
-
-    const { hostname } = parsed
-
-    if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
-      return
-    }
-
-    if (!isHostname(hostname)) {
-      return
-    }
-
-    if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
-      return
-    }
-
-    return repaired
-  }
-
   // With no base, trousse's repair gives `//host/path` https, where a base gives it the wrapper's.
   const repaired = checkTarget(hooks.repairAndResolveUrl(target) ?? retryBehindHttps())
 
@@ -252,6 +280,23 @@ export const repairTarget = (
   }
 
   return checkTarget(hooks.repairAndResolveUrl(target, baseUrl))
+}
+
+// A target the caller's hooks already repaired, resolved without a second repair and checked as
+// `repairTarget` checks it. One that is no target as written, such as a host with no scheme or
+// `http://https://host`, goes through `repairTarget`.
+export const resolveRepairedTarget = (
+  target: string,
+  baseUrl?: string,
+  repairUrlFn?: RepairUrlFn,
+): ResolvedUrl | undefined => {
+  const resolved = checkTarget(getUrlHooks(repairUrlFn).resolveUrl(target))
+
+  if (!resolved) {
+    return repairTarget(toRawUrl(target), baseUrl, repairUrlFn)
+  }
+
+  return resolved
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {
