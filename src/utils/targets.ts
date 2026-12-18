@@ -110,7 +110,7 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
       return
     }
 
-    // biome-ignore lint/plugin: The caller's hooks already read the link, and only its target decodes.
+    // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its target decodes.
     return parseUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`)
   }
 
@@ -131,7 +131,7 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
     return
   }
 
-  // biome-ignore lint/plugin: The caller's hooks already read the link, and only its target decodes.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its target decodes.
   return parseUrl(`${url.origin}${url.pathname}${decoded}${hash}`)
 }
 

@@ -250,7 +250,7 @@ const applyUnwrappers = (
   // A wrapper written with a doubled slash, `//safety/go`, matches only once collapsed. The url as
   // written goes first, so a target whose own path holds `//` keeps it.
   if (url.pathname.includes('//')) {
-    // biome-ignore lint/plugin: The caller's hooks already read the link, and only its slashes collapse.
+    // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its slashes collapse.
     const collapsed = parseUrl(normalizeUrl(url.href, { collapseSlashes: true }))
 
     if (collapsed && collapsed.href !== url.href) {
@@ -268,7 +268,7 @@ const applyUnwrappers = (
     return
   }
 
-  // biome-ignore lint/plugin: The caller's hooks already read the link, and only its path params go.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its path params go.
   const sessionless = parseUrl(url.href)
 
   if (sessionless) {
