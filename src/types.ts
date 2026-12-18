@@ -1,20 +1,22 @@
-import type { RepairUrlFn } from 'trousse'
+import type { RepairUrlFn, ResolveUrlFn } from 'trousse'
 import type { HostMatch } from './utils/factories.js'
 import type { HostList } from './utils/hosts.js'
 import type { TargetScheme } from './utils/targets.js'
 
-export type { RepairUrlFn } from 'trousse'
+export type { RepairUrlFn, ResolveUrlFn } from 'trousse'
 
-// What `purifyUrl` passes to every unwrapper. A target is repaired with `repairUrlFn`, trousse's
-// `repairUrl` when it is not given.
+// What `purifyUrl` passes to every unwrapper. A target is repaired with `repairUrlFn` and resolved
+// with `resolveUrlFn`, trousse's `repairUrl` and `resolveUrl` when they are not given.
 export type UrlUnwrapperOptions = {
   repairUrlFn?: RepairUrlFn
+  resolveUrlFn?: ResolveUrlFn
 }
 
 // What `unwrapUrl` takes in place of a bare unwrapper list.
 export type UnwrapUrlOptions = {
   unwrappers?: ReadonlyArray<UrlUnwrapper>
   repairUrlFn?: RepairUrlFn
+  resolveUrlFn?: ResolveUrlFn
 }
 
 // Extracts the wrapped target URL when the given URL matches a known
@@ -42,6 +44,7 @@ export type PurifyUrlOptions = {
   trackingParams?: ReadonlyArray<TrackingParam>
   maxUnwrapDepth?: number
   repairUrlFn?: RepairUrlFn
+  resolveUrlFn?: ResolveUrlFn
 }
 
 // A raw `+` read as a space, or kept as a `+`, where a service reads it one way whatever the value.

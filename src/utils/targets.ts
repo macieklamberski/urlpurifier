@@ -23,7 +23,7 @@ import {
   videoExtensions,
 } from 'trousse'
 import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../constants.js'
-import type { PlusReading, RepairUrlFn, TargetDecoder, UrlUnwrapperOptions } from '../types.js'
+import type { PlusReading, TargetDecoder, UrlUnwrapperOptions } from '../types.js'
 import { getFragmentValues, getParamValues } from './params.js'
 
 // What a target without a scheme forwards to: https, http or the link's own. Without a scheme
@@ -193,18 +193,32 @@ const fileExtensions = new Set(
 )
 
 const defaultUrlHooks = composeUrlHooks()
-const composedUrlHooks = new WeakMap<RepairUrlFn, ComposedUrlHooks>()
+// Keyed on both hooks, so a caller sharing one hook with another still gets its own other one. A
+// hook left out is keyed as `defaultHookKey`, since a WeakMap takes no undefined key.
+const composedUrlHooks = new WeakMap<object, WeakMap<object, ComposedUrlHooks>>()
+const defaultHookKey: Record<string, never> = {}
 
-const getUrlHooks = (repairUrlFn: RepairUrlFn | undefined): ComposedUrlHooks => {
-  if (!repairUrlFn) {
+const getUrlHooks = (options: UrlUnwrapperOptions): ComposedUrlHooks => {
+  const { repairUrlFn, resolveUrlFn } = options
+
+  if (!repairUrlFn && !resolveUrlFn) {
     return defaultUrlHooks
   }
 
-  let composed = composedUrlHooks.get(repairUrlFn)
+  const repairKey = repairUrlFn ?? defaultHookKey
+  const resolveKey = resolveUrlFn ?? defaultHookKey
+  let byResolveUrlFn = composedUrlHooks.get(repairKey)
+
+  if (!byResolveUrlFn) {
+    byResolveUrlFn = new WeakMap()
+    composedUrlHooks.set(repairKey, byResolveUrlFn)
+  }
+
+  let composed = byResolveUrlFn.get(resolveKey)
 
   if (!composed) {
-    composed = composeUrlHooks({ repairUrlFn })
-    composedUrlHooks.set(repairUrlFn, composed)
+    composed = composeUrlHooks({ repairUrlFn, resolveUrlFn })
+    byResolveUrlFn.set(resolveKey, composed)
   }
 
   return composed
@@ -244,15 +258,15 @@ const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined
 // The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
 // in front when a target whose host is written dotted but with no scheme fails, as
 // `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
-// `baseUrl`, the wrapper's site. `repairUrlFn` replaces trousse's `repairUrl`. A repair
+// `baseUrl`, the wrapper's site. `repairUrlFn` and `resolveUrlFn` replace trousse's own. A repair
 // `checkTarget` refuses is no target. A title written as a dotted host with a colon, such as
 // `P.L.Travers:`, still reads as one.
 export const repairTarget = (
   target: RawUrl,
   baseUrl?: string,
-  repairUrlFn?: RepairUrlFn,
+  options: UrlUnwrapperOptions = {},
 ): ResolvedUrl | undefined => {
-  const hooks = getUrlHooks(repairUrlFn)
+  const hooks = getUrlHooks(options)
   const retryBehindHttps = (): ResolvedUrl | undefined => {
     const host = target.split(hostEndRegex, 1)[0]
 
@@ -260,14 +274,15 @@ export const repairTarget = (
       return
     }
 
-    const retried = parseResolvedUrl(hooks.repairAndResolveUrl(`https://${target}`))
+    const resolved = hooks.repairAndResolveUrl(`https://${target}`)
+    const retried = parseResolvedUrl(resolved)
 
     // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
     if (!retried || isIpAddress(retried.hostname)) {
       return
     }
 
-    return hooks.resolveUrl(retried.href)
+    return resolved
   }
 
   // With no base, trousse's repair gives `//host/path` https, where a base gives it the wrapper's.
@@ -288,12 +303,12 @@ export const repairTarget = (
 export const resolveRepairedTarget = (
   target: string,
   baseUrl?: string,
-  repairUrlFn?: RepairUrlFn,
+  options: UrlUnwrapperOptions = {},
 ): ResolvedUrl | undefined => {
-  const resolved = checkTarget(getUrlHooks(repairUrlFn).resolveUrl(target))
+  const resolved = checkTarget(getUrlHooks(options).resolveUrl(target))
 
   if (!resolved) {
-    return repairTarget(toRawUrl(target), baseUrl, repairUrlFn)
+    return repairTarget(toRawUrl(target), baseUrl, options)
   }
 
   return resolved
@@ -313,7 +328,7 @@ const toParamTarget = (values: Array<string>, options: ParamTargetOptions): stri
 
   const target = decodeEncodedScheme(value)
 
-  if (!repairTarget(toRawUrl(target), undefined, options.repairUrlFn)) {
+  if (!repairTarget(toRawUrl(target), undefined, options)) {
     return
   }
 
@@ -350,7 +365,7 @@ export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOp
     return false
   }
 
-  return repairTarget(toRawUrl(target), undefined, options.repairUrlFn) !== undefined
+  return repairTarget(toRawUrl(target), undefined, options) !== undefined
 }
 
 // The target a carrier param holds encoded, such as in base64: the first value, or the one at
@@ -378,7 +393,7 @@ export const readDecodedParamTarget = (
 
   const target = decodeEncodedScheme(decoded)
 
-  if (!repairTarget(toRawUrl(target), undefined, options.repairUrlFn)) {
+  if (!repairTarget(toRawUrl(target), undefined, options)) {
     return
   }
 

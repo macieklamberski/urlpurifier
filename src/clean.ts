@@ -51,10 +51,10 @@ const cleanTarget = (
   }
 
   if (isVerbatimTarget(url, target)) {
-    return resolveRepairedTarget(trimmed, url.origin, options.repairUrlFn)
+    return resolveRepairedTarget(trimmed, url.origin, options)
   }
 
-  return repairTarget(toRawUrl(trimmed), url.origin, options.repairUrlFn)
+  return repairTarget(toRawUrl(trimmed), url.origin, options)
 }
 
 type UnwrapperIndex = {
@@ -317,6 +317,7 @@ export function unwrapUrl(
   const index = getUnwrapperIndex(unwrappers)
   const target = applyUnwrappers(parsed, unwrappers, index, {
     repairUrlFn: options?.repairUrlFn,
+    resolveUrlFn: options?.resolveUrlFn,
   })
 
   if (!target) {
@@ -369,7 +370,10 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const trackingParams = options?.trackingParams ?? defaultTrackingParams
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
-  const unwrapOptions: UrlUnwrapperOptions = { repairUrlFn: options?.repairUrlFn }
+  const unwrapOptions: UrlUnwrapperOptions = {
+    repairUrlFn: options?.repairUrlFn,
+    resolveUrlFn: options?.resolveUrlFn,
+  }
 
   // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
