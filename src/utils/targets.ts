@@ -14,12 +14,11 @@ import {
   isHostname,
   isIpAddress,
   pageExtensions,
-  parseBuiltUrl,
   parseResolvedUrl,
+  parseUrl,
   type RawUrl,
   type ResolvedUrl,
   subtitleExtensions,
-  toBuiltUrl,
   toRawUrl,
   videoExtensions,
 } from 'trousse'
@@ -111,9 +110,8 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
       return
     }
 
-    return parseBuiltUrl(
-      toBuiltUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`),
-    )
+    // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its target decodes.
+    return parseUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`)
   }
 
   const queryStart = url.search.search(encodedTargetRegex)
@@ -133,7 +131,8 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
     return
   }
 
-  return parseBuiltUrl(toBuiltUrl(`${url.origin}${url.pathname}${decoded}${hash}`))
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its target decodes.
+  return parseUrl(`${url.origin}${url.pathname}${decoded}${hash}`)
 }
 
 // A redirect whose `Location` has no fragment lands on the link's own, so a target without one
