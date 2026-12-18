@@ -25,7 +25,7 @@ export const unwrapXingShare = createUnwrapper({
 
     // The legacy app link separates its params with `;` as well as `&`, as XING reads it, and
     // serves other actions than a share on `op=`.
-    // biome-ignore lint/plugin: It reads the link's own query, and readParamTarget its target.
+    // biome-ignore lint/plugin/noUrlHookBypass: It reads the link's own query, and readParamTarget its target.
     const query = parseUrl(url.href.replace(url.search, () => url.search.replaceAll(';', '&')))
 
     if (!query || getParamValues(query, 'op').at(0) !== 'share') {

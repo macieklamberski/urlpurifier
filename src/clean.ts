@@ -227,7 +227,7 @@ const unescapeAmpersands = (url: URL): URL => {
     return url
   }
 
-  // biome-ignore lint/plugin: The caller's hooks already read the link, and only `&amp;` changes.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only `&amp;` changes.
   return parseUrl(unescaped) ?? url
 }
 
@@ -302,7 +302,7 @@ export function unwrapUrl(
     ? { unwrappers: unwrappersOrOptions }
     : unwrappersOrOptions
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
-  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
   if (!parsed) {
@@ -327,7 +327,7 @@ export const stripTrackingParams = (
   url: string,
   trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): string => {
-  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
   if (!parsed) {
@@ -366,7 +366,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
   const unwrapOptions: UrlUnwrapperOptions = { repairUrlFn: options?.repairUrlFn }
 
-  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
   if (!parsed) {
