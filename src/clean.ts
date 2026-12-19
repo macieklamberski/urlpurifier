@@ -20,7 +20,7 @@ import type {
 } from './types.js'
 import { unwrapperHosts, unwrapperSegments } from './utils/factories.js'
 import { getBrandLabels, getLastSegment, normalizeHost } from './utils/hosts.js'
-import { repairTarget } from './utils/targets.js'
+import { isVerbatimTarget, repairTarget, resolveRepairedTarget } from './utils/targets.js'
 import {
   deleteSessionPathParams,
   deleteTrackingParams,
@@ -31,10 +31,11 @@ import {
 } from './utils/tracking.js'
 
 // Drops a target that holds a control character, then repairs a scheme such as
-// `http:// https://host` and a host such as `example.com)` through `repairTarget`.
+// `http:// https://host` and a host such as `example.com)` through `repairTarget`. A raw query
+// slice of `url` is only resolved, through `resolveRepairedTarget`.
 const cleanTarget = (
   target: string | undefined,
-  baseUrl: string,
+  url: URL,
   options: UrlUnwrapperOptions,
 ): ResolvedUrl | undefined => {
   if (!target) {
@@ -49,7 +50,11 @@ const cleanTarget = (
     return
   }
 
-  return repairTarget(toRawUrl(trimmed), baseUrl, options.repairUrlFn)
+  if (isVerbatimTarget(url, target)) {
+    return resolveRepairedTarget(trimmed, url.origin, options.repairUrlFn)
+  }
+
+  return repairTarget(toRawUrl(trimmed), url.origin, options.repairUrlFn)
 }
 
 type UnwrapperIndex = {
@@ -240,7 +245,7 @@ const applyUnwrappers = (
   const url = unescapeAmpersands(written)
 
   for (const unwrap of getCandidates(url, unwrappers, index)) {
-    const target = cleanTarget(unwrap(url, options), url.origin, options)
+    const target = cleanTarget(unwrap(url, options), url, options)
 
     if (target) {
       return target
