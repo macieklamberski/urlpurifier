@@ -30,8 +30,8 @@ import {
   type PairHost,
 } from './utils/tracking.js'
 
-// Drops a target that holds a control character, then repairs a scheme such as
-// `http:// https://host` and a host such as `example.com)` through `repairTarget`.
+// Repairs a scheme such as `http:// https://host` and a host such as `example.com)` through
+// `repairTarget`, then drops a target that still holds a control character.
 const cleanTarget = (
   target: string | undefined,
   baseUrl: string,
@@ -41,15 +41,13 @@ const cleanTarget = (
     return
   }
 
-  // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
-  const trimmed = target.trim()
+  const repaired = repairTarget(toRawUrl(target), baseUrl, options.repairUrlFn)
 
-  // The url parser drops a tab or a line feed inside a url, so the check reads the raw target.
-  if (controlCharactersRegex.test(trimmed)) {
+  if (!repaired || controlCharactersRegex.test(repaired)) {
     return
   }
 
-  return repairTarget(toRawUrl(trimmed), baseUrl, options.repairUrlFn)
+  return repaired
 }
 
 type UnwrapperIndex = {
