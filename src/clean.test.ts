@@ -1,8 +1,14 @@
 import { describe, expect, it, mock } from 'bun:test'
-import { decodeBase64, getQueryParam, repairUrl } from 'trousse'
+import { decodeBase64, getQueryParam, repairUrl, resolveUrl } from 'trousse'
 import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
-import type { RepairUrlFn, TrackingParam, TrackingValueTest, UrlUnwrapper } from './types.js'
+import type {
+  RepairUrlFn,
+  ResolveUrlFn,
+  TrackingParam,
+  TrackingValueTest,
+  UrlUnwrapper,
+} from './types.js'
 import { unwrapAddToAny } from './unwrappers/addToAny.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
@@ -2599,5 +2605,55 @@ describe('host-scoped click attribution', () => {
     const value = 'https://music.163.com/playlist?id=2809513713&creatorId=2'
 
     expect(purifyUrl(value)).toBe(value)
+  })
+})
+
+describe('purifyUrl with a custom resolveUrlFn', () => {
+  // An image proxy whose `src` names a file on its own site.
+  const imageProxyUnwrapper = createUnwrapper({
+    hosts: 'images.example.com',
+    unwrap: (url) => {
+      return getQueryParam(url, 'src')
+    },
+  })
+  const cdnResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
+    return resolveUrl(url, baseUrl)?.replace('://images.example.com/', '://cdn.example.com/')
+  }
+  const mirrorResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
+    return resolveUrl(url, baseUrl)?.replace('://images.example.com/', '://mirror.example.com/')
+  }
+
+  it('should resolve a path target with a custom resolveUrlFn', () => {
+    const value = 'https://images.example.com/?src=/media/photo.png'
+    const expected = 'https://cdn.example.com/media/photo.png'
+
+    const purified = purifyUrl(value, {
+      unwrappers: [imageProxyUnwrapper],
+      resolveUrlFn: cdnResolveUrlFn,
+    })
+
+    expect(purified).toBe(expected)
+  })
+
+  it("should resolve with the resolveUrlFn of a caller sharing another caller's repairUrlFn", () => {
+    const sharedRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      return repairUrl(url, baseUrl)
+    }
+    const value = 'https://images.example.com/?src=/media/photo.png'
+    const expected = 'https://mirror.example.com/media/photo.png'
+
+    purifyUrl(value, {
+      unwrappers: [imageProxyUnwrapper],
+      repairUrlFn: sharedRepairUrlFn,
+      resolveUrlFn: cdnResolveUrlFn,
+    })
+
+    const purified = purifyUrl(value, {
+      unwrappers: [imageProxyUnwrapper],
+      repairUrlFn: sharedRepairUrlFn,
+      resolveUrlFn: mirrorResolveUrlFn,
+    })
+
+    expect(purified).toBe(expected)
   })
 })
