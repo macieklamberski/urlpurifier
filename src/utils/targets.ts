@@ -46,16 +46,22 @@ export const decodeEncodedScheme = (value: string): string => {
   return decodePercent(value)
 }
 
-// A raw query slice is text of the link the caller's hooks already repaired, so `purifyUrl`
-// resolves it without a second repair.
-const verbatimTargets = new WeakMap<URL, string>()
+// The last target a shared read took from a link, so `purifyUrl` repairs it once. A raw query
+// slice is text of the link the caller's hooks already repaired, so it is only resolved. A param
+// target keeps the repair its read already made.
+type ReadTarget = {
+  target: string
+  repaired?: ResolvedUrl // The repair of a param target, absent for a raw query slice
+}
+
+const readTargets = new WeakMap<URL, ReadTarget>()
 
 // A query slice decoded by `decodeEncodedScheme`, recorded as verbatim when it was raw.
 const readQuerySlice = (url: URL, slice: string): string => {
   const target = decodeEncodedScheme(slice)
 
   if (target === slice) {
-    verbatimTargets.set(url, target)
+    readTargets.set(url, { target })
   }
 
   return target
@@ -64,13 +70,24 @@ const readQuerySlice = (url: URL, slice: string): string => {
 // Whether `target` is the raw query slice a shared query read took from `url`, with or without
 // the link's fragment.
 export const isVerbatimTarget = (url: URL, target: string): boolean => {
-  const verbatim = verbatimTargets.get(url)
+  const read = readTargets.get(url)
 
-  if (verbatim === undefined) {
+  if (!read || read.repaired) {
     return false
   }
 
-  return target === verbatim || target === appendLinkFragment(url, verbatim)
+  return target === read.target || target === appendLinkFragment(url, read.target)
+}
+
+// The repair a shared param read of `url` made of `target`, or undefined when it read another.
+export const getReadRepair = (url: URL, target: string): ResolvedUrl | undefined => {
+  const read = readTargets.get(url)
+
+  if (read?.target !== target) {
+    return
+  }
+
+  return read.repaired
 }
 
 // The whole query as the target, written unencoded, so a raw one is taken verbatim and an encoded
@@ -319,20 +336,37 @@ type ParamTargetOptions = UrlUnwrapperOptions & {
   plus?: PlusReading
 }
 
-const toParamTarget = (values: Array<string>, options: ParamTargetOptions): string | undefined => {
+// A param value of `url` decoded by `decodeEncodedScheme`, kept when the url repair turns it into
+// an http url, with that repair recorded for `getReadRepair`.
+const checkParamTarget = (
+  url: URL,
+  value: string,
+  options: UrlUnwrapperOptions,
+): string | undefined => {
+  const target = decodeEncodedScheme(value)
+  const repaired = repairTarget(toRawUrl(target), undefined, options)
+
+  if (!repaired) {
+    return
+  }
+
+  readTargets.set(url, { target, repaired })
+
+  return target
+}
+
+const toParamTarget = (
+  url: URL,
+  values: Array<string>,
+  options: ParamTargetOptions,
+): string | undefined => {
   const value = values.at(options.index ?? 0)
 
   if (!value) {
     return
   }
 
-  const target = decodeEncodedScheme(value)
-
-  if (!repairTarget(toRawUrl(target), undefined, options)) {
-    return
-  }
-
-  return target
+  return checkParamTarget(url, value, options)
 }
 
 // The target a carrier param holds, read as `getParamValues` reads it and decoded once more when
@@ -345,7 +379,7 @@ export const readParamTarget = (
   name: string,
   options: ParamTargetOptions,
 ): string | undefined => {
-  return toParamTarget(getParamValues(url, name, options.plus), options)
+  return toParamTarget(url, getParamValues(url, name, options.plus), options)
 }
 
 // The target a param in the link's fragment holds, such as a share page's `#url=` its script
@@ -355,7 +389,7 @@ export const readFragmentParamTarget = (
   name: string,
   options: ParamTargetOptions,
 ): string | undefined => {
-  return toParamTarget(getFragmentValues(url, name, options.plus), options)
+  return toParamTarget(url, getFragmentValues(url, name, options.plus), options)
 }
 
 // Whether the url repair, `repairTarget` with the caller's `repairUrlFn`, turns `target` into an
@@ -391,13 +425,7 @@ export const readDecodedParamTarget = (
     return
   }
 
-  const target = decodeEncodedScheme(decoded)
-
-  if (!repairTarget(toRawUrl(target), undefined, options)) {
-    return
-  }
-
-  return target
+  return checkParamTarget(url, decoded, options)
 }
 
 const lastSchemeRegex = new RegExp(`^.*${encodedSchemePattern}.`, 'i')
