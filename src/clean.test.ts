@@ -1571,6 +1571,21 @@ describe('purifyUrl with a custom repairUrlFn', () => {
       expected,
     )
   })
+
+  it('should not repair a param target a second time', () => {
+    const repaired: Array<string> = []
+    const markingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      repaired.push(url)
+
+      return `${repairUrl(url, baseUrl)}#repair-${repaired.length}`
+    }
+    const value = 'https://www.google.com/url?q=https://example.com/page'
+    const expected = 'https://example.com/page#repair-1'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: markingRepairUrlFn })).toBe(
+      expected,
+    )
+  })
 })
 
 describe('self-referential ref param', () => {
