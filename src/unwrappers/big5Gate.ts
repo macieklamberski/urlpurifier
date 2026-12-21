@@ -18,7 +18,7 @@ export const unwrapBig5Gate = createUnwrapper({
     // The gate rewrites a page's http://<host>/<path> links to gate/big5/<host>/<path>.
     const target = resolvePathTarget(url, match.groups.target, 'http')
 
-    if (isHttpTarget(target, options)) {
+    if (isHttpTarget(url, target, options)) {
       return target
     }
   },

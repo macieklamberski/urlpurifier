@@ -336,21 +336,33 @@ type ParamTargetOptions = UrlUnwrapperOptions & {
   plus?: PlusReading
 }
 
+// The url repair, `repairTarget`, of a target read from `url`, recorded for `getReadRepair`.
+const repairReadTarget = (
+  url: URL,
+  target: string,
+  options: UrlUnwrapperOptions,
+): ResolvedUrl | undefined => {
+  const repaired = repairTarget(toRawUrl(target), undefined, options)
+
+  if (repaired) {
+    readTargets.set(url, { target, repaired })
+  }
+
+  return repaired
+}
+
 // A param value of `url` decoded by `decodeEncodedScheme`, kept when the url repair turns it into
-// an http url, with that repair recorded for `getReadRepair`.
+// an http url.
 const checkParamTarget = (
   url: URL,
   value: string,
   options: UrlUnwrapperOptions,
 ): string | undefined => {
   const target = decodeEncodedScheme(value)
-  const repaired = repairTarget(toRawUrl(target), undefined, options)
 
-  if (!repaired) {
+  if (!repairReadTarget(url, target, options)) {
     return
   }
-
-  readTargets.set(url, { target, repaired })
 
   return target
 }
@@ -392,14 +404,19 @@ export const readFragmentParamTarget = (
   return toParamTarget(url, getFragmentValues(url, name, options.plus), options)
 }
 
-// Whether the url repair, `repairTarget` with the caller's `repairUrlFn`, turns `target` into an
-// http url, which a module on any host needs to tell its carrier from another site's param.
-export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOptions): boolean => {
+// Whether the url repair, `repairTarget` with the caller's `repairUrlFn`, turns `target`, read from
+// `url`, into an http url, which a module on any host needs to tell its carrier from another
+// site's param. The repair is recorded for `getReadRepair`.
+export const isHttpTarget = (
+  url: URL,
+  target: string | undefined,
+  options: UrlUnwrapperOptions,
+): boolean => {
   if (!target) {
     return false
   }
 
-  return repairTarget(toRawUrl(target), undefined, options) !== undefined
+  return repairReadTarget(url, target, options) !== undefined
 }
 
 // The target a carrier param holds encoded, such as in base64: the first value, or the one at

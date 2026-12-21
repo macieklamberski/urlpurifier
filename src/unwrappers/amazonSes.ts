@@ -22,7 +22,7 @@ export const unwrapAmazonSes = createUnwrapper({
     const target = decodePathTarget(match.groups.target)
 
     // On a sender's own host, only an http target tells the tracker from another site's /CL0/ path.
-    if (!isAwstrack && !isHttpTarget(target, options)) {
+    if (!isAwstrack && !isHttpTarget(url, target, options)) {
       return
     }
 
