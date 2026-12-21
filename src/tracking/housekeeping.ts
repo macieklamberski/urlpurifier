@@ -24,7 +24,7 @@ const isSelfReferral: TrackingValueTest = (value, host) => {
 
   // The URL parser gives `url.hostname` in lowercase Punycode, so `ref` goes through the same
   // host parsing: `?ref=bücher.example` names `xn--bcher-kva.example`.
-  // biome-ignore lint/plugin: The value is parsed as a host to compare, never read as a url.
+  // biome-ignore lint/plugin/noUrlHookBypass: The value is parsed as a host to compare, never read as a url.
   const refUrl = parseUrl(`http://${value}`)
 
   if (!refUrl) {
