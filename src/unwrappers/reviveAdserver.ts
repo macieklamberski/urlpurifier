@@ -34,7 +34,7 @@ export const unwrapReviveAdserver = createUnwrapper({
 
       const target = decodePercent(url.search.slice(index + marker.length))
 
-      if (isHttpTarget(target, options)) {
+      if (isHttpTarget(url, target, options)) {
         return target
       }
 

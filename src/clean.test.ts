@@ -3,6 +3,7 @@ import { decodeBase64, getQueryParam, repairUrl, resolveUrl } from 'trousse'
 import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
 import type {
+  PurifyUrlOptions,
   RepairUrlFn,
   ResolveUrlFn,
   TrackingParam,
@@ -10,12 +11,17 @@ import type {
   UrlUnwrapper,
 } from './types.js'
 import { unwrapAddToAny } from './unwrappers/addToAny.js'
+import { unwrapAmazonSes } from './unwrappers/amazonSes.js'
+import { unwrapBig5Gate } from './unwrappers/big5Gate.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
+import { unwrapFeedsportal } from './unwrappers/feedsportal.js'
 import { unwrapGoogle } from './unwrappers/google.js'
 import { unwrapHrefLi } from './unwrappers/hrefLi.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
+import { unwrapReviveAdserver } from './unwrappers/reviveAdserver.js'
 import { unwrapWebArchive } from './unwrappers/webArchive.js'
+import { unwrapXimalaya } from './unwrappers/ximalaya.js'
 import {
   createQueryUnwrapper,
   createUnwrapper,
@@ -1585,6 +1591,88 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: markingRepairUrlFn })).toBe(
       expected,
     )
+  })
+})
+
+describe('purifyUrl with a repairUrlFn on a target its module checks', () => {
+  // Numbers each run, so a second repair of one target shows in the result.
+  const createMarkingRepairUrlFn = (): RepairUrlFn => {
+    let runs = 0
+
+    return (url, baseUrl) => {
+      runs += 1
+
+      return `${repairUrl(url, baseUrl)}#repair-${runs}`
+    }
+  }
+
+  it('should repair an Amazon SES target on a sender host once', () => {
+    const value =
+      'https://links.example.com/CL0/www.example.com/post/1/0100019819a7eb85-8577ee14-6ff8-44f5-9af0-008f7ce611bd-000000/c2lnbmF0dXJl_x-y=473'
+    const expected = 'https://www.example.com/post#repair-1'
+
+    const options: PurifyUrlOptions = {
+      unwrappers: [unwrapAmazonSes],
+      repairUrlFn: createMarkingRepairUrlFn(),
+    }
+
+    expect(purifyUrl(value, options)).toBe(expected)
+  })
+
+  it('should repair a Big5 gate target once', () => {
+    const value = 'http://big5.xinhuanet.com/gate/big5/www.example.com/news/846525.htm'
+    const expected = 'http://www.example.com/news/846525.htm#repair-1'
+
+    const options: PurifyUrlOptions = {
+      unwrappers: [unwrapBig5Gate],
+      repairUrlFn: createMarkingRepairUrlFn(),
+    }
+
+    expect(purifyUrl(value, options)).toBe(expected)
+  })
+
+  it('should repair a Revive Adserver oadest target once', () => {
+    const value =
+      'http://www.example.org/www/delivery/ck.php?oaparams=2__bannerid=19__zoneid=0__cb=6fb431d12d__oadest=http%3A%2F%2Fwww.example.com%2F'
+    const expected = 'http://www.example.com/#repair-1'
+
+    const options: PurifyUrlOptions = {
+      unwrappers: [unwrapReviveAdserver],
+      repairUrlFn: createMarkingRepairUrlFn(),
+    }
+
+    expect(purifyUrl(value, options)).toBe(expected)
+  })
+
+  it('should repair a FeedSportal target once', () => {
+    const value =
+      'http://rss.feedsportal.com/c/33858/f/609641/s/4913512d/sc/21/l/0L0Sexample0N0Cnews0Cfirst0Epost/story01.htm'
+    const expected = 'http://www.example.com/news/first-post#repair-1'
+
+    const options: PurifyUrlOptions = {
+      unwrappers: [unwrapFeedsportal],
+      repairUrlFn: createMarkingRepairUrlFn(),
+    }
+
+    expect(purifyUrl(value, options)).toBe(expected)
+  })
+
+  it('should repair a Ximalaya target once', () => {
+    const repaired: Array<string> = []
+    const recordingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      repaired.push(url)
+
+      return repairUrl(url, baseUrl)
+    }
+    const value =
+      'https://jt.ximalaya.com//GKwRIJEHdJdaAK_G9QHh-p5O.m4a?album_id=8685104&jt=https://aod.cos.tx.xmcdn.com/storages/738b-audiofreehighqps/DB/4C/GKwRIJEHdJdaAK_G9QHh-p5O.m4a'
+    const expected = [
+      'https://aod.cos.tx.xmcdn.com/storages/738b-audiofreehighqps/DB/4C/GKwRIJEHdJdaAK_G9QHh-p5O.m4a',
+    ]
+
+    purifyUrl(value, { unwrappers: [unwrapXimalaya], repairUrlFn: recordingRepairUrlFn })
+
+    expect(repaired).toEqual(expected)
   })
 })
 
