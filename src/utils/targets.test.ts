@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { decodeBase64, toRawUrl } from 'trousse'
-import type { RepairUrlFn } from '../types.js'
+import { decodeBase64, resolveUrl, toRawUrl } from 'trousse'
+import type { RepairUrlFn, ResolveUrlFn } from '../types.js'
 import {
   decodePathTarget,
   readDecodedParamTarget,
@@ -43,15 +43,33 @@ describe('repairTarget', () => {
     }) as unknown as RepairUrlFn
     const value = toRawUrl('https://example.com/post')
     const throwing = () => {
-      return repairTarget(value, undefined, promisingRepairUrlFn)
+      return repairTarget(value, undefined, { repairUrlFn: promisingRepairUrlFn })
     }
 
     expect(throwing).toThrow('repairUrlFn returned a promise')
   })
 
+  it('should resolve a target retried behind https once', () => {
+    const markingResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
+      const resolved = resolveUrl(url, baseUrl)
+
+      if (!resolved) {
+        return
+      }
+
+      return `${resolved}#resolved`
+    }
+    const value = toRawUrl('.www.example.com/ep.mp3')
+    const expected = 'https://www.example.com/ep.mp3#resolved'
+
+    expect(repairTarget(value, undefined, { resolveUrlFn: markingResolveUrlFn })).toBe<string>(
+      expected,
+    )
+  })
+
   it('should read a title written as a dotted host with a colon as a url', () => {
     const value = toRawUrl('P.L.Travers:')
-    const expected = 'https://p.l.travers/'
+    const expected = 'https://P.L.Travers'
 
     expect(repairTarget(value)).toBe<string>(expected)
   })

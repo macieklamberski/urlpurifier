@@ -49,6 +49,7 @@ export type {
   PurifyUrlOptions,
   QueryUnwrapperConfig,
   RepairUrlFn,
+  ResolveUrlFn,
   TargetDecoder,
   TrackingEntry,
   TrackingParam,

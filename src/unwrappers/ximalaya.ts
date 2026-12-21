@@ -29,7 +29,7 @@ export const unwrapXimalaya = createUnwrapper({
 
     // The prefix forwards only to Ximalaya's own audio hosts and answers 200 with no redirect for
     // any other target.
-    const repaired = repairTarget(toRawUrl(target), undefined, options.repairUrlFn)
+    const repaired = repairTarget(toRawUrl(target), undefined, options)
     const targetHost = parseResolvedUrl(repaired)?.hostname
 
     if (targetHost && targetHostRegex.test(targetHost)) {
