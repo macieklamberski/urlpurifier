@@ -2833,9 +2833,6 @@ describe('purifyUrl with a custom resolveUrlFn', () => {
   const cdnResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
     return resolveUrl(url, baseUrl)?.replace('://images.example.com/', '://cdn.example.com/')
   }
-  const mirrorResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
-    return resolveUrl(url, baseUrl)?.replace('://images.example.com/', '://mirror.example.com/')
-  }
 
   it('should resolve a path target with a custom resolveUrlFn', () => {
     const value = 'https://images.example.com/?src=/media/photo.png'
@@ -2844,28 +2841,6 @@ describe('purifyUrl with a custom resolveUrlFn', () => {
     const purified = purifyUrl(value, {
       unwrappers: [imageProxyUnwrapper],
       resolveUrlFn: cdnResolveUrlFn,
-    })
-
-    expect(purified).toBe(expected)
-  })
-
-  it("should resolve with the resolveUrlFn of a caller sharing another caller's repairUrlFn", () => {
-    const sharedRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
-      return repairUrl(url, baseUrl)
-    }
-    const value = 'https://images.example.com/?src=/media/photo.png'
-    const expected = 'https://mirror.example.com/media/photo.png'
-
-    purifyUrl(value, {
-      unwrappers: [imageProxyUnwrapper],
-      repairUrlFn: sharedRepairUrlFn,
-      resolveUrlFn: cdnResolveUrlFn,
-    })
-
-    const purified = purifyUrl(value, {
-      unwrappers: [imageProxyUnwrapper],
-      repairUrlFn: sharedRepairUrlFn,
-      resolveUrlFn: mirrorResolveUrlFn,
     })
 
     expect(purified).toBe(expected)

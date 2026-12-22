@@ -24,6 +24,7 @@ const nonUrlTargets = [
   'com.example.app://open/post',
   '2024/https://example.com/page',
   '05.10.2025:',
+  'P.L.Travers:',
   'D:\\zyfiles\\x\\2000C0JK.txt',
   '.l.WwRzQ--~D',
   'https://example.com@example.net/',
@@ -49,7 +50,7 @@ describe('repairTarget', () => {
     expect(throwing).toThrow('repairUrlFn returned a promise')
   })
 
-  it('should resolve a target retried behind https once', () => {
+  it('should resolve a target with no scheme once', () => {
     const markingResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
       const resolved = resolveUrl(url, baseUrl)
 
@@ -59,7 +60,7 @@ describe('repairTarget', () => {
 
       return `${resolved}#resolved`
     }
-    const value = toRawUrl('.www.example.com/ep.mp3')
+    const value = toRawUrl('www.example.com/ep.mp3')
     const expected = 'https://www.example.com/ep.mp3#resolved'
 
     expect(repairTarget(value, undefined, { resolveUrlFn: markingResolveUrlFn })).toBe<string>(
@@ -67,9 +68,16 @@ describe('repairTarget', () => {
     )
   })
 
-  it('should read a title written as a dotted host with a colon as a url', () => {
-    const value = toRawUrl('P.L.Travers:')
-    const expected = 'https://P.L.Travers'
+  it('should read a target with no scheme whose query holds a url as a host', () => {
+    const value = toRawUrl('www.example.com?url=https://example.org/post')
+    const expected = 'https://www.example.com?url=https://example.org/post'
+
+    expect(repairTarget(value)).toBe<string>(expected)
+  })
+
+  it('should read an IPv6 target with no scheme as a host', () => {
+    const value = toRawUrl('[2001:db8::1]/post')
+    const expected = 'https://[2001:db8::1]/post'
 
     expect(repairTarget(value)).toBe<string>(expected)
   })

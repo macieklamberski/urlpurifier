@@ -13,13 +13,11 @@ import {
   installerExtensions,
   isHostname,
   isIpAddress,
-  isNonEmptyString,
   pageExtensions,
   parseResolvedUrl,
   parseUrl,
   type RawUrl,
   type ResolvedUrl,
-  stripUrlIgnorableChars,
   subtitleExtensions,
   toRawUrl,
   videoExtensions,
@@ -34,9 +32,8 @@ export type TargetScheme = 'https' | 'http' | 'inherit'
 
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 const dottedHostRegex = /[^.]\.[^.]/
-const schemeRegex = /^(?:https?:|[a-z][a-z\d+.-]*:\/\/)/i
 const sitePathRegex = /^\/(?!\/)/
-const hostEndRegex = /[/?#]/
+const ipv4HostRegex = /^[\d.]+$/
 
 // A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`, or `https:%2F%2F`
 // with its colon left raw) when the carrier encoded its target twice.
@@ -167,38 +164,6 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
-const defaultUrlHooks = composeUrlHooks()
-// Keyed on both hooks, so a caller sharing one hook with another still gets its own other one. A
-// hook left out is keyed as `defaultHookKey`, since a WeakMap takes no undefined key.
-const composedUrlHooks = new WeakMap<object, WeakMap<object, ComposedUrlHooks>>()
-const defaultHookKey: Record<string, never> = {}
-
-const getUrlHooks = (options: UrlUnwrapperOptions): ComposedUrlHooks => {
-  const { repairUrlFn, resolveUrlFn } = options
-
-  if (!repairUrlFn && !resolveUrlFn) {
-    return defaultUrlHooks
-  }
-
-  const repairKey = repairUrlFn ?? defaultHookKey
-  const resolveKey = resolveUrlFn ?? defaultHookKey
-  let byResolveUrlFn = composedUrlHooks.get(repairKey)
-
-  if (!byResolveUrlFn) {
-    byResolveUrlFn = new WeakMap()
-    composedUrlHooks.set(repairKey, byResolveUrlFn)
-  }
-
-  let composed = byResolveUrlFn.get(resolveKey)
-
-  if (!composed) {
-    composed = composeUrlHooks({ repairUrlFn, resolveUrlFn })
-    byResolveUrlFn.set(resolveKey, composed)
-  }
-
-  return composed
-}
-
 // A repair that carries userinfo or keeps a junk host is no target: not a hostname such as
 // `,ccam.cc`, no dot between two labels, or a file extension.
 const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined => {
@@ -230,58 +195,44 @@ const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined
   return repaired
 }
 
-// The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
-// in front when a target whose host is written dotted but with no scheme fails, as
-// `www.example.com/ep.mp3` or `%20www.example.com/ep.mp3` do. A path target resolves against
-// `baseUrl`, the wrapper's site. `repairUrlFn` and `resolveUrlFn` replace trousse's own. A repair
-// `checkTarget` refuses is no target. A title written as a dotted host with a colon, such as
-// `P.L.Travers:`, still reads as one.
+// A date such as `05.10.2025`, which behind a scheme reads as the IPv4 address 5.10.7.233.
+const isDate = (
+  target: RawUrl,
+  resolved: ResolvedUrl | undefined,
+  hooks: ComposedUrlHooks,
+): boolean => {
+  const hostname = parseResolvedUrl(resolved)?.hostname
+
+  if (!hostname || !ipv4HostRegex.test(hostname)) {
+    return false
+  }
+
+  const repaired = hooks.repairUrl(target)
+
+  return !httpSchemeRegex.test(repaired) && !repaired.startsWith(hostname)
+}
+
+// The url a target names, or undefined when `checkTarget` refuses it. A target with no scheme,
+// such as `www.example.com/ep.mp3`, names a host, and a path names a file on `baseUrl`, the
+// wrapper's site. `repairUrlFn` and `resolveUrlFn` replace trousse's own.
 export const repairTarget = (
   target: RawUrl,
   baseUrl?: string,
   options: UrlUnwrapperOptions = {},
 ): ResolvedUrl | undefined => {
-  const hooks = getUrlHooks(options)
-  const retryBehindHttps = (): ResolvedUrl | undefined => {
-    if (schemeRegex.test(target)) {
-      return
-    }
+  const hooks = composeUrlHooks(options)
+  const resolved = hooks.resolveTypedUrl(target)
 
-    const repairedTarget = hooks.repairUrl(target)
-
-    // A blank repair, or none from a caller without types, drops the target.
-    if (!isNonEmptyString(repairedTarget) || !stripUrlIgnorableChars(repairedTarget)) {
-      return
-    }
-
-    const host = repairedTarget.split(hostEndRegex, 1)[0]
-
-    if (!dottedHostRegex.test(host)) {
-      return
-    }
-
-    const resolved = hooks.resolveUrl(`https://${repairedTarget}`)
-    const retried = parseResolvedUrl(resolved)
-
-    if (!retried) {
-      return
-    }
-
-    // A date such as `05.10.2025` reads as the IPv4 host 5.10.7.233 behind https.
-    if (isIpAddress(retried.hostname) && !host.startsWith(retried.hostname)) {
-      return
-    }
-
-    return resolved
+  if (isDate(target, resolved, hooks)) {
+    return
   }
 
-  // With no base, trousse's repair gives `//host/path` https, where a base gives it the wrapper's.
-  const repaired = checkTarget(hooks.resolveUrl(target) ?? retryBehindHttps())
+  const checked = checkTarget(resolved)
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
   // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
-  if (repaired || !baseUrl || !sitePathRegex.test(target)) {
-    return repaired
+  if (checked || !baseUrl || !sitePathRegex.test(target)) {
+    return checked
   }
 
   return checkTarget(hooks.resolveUrl(target, baseUrl))

@@ -42,7 +42,7 @@ const cleanTarget = (
     return
   }
 
-  // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
+  // A line feed after the target, as in `https://example.com/post%0A`, is no part of it.
   const trimmed = target.trim()
 
   // The url parser drops a tab or a line feed inside a url, so the check reads the raw target.
