@@ -13,11 +13,13 @@ import {
   installerExtensions,
   isHostname,
   isIpAddress,
+  isNonEmptyString,
   pageExtensions,
   parseResolvedUrl,
   parseUrl,
   type RawUrl,
   type ResolvedUrl,
+  stripUrlIgnorableChars,
   subtitleExtensions,
   toRawUrl,
   videoExtensions,
@@ -46,50 +48,6 @@ export const decodeEncodedScheme = (value: string): string => {
   return decodePercent(value)
 }
 
-// The last target a shared read took from a link, so `purifyUrl` repairs it once. A raw query
-// slice is text of the link the caller's hooks already repaired, so it is only resolved. A param
-// target keeps the repair its read already made.
-type ReadTarget = {
-  target: string
-  repaired?: ResolvedUrl // The repair of a param target, absent for a raw query slice
-}
-
-const readTargets = new WeakMap<URL, ReadTarget>()
-
-// A query slice decoded by `decodeEncodedScheme`, recorded as verbatim when it was raw.
-const readQuerySlice = (url: URL, slice: string): string => {
-  const target = decodeEncodedScheme(slice)
-
-  if (target === slice) {
-    readTargets.set(url, { target })
-  }
-
-  return target
-}
-
-// Whether `target` is the raw query slice a shared query read took from `url`, with or without
-// the link's fragment.
-export const isVerbatimTarget = (url: URL, target: string): boolean => {
-  const read = readTargets.get(url)
-
-  if (!read || read.repaired) {
-    return false
-  }
-
-  return target === read.target || target === appendLinkFragment(url, read.target)
-}
-
-// The repair a shared param read of `url` made of `target`, or undefined when it read another.
-export const getReadRepair = (url: URL, target: string): ResolvedUrl | undefined => {
-  const read = readTargets.get(url)
-
-  if (read?.target !== target) {
-    return
-  }
-
-  return read.repaired
-}
-
 // The whole query as the target, written unencoded, so a raw one is taken verbatim and an encoded
 // one is decoded by `decodeEncodedScheme`.
 export const readQueryTarget = (url: URL): string | undefined => {
@@ -99,7 +57,7 @@ export const readQueryTarget = (url: URL): string | undefined => {
     return
   }
 
-  return readQuerySlice(url, target)
+  return decodeEncodedScheme(target)
 }
 
 // The rest of the query after the first match of `carrier`, for a target that comes last and
@@ -111,7 +69,7 @@ export const readQueryTail = (url: URL, carrier: RegExp): string | undefined => 
     return
   }
 
-  return readQuerySlice(url, url.search.slice(match.index + match[0].length))
+  return decodeEncodedScheme(url.search.slice(match.index + match[0].length))
 }
 
 const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
@@ -274,7 +232,7 @@ const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined
 
 // The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
 // in front when a target whose host is written dotted but with no scheme fails, as
-// `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
+// `www.example.com/ep.mp3` or `%20www.example.com/ep.mp3` do. A path target resolves against
 // `baseUrl`, the wrapper's site. `repairUrlFn` and `resolveUrlFn` replace trousse's own. A repair
 // `checkTarget` refuses is no target. A title written as a dotted host with a colon, such as
 // `P.L.Travers:`, still reads as one.
@@ -291,11 +249,20 @@ export const repairTarget = (
       return
     }
 
-    const resolved = hooks.repairAndResolveUrl(`https://${target}`)
+    // A blank repair drops the target, whatever scheme goes in front of it.
+    if (!isNonEmptyString(stripUrlIgnorableChars(hooks.repairUrl(target)))) {
+      return
+    }
+
+    const resolved = hooks.resolveUrl(`https://${target}`)
     const retried = parseResolvedUrl(resolved)
 
-    // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
-    if (!retried || isIpAddress(retried.hostname)) {
+    if (!retried) {
+      return
+    }
+
+    // A date such as `05.10.2025` reads as the IPv4 host 5.10.7.233 behind https.
+    if (isIpAddress(retried.hostname) && !host.startsWith(retried.hostname)) {
       return
     }
 
@@ -303,7 +270,7 @@ export const repairTarget = (
   }
 
   // With no base, trousse's repair gives `//host/path` https, where a base gives it the wrapper's.
-  const repaired = checkTarget(hooks.repairAndResolveUrl(target) ?? retryBehindHttps())
+  const repaired = checkTarget(hooks.resolveUrl(target) ?? retryBehindHttps())
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
   // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
@@ -311,24 +278,7 @@ export const repairTarget = (
     return repaired
   }
 
-  return checkTarget(hooks.repairAndResolveUrl(target, baseUrl))
-}
-
-// A target the caller's hooks already repaired, resolved without a second repair and checked as
-// `repairTarget` checks it. One that is no target as written, such as a host with no scheme or
-// `http://https://host`, goes through `repairTarget`.
-export const resolveRepairedTarget = (
-  target: string,
-  baseUrl?: string,
-  options: UrlUnwrapperOptions = {},
-): ResolvedUrl | undefined => {
-  const resolved = checkTarget(getUrlHooks(options).resolveUrl(target))
-
-  if (!resolved) {
-    return repairTarget(toRawUrl(target), baseUrl, options)
-  }
-
-  return resolved
+  return checkTarget(hooks.resolveUrl(target, baseUrl))
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {
@@ -336,49 +286,36 @@ type ParamTargetOptions = UrlUnwrapperOptions & {
   plus?: PlusReading
 }
 
-// The url repair, `repairTarget`, of a target read from `url`, recorded for `getReadRepair`.
-const repairReadTarget = (
-  url: URL,
-  target: string,
-  options: UrlUnwrapperOptions,
-): ResolvedUrl | undefined => {
-  const repaired = repairTarget(toRawUrl(target), undefined, options)
-
-  if (repaired) {
-    readTargets.set(url, { target, repaired })
+// Whether the url repair, `repairTarget` with the caller's hooks, turns `target` into an http url,
+// which a module on any host needs to tell its carrier from another site's param.
+export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOptions): boolean => {
+  if (!target) {
+    return false
   }
 
-  return repaired
+  return repairTarget(toRawUrl(target), undefined, options) !== undefined
 }
 
-// A param value of `url` decoded by `decodeEncodedScheme`, kept when the url repair turns it into
-// an http url.
-const checkParamTarget = (
-  url: URL,
-  value: string,
-  options: UrlUnwrapperOptions,
-): string | undefined => {
+// A param value decoded by `decodeEncodedScheme`, kept when the url repair turns it into an http
+// url.
+const checkParamTarget = (value: string, options: UrlUnwrapperOptions): string | undefined => {
   const target = decodeEncodedScheme(value)
 
-  if (!repairReadTarget(url, target, options)) {
+  if (!isHttpTarget(target, options)) {
     return
   }
 
   return target
 }
 
-const toParamTarget = (
-  url: URL,
-  values: Array<string>,
-  options: ParamTargetOptions,
-): string | undefined => {
+const toParamTarget = (values: Array<string>, options: ParamTargetOptions): string | undefined => {
   const value = values.at(options.index ?? 0)
 
   if (!value) {
     return
   }
 
-  return checkParamTarget(url, value, options)
+  return checkParamTarget(value, options)
 }
 
 // The target a carrier param holds, read as `getParamValues` reads it and decoded once more when
@@ -391,7 +328,7 @@ export const readParamTarget = (
   name: string,
   options: ParamTargetOptions,
 ): string | undefined => {
-  return toParamTarget(url, getParamValues(url, name, options.plus), options)
+  return toParamTarget(getParamValues(url, name, options.plus), options)
 }
 
 // The target a param in the link's fragment holds, such as a share page's `#url=` its script
@@ -401,22 +338,7 @@ export const readFragmentParamTarget = (
   name: string,
   options: ParamTargetOptions,
 ): string | undefined => {
-  return toParamTarget(url, getFragmentValues(url, name, options.plus), options)
-}
-
-// Whether the url repair, `repairTarget` with the caller's `repairUrlFn`, turns `target`, read from
-// `url`, into an http url, which a module on any host needs to tell its carrier from another
-// site's param. The repair is recorded for `getReadRepair`.
-export const isHttpTarget = (
-  url: URL,
-  target: string | undefined,
-  options: UrlUnwrapperOptions,
-): boolean => {
-  if (!target) {
-    return false
-  }
-
-  return repairReadTarget(url, target, options) !== undefined
+  return toParamTarget(getFragmentValues(url, name, options.plus), options)
 }
 
 // The target a carrier param holds encoded, such as in base64: the first value, or the one at
@@ -442,7 +364,7 @@ export const readDecodedParamTarget = (
     return
   }
 
-  return checkParamTarget(url, decoded, options)
+  return checkParamTarget(decoded, options)
 }
 
 const lastSchemeRegex = new RegExp(`^.*${encodedSchemePattern}.`, 'i')

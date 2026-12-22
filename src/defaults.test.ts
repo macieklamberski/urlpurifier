@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { Glob } from 'bun'
+import { repairUrl, resolveUrl } from 'trousse'
 import * as deprecated from './deprecated.js'
 import * as urlpurifier from './exports/index.js'
-import type { UrlUnwrapper } from './types.js'
+import type { RepairUrlFn, ResolveUrlFn, UrlUnwrapper } from './types.js'
 
 const exportEntries: Array<[string, unknown]> = Object.entries(urlpurifier)
 
@@ -46,6 +47,7 @@ const intentCategories = [
 ]
 
 const fixtureUrlRegex = /https?:\/\/[^\s'"`<>\\]+/g
+const fragmentRegex = /(?:#.*)?$/
 
 const readFixtureUrls = (): Array<string> => {
   const urls: Array<string> = []
@@ -314,6 +316,57 @@ describe('intent unwrappers', () => {
     ]
 
     expect(kept).toEqual(expected)
+  })
+})
+
+describe('url hooks', () => {
+  const markingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
+    return repairUrl(url, baseUrl).replace(fragmentRegex, '#repaired')
+  }
+  const markingResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
+    return resolveUrl(url, baseUrl)?.replace(fragmentRegex, (fragment) => `${fragment}-resolved`)
+  }
+
+  it('should repair and resolve every target unwrapped from a fixture url', () => {
+    const skipped: Array<string> = []
+    let unwrapped = 0
+
+    for (const unwrappers of categories) {
+      for (const value of readFixtureUrls()) {
+        // One layer per call, since the next target would hide a skip on this one.
+        const target = urlpurifier.unwrapUrl(value, {
+          unwrappers,
+          repairUrlFn: markingRepairUrlFn,
+          resolveUrlFn: markingResolveUrlFn,
+        })
+
+        if (!target) {
+          continue
+        }
+
+        unwrapped += 1
+
+        if (!target.endsWith('#repaired-resolved')) {
+          skipped.push(value)
+        }
+      }
+    }
+
+    const expected: Array<string> = []
+
+    expect(unwrapped).toBeGreaterThan(0)
+    expect(skipped).toEqual(expected)
+  })
+
+  it('should run no hook on the input url, which its caller already repaired', () => {
+    const value = 'https://example.com/post'
+
+    const purified = urlpurifier.purifyUrl(value, {
+      repairUrlFn: markingRepairUrlFn,
+      resolveUrlFn: markingResolveUrlFn,
+    })
+
+    expect(purified).toBe(value)
   })
 })
 

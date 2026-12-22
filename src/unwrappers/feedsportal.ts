@@ -56,7 +56,7 @@ export const unwrapFeedsportal = createUnwrapper({
       })
       .join('')
 
-    if (!isHttpTarget(url, decoded, options)) {
+    if (!isHttpTarget(decoded, options)) {
       return
     }
 

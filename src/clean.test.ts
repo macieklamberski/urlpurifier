@@ -3,7 +3,6 @@ import { decodeBase64, getQueryParam, repairUrl, resolveUrl } from 'trousse'
 import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
 import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
 import type {
-  PurifyUrlOptions,
   RepairUrlFn,
   ResolveUrlFn,
   TrackingParam,
@@ -11,17 +10,12 @@ import type {
   UrlUnwrapper,
 } from './types.js'
 import { unwrapAddToAny } from './unwrappers/addToAny.js'
-import { unwrapAmazonSes } from './unwrappers/amazonSes.js'
-import { unwrapBig5Gate } from './unwrappers/big5Gate.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
-import { unwrapFeedsportal } from './unwrappers/feedsportal.js'
 import { unwrapGoogle } from './unwrappers/google.js'
 import { unwrapHrefLi } from './unwrappers/hrefLi.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
-import { unwrapReviveAdserver } from './unwrappers/reviveAdserver.js'
 import { unwrapWebArchive } from './unwrappers/webArchive.js'
-import { unwrapXimalaya } from './unwrappers/ximalaya.js'
 import {
   createQueryUnwrapper,
   createUnwrapper,
@@ -31,6 +25,7 @@ import {
 
 const defangedSchemeRegex = /^hxxps:/i
 const protocolRelativeRegex = /^\/\//
+const httpSchemeRegex = /^http:/
 
 const exampleUnwrapper = createQueryUnwrapper({
   hosts: 'redirect.example.com',
@@ -702,6 +697,12 @@ describe('stripTrackingParams', () => {
     expect(stripTrackingParams('not a url')).toBe('not a url')
   })
 
+  it('should return a mailto link with a tracking param as given', () => {
+    const value = 'mailto:jane@example.com?subject=Re: Post&fbclid=abc'
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
   it('should remove params matching default patterns', () => {
     const value = 'https://example.com/post?hsa_id=abc123&id=42'
     const expected = 'https://example.com/post?id=42'
@@ -1027,6 +1028,39 @@ describe('purifyUrl', () => {
     expect(purifyUrl('not a url')).toBe('not a url')
   })
 
+  it('should return a mailto link with a tracking param as given', () => {
+    const value = 'mailto:jane@example.com?subject=Re: Post&fbclid=abc'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should return a mailto link with spaces around it as given', () => {
+    const value = ' mailto:jane@example.com '
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should unwrap a target a stripped param uncovers', () => {
+    const value = 'https://href.li/?fbclid=abc&https://example.com/post'
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip the params of a target a stripped param uncovers', () => {
+    const value = 'https://href.li/?fbclid=abc&https://example.com/post?id=1&fbclid=def'
+    const expected = 'https://example.com/post?id=1'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should not unwrap a target a stripped param uncovers past maxUnwrapDepth', () => {
+    const value = 'https://href.li/?fbclid=abc&https://example.com/post'
+    const expected = 'https://href.li/?https://example.com/post'
+
+    expect(purifyUrl(value, { maxUnwrapDepth: 0 })).toBe(expected)
+  })
+
   it('should lowercase the host', () => {
     const value = 'https://EXAMPLE.com/post'
     const expected = 'https://example.com/post'
@@ -1132,6 +1166,26 @@ describe('purifyUrl with a legacy-charset target', () => {
 })
 
 describe('purifyUrl with a malformed target', () => {
+  it('should unwrap a target that is an IPv4 address with no scheme', () => {
+    const value = 'https://redirect.example.com/?target=192.0.2.1:8080/post'
+    const expected = 'https://192.0.2.1:8080/post'
+
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(expected)
+  })
+
+  it('should keep the wrapper of a target that is a date', () => {
+    const value = 'https://redirect.example.com/?target=05.10.2025'
+
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(value)
+  })
+
+  it('should repair a target copied as-is from the query that holds an entity', () => {
+    const value = 'https://href.li/?https://example.com/?q=&lt;b'
+    const expected = 'https://example.com/?q=%3Cb'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
+  })
+
   const singleSlashUnwrapper: UrlUnwrapper = (url) => {
     if (url.hostname !== 'defense.example.net') {
       return
@@ -1566,113 +1620,36 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
   })
 
-  it('should not repair a target copied as-is from the query a second time', () => {
-    const markingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
-      return `${repairUrl(url, baseUrl)}#repaired`
+  it('should repair a target copied as-is from the query that is a url as written', () => {
+    const upgradingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
+      return repairUrl(url, baseUrl).replace(httpSchemeRegex, 'https:')
     }
-    const value = 'https://href.li/?https://example.com/?q=&lt;b'
-    const expected = 'https://example.com/?q=&lt;b'
+    const value = 'https://href.li/?http://example.com/post'
+    const expected = 'https://example.com/post'
 
-    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi], repairUrlFn: markingRepairUrlFn })).toBe(
-      expected,
+    const purified = purifyUrl(value, {
+      unwrappers: [unwrapHrefLi],
+      repairUrlFn: upgradingRepairUrlFn,
+    })
+
+    expect(purified).toBe(expected)
+  })
+
+  it('should keep the wrapper of a raw query target an empty repairUrlFn answer drops', () => {
+    const value = 'https://href.li/?https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi], repairUrlFn: () => '' })).toBe(value)
+  })
+
+  it('should keep the wrapper of a bare host only its https form is repaired to', () => {
+    const schemeRepairUrlFn: RepairUrlFn = (url) => {
+      return url.startsWith('https://') ? url : ''
+    }
+    const value = 'https://www.google.com/url?q=www.example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: schemeRepairUrlFn })).toBe(
+      value,
     )
-  })
-
-  it('should not repair a param target a second time', () => {
-    const repaired: Array<string> = []
-    const markingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
-      repaired.push(url)
-
-      return `${repairUrl(url, baseUrl)}#repair-${repaired.length}`
-    }
-    const value = 'https://www.google.com/url?q=https://example.com/page'
-    const expected = 'https://example.com/page#repair-1'
-
-    expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: markingRepairUrlFn })).toBe(
-      expected,
-    )
-  })
-})
-
-describe('purifyUrl with a repairUrlFn on a target its module checks', () => {
-  // Numbers each run, so a second repair of one target shows in the result.
-  const createMarkingRepairUrlFn = (): RepairUrlFn => {
-    let runs = 0
-
-    return (url, baseUrl) => {
-      runs += 1
-
-      return `${repairUrl(url, baseUrl)}#repair-${runs}`
-    }
-  }
-
-  it('should repair an Amazon SES target on a sender host once', () => {
-    const value =
-      'https://links.example.com/CL0/www.example.com/post/1/0100019819a7eb85-8577ee14-6ff8-44f5-9af0-008f7ce611bd-000000/c2lnbmF0dXJl_x-y=473'
-    const expected = 'https://www.example.com/post#repair-1'
-
-    const options: PurifyUrlOptions = {
-      unwrappers: [unwrapAmazonSes],
-      repairUrlFn: createMarkingRepairUrlFn(),
-    }
-
-    expect(purifyUrl(value, options)).toBe(expected)
-  })
-
-  it('should repair a Big5 gate target once', () => {
-    const value = 'http://big5.xinhuanet.com/gate/big5/www.example.com/news/846525.htm'
-    const expected = 'http://www.example.com/news/846525.htm#repair-1'
-
-    const options: PurifyUrlOptions = {
-      unwrappers: [unwrapBig5Gate],
-      repairUrlFn: createMarkingRepairUrlFn(),
-    }
-
-    expect(purifyUrl(value, options)).toBe(expected)
-  })
-
-  it('should repair a Revive Adserver oadest target once', () => {
-    const value =
-      'http://www.example.org/www/delivery/ck.php?oaparams=2__bannerid=19__zoneid=0__cb=6fb431d12d__oadest=http%3A%2F%2Fwww.example.com%2F'
-    const expected = 'http://www.example.com/#repair-1'
-
-    const options: PurifyUrlOptions = {
-      unwrappers: [unwrapReviveAdserver],
-      repairUrlFn: createMarkingRepairUrlFn(),
-    }
-
-    expect(purifyUrl(value, options)).toBe(expected)
-  })
-
-  it('should repair a FeedSportal target once', () => {
-    const value =
-      'http://rss.feedsportal.com/c/33858/f/609641/s/4913512d/sc/21/l/0L0Sexample0N0Cnews0Cfirst0Epost/story01.htm'
-    const expected = 'http://www.example.com/news/first-post#repair-1'
-
-    const options: PurifyUrlOptions = {
-      unwrappers: [unwrapFeedsportal],
-      repairUrlFn: createMarkingRepairUrlFn(),
-    }
-
-    expect(purifyUrl(value, options)).toBe(expected)
-  })
-
-  it('should repair a Ximalaya target once', () => {
-    const repaired: Array<string> = []
-    const recordingRepairUrlFn: RepairUrlFn = (url, baseUrl) => {
-      repaired.push(url)
-
-      return repairUrl(url, baseUrl)
-    }
-    const value =
-      'https://jt.ximalaya.com//GKwRIJEHdJdaAK_G9QHh-p5O.m4a?album_id=8685104&jt=https://aod.cos.tx.xmcdn.com/storages/738b-audiofreehighqps/DB/4C/GKwRIJEHdJdaAK_G9QHh-p5O.m4a'
-    const expected = [
-      'https://aod.cos.tx.xmcdn.com/storages/738b-audiofreehighqps/DB/4C/GKwRIJEHdJdaAK_G9QHh-p5O.m4a',
-    ]
-
-    purifyUrl(value, { unwrappers: [unwrapXimalaya], repairUrlFn: recordingRepairUrlFn })
-
-    expect(repaired).toEqual(expected)
   })
 })
 

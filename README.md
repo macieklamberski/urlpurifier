@@ -88,7 +88,7 @@ To strip more, see [Choosing tracking params](#choosing-tracking-params).
 
 ### `purifyUrl(url, options?)`
 
-Unwraps wrappers, repeatedly since they nest, then strips tracking params. The result is serialized per the URL Standard, and input that can't be parsed comes back unchanged, so the result is always safe to display.
+Unwraps wrappers, repeatedly since they nest, then strips tracking params, and unwraps again when a stripped param hid a target. The result is serialized per the URL Standard. Input that isn't an http(s) URL, such as a `mailto:` link or text that can't be parsed, comes back exactly as given, so the result is always safe to display.
 
 ```typescript
 import { repairUrl, resolveUrl } from 'trousse'
@@ -118,7 +118,7 @@ purifyUrl(url, {
 
 An unwrapped target that isn't a usable URL is ignored, and the wrapper is kept.
 
-`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes one level of HTML entities, reads a feed scheme, fixes a malformed scheme or host and escaped ampersands, and adds a missing scheme. Pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it. `purifyUrl` and `unwrapUrl` don't repair their input: only trousse's url hooks do, repairing, then resolving, then matching, so pass in a url that `repairAndResolveUrl` from `composeUrlHooks` already returned.
+`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes HTML entities, reads a feed scheme, and fixes a malformed scheme or host and escaped ampersands. A target that is a bare host, such as `example.com/post`, is tried behind `https://` after it. Return an empty string to drop the target and keep the wrapper, or pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it, and it can run more than once on one target, so its own answer must come back from it unchanged. `purifyUrl` and `unwrapUrl` don't repair their input: only trousse's url hooks do, repairing, then resolving, then matching, so pass in a url that `resolveUrl` from `composeUrlHooks` already returned.
 
 `resolveUrlFn` takes each repaired target and the same `baseUrl`, and returns the resolved url, or `undefined` to drop the target and keep the wrapper. It replaces trousse's `resolveUrl`, so a path target such as an image proxy's `/media/photo.png` joins the wrapper's origin through it. Like `repairUrlFn`, it never runs on the url you pass in.
 
@@ -128,7 +128,9 @@ So do these earlier export names, each deprecated beside its new one and removed
 
 ### `unwrapUrl(url, options?)`
 
-Runs one pass of the unwrappers and returns the first target, or `undefined`.
+Runs one pass of the unwrappers and returns the first target, or `undefined` when the url is no wrapper.
+
+One pass opens one wrapper, and wrappers nest. To compare urls, call it in a loop until it answers `undefined` and keep the last url, or use `purifyUrl(url, { unwrappers, trackingParams: [] })`, which loops up to `maxUnwrapDepth` and always returns a url.
 
 ```ts
 unwrapUrl(url, {
@@ -144,7 +146,7 @@ An unwrapper list that arrives a second time is indexed by host and cached per a
 
 ### `stripTrackingParams(url, trackingParams?)`
 
-Removes tracking params and returns the serialized URL. Both this and `purifyUrl` keep a query with a signature whole, since dropping anything breaks the signature. A signature is a `sig`, `signature`, `X-Amz-Signature` or `X-Goog-Signature`, or an `st` holding 43 base64url characters.
+Removes tracking params and returns the serialized URL. Input that isn't an http(s) URL comes back exactly as given. Both this and `purifyUrl` keep a query with a signature whole, since dropping anything breaks the signature. A signature is a `sig`, `signature`, `X-Amz-Signature` or `X-Goog-Signature`, or an `st` holding 43 base64url characters.
 
 A session id name the list holds is also dropped as a path parameter, as in `/page;jsessionid=<id>`. A wrapper path carrying one, as in `/external-link.jspa;jsessionid=<id>?url=`, is tried again without it, by `purifyUrl` and `unwrapUrl` alike and whatever list is passed, so it still unwraps while a target carrying one keeps it. An entry's `value` is a regex or a function `(value, host) => boolean`, given the percent-decoded value and the hostname without `www.`. An escape in the value that is not UTF-8, such as `%FC`, stays as written. Its `hosts` are exact hostnames or a regex, matched as trousse's `isHostOf` matches them, in any case and in Unicode or Punycode, with a host and its `www.` form matching alike.
 
