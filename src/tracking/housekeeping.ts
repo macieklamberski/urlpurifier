@@ -14,6 +14,10 @@ const hexValueRegex = /^[a-f]*\d[0-9a-f]*$/i
 // is hex letters only, and `cb=googleTranslateElementInit` names a JSONP callback.
 const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 
+// `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it, and
+// a Zara image url 404.
+const exceptTsHostRegex = /^(?!(?:www\.)?(?:dm-cn\.aliyuncs\.com|static\.zara\.net)$)/
+
 // A `ref` holding the URL's own host is Ghost's self-referral, `?ref=example.com` on example.com.
 // With any other value `ref` is often a real referral target.
 const isSelfReferral: TrackingValueTest = (value, host) => {
@@ -53,7 +57,7 @@ export const housekeepingParams: Array<TrackingParam> = [
   // Cache busters.
   { name: '_', value: cacheBusterValueRegex }, // jQuery/generic timestamp cache buster.
   'timestamp', // Generic timestamp.
-  { name: 'ts', value: cacheBusterValueRegex }, // Timestamp shorthand.
+  { name: 'ts', value: cacheBusterValueRegex, hosts: exceptTsHostRegex }, // Timestamp shorthand.
   { name: 'cb', value: cacheBusterValueRegex }, // Cache buster shorthand.
   { name: 'cb', hosts: ['prod.cdn.everyaction.com'] }, // EveryAction email archive, base64 epoch ms.
   'cachebuster', // Generic cache buster.

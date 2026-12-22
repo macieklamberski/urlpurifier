@@ -39,17 +39,15 @@ const signatureParams = [
   'x-goog-signature', // Google Cloud Storage V4 signed url
 ]
 
-const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
-
-// A SHA-256 digest in base64url.
+// A SHA-256 digest in base64url. An image CDN signs `ts` into `st` and answers 403 without it, while
+// a plain `st=1` or `st=news` is no signature.
 const stSignatureRegex = new RegExp(`^${base64UrlCharPattern}{43}$`)
+
+const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
 
 const sessionLiterals = sessionIdParams.filter(isString).map((param) => param.toLowerCase())
 
 const trackingMatcherCache = new WeakMap<ReadonlyArray<TrackingParam>, TrackingMatcher>()
-
-const alibabaDirectMailHosts = getWwwPair('dm-cn.aliyuncs.com')
-const zaraImageHosts = ['static.zara.net']
 
 export const getTrackingMatcher = (params: ReadonlyArray<TrackingParam>): TrackingMatcher => {
   let cached = trackingMatcherCache.get(params)
@@ -163,7 +161,13 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
 }
 
 const isSignaturePair = (pair: QueryPair): boolean => {
-  return isAnyOf(pair[0], signatureParams, (value) => value.toLowerCase())
+  const [name, value] = pair
+
+  if (isAnyOf(name, 'st', (value) => value.toLowerCase())) {
+    return stSignatureRegex.test(value)
+  }
+
+  return isAnyOf(name, signatureParams, (value) => value.toLowerCase())
 }
 
 // The query's pairs as written, split as getQueryPairs splits them: one leading `?` after the url's
@@ -172,35 +176,6 @@ const getRawQueryPairs = (url: URL): Array<string> => {
   const query = url.search.slice(1)
 
   return (query.startsWith('?') ? query.slice(1) : query).split('&')
-}
-
-// An image CDN signs `ts` into `st` and answers 403 without it, but accepts any added param. A
-// plain `st=1` or `st=news` is no signature.
-const isStSignaturePair = (pair: QueryPair | undefined): boolean => {
-  if (!pair) {
-    return false
-  }
-
-  return isAnyOf(pair[0], 'st') && stSignatureRegex.test(pair[1])
-}
-
-// Whether the server refuses the url once its `ts` is gone.
-const needsTs = (
-  url: URL,
-  pairHost: PairHost,
-  entries: ReadonlyArray<QueryPair | undefined>,
-): boolean => {
-  // Zara redirects an image url to the picture, and answers 404 when `ts` is missing or changed.
-  if (isPairHostOf(pairHost, zaraImageHosts)) {
-    return true
-  }
-
-  // Alibaba DirectMail click urls answer 400 without their `ts` and do not check their `sign`.
-  if (isAnyOf(url.pathname, '/trace/v1/report') && isPairHostOf(pairHost, alibabaDirectMailHosts)) {
-    return true
-  }
-
-  return entries.some(isStSignaturePair)
 }
 
 const hasSignatureParam = (url: URL): boolean => {
@@ -279,7 +254,6 @@ export const deleteTrackingParams = (
   }
 
   const pairHost = getPairHost(url)
-  const keepsTs = needsTs(url, pairHost, entries)
 
   // Kept pairs stay byte-for-byte: re-serializing through URLSearchParams turns
   // `%20` into `+`, `flag` into `flag=` and escapes `;`, which servers can read differently.
@@ -294,10 +268,6 @@ export const deleteTrackingParams = (
 
     const [key, value] = entry
     const name = key.toLowerCase()
-
-    if (keepsTs && name === 'ts') {
-      return true
-    }
 
     return !isTrackedPair(matcher, name, value, pairHost)
   })

@@ -1915,13 +1915,11 @@ describe('url signed with st', () => {
     expect(purifyUrl(value)).toBe(value)
   })
 
-  it('should strip other tracking params', () => {
+  it('should keep the query whole', () => {
     const value =
       'https://cdn.example.com/photo.jpg?st=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0c&ts=1600812000&e=0&fbclid=abc'
-    const expected =
-      'https://cdn.example.com/photo.jpg?st=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0c&ts=1600812000&e=0'
 
-    expect(purifyUrl(value)).toBe(expected)
+    expect(purifyUrl(value)).toBe(value)
   })
 
   it('should strip ts beside a numeric st', () => {
@@ -2024,13 +2022,11 @@ describe('Alibaba DirectMail click url', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
-  it('should strip ts on another path of the click host', () => {
+  it('should keep ts on another path of the click host', () => {
     const value =
       'https://dm-cn.aliyuncs.com/trace/v1/reports?ts=1783913769&url=http%3A%2F%2Fwww.example.com%2F'
-    const expected =
-      'https://dm-cn.aliyuncs.com/trace/v1/reports?url=http%3A%2F%2Fwww.example.com%2F'
 
-    expect(purifyUrl(value)).toBe(expected)
+    expect(purifyUrl(value)).toBe(value)
   })
 })
 

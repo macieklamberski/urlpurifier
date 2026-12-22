@@ -144,10 +144,7 @@ An unwrapper list that arrives a second time is indexed by host and cached per a
 
 ### `stripTrackingParams(url, trackingParams?)`
 
-Removes tracking params and returns the serialized URL. Both this and `purifyUrl` apply two rules on top of the list:
-
-- A query with a signature (`sig`, `signature`, `X-Amz-Signature` or `X-Goog-Signature`) stays whole, since dropping anything breaks the signature.
-- `ts` stays where the URL fails without it: on Alibaba DirectMail click URLs, on `static.zara.net` images, and beside an `st` holding a 43-character base64url signature.
+Removes tracking params and returns the serialized URL. Both this and `purifyUrl` keep a query with a signature whole, since dropping anything breaks the signature. A signature is a `sig`, `signature`, `X-Amz-Signature` or `X-Goog-Signature`, or an `st` holding 43 base64url characters.
 
 A session id name the list holds is also dropped as a path parameter, as in `/page;jsessionid=<id>`. A wrapper path carrying one, as in `/external-link.jspa;jsessionid=<id>?url=`, is tried again without it, by `purifyUrl` and `unwrapUrl` alike and whatever list is passed, so it still unwraps while a target carrying one keeps it. An entry's `value` is a regex or a function `(value, host) => boolean`, given the percent-decoded value and the hostname without `www.`. An escape in the value that is not UTF-8, such as `%FC`, stays as written. Its `hosts` are exact hostnames or a regex, matched as trousse's `isHostOf` matches them, in any case and in Unicode or Punycode, with a host and its `www.` form matching alike.
 
