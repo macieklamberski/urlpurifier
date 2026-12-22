@@ -1173,6 +1173,43 @@ describe('purifyUrl with a malformed target', () => {
     expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(expected)
   })
 
+  it('should unwrap a target that is an IPv4 address after a space', () => {
+    const value = 'https://redirect.example.com/?target=%20192.0.2.1/post'
+    const expected = 'https://192.0.2.1/post'
+
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(expected)
+  })
+
+  it('should unwrap a target repairUrlFn turns into an IPv4 address', () => {
+    const value = 'https://redirect.example.com/?target=192[.]0[.]2[.]1/post'
+    const expected = 'https://192.0.2.1/post'
+    const refangUrlFn: RepairUrlFn = (url) => url.replaceAll('[.]', '.')
+
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper], repairUrlFn: refangUrlFn })).toBe(
+      expected,
+    )
+  })
+
+  it('should keep the host repairUrlFn gives a target with no scheme', () => {
+    const value = 'https://redirect.example.com/?target=www.old.example.com/post'
+    const expected = 'https://www.new.example.com/post'
+    const renameHostFn: RepairUrlFn = (url) => {
+      return url.startsWith('www.old.') ? url.replace('www.old.', 'www.new.') : url
+    }
+
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper], repairUrlFn: renameHostFn })).toBe(
+      expected,
+    )
+  })
+
+  it('should keep the wrapper when repairUrlFn returns nothing for a target with no scheme', () => {
+    const value = 'https://redirect.example.com/?target=www.example.com/post'
+    const repairUrlFn = () => {}
+
+    // @ts-expect-error: A caller outside TypeScript can pass a hook that forgets its return.
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper], repairUrlFn })).toBe(value)
+  })
+
   it('should keep the wrapper of a target that is a date', () => {
     const value = 'https://redirect.example.com/?target=05.10.2025'
 

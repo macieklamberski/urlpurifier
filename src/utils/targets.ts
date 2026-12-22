@@ -243,18 +243,24 @@ export const repairTarget = (
 ): ResolvedUrl | undefined => {
   const hooks = getUrlHooks(options)
   const retryBehindHttps = (): ResolvedUrl | undefined => {
-    const host = target.split(hostEndRegex, 1)[0]
-
-    if (schemeRegex.test(target) || !dottedHostRegex.test(host)) {
+    if (schemeRegex.test(target)) {
       return
     }
 
-    // A blank repair drops the target, whatever scheme goes in front of it.
-    if (!isNonEmptyString(stripUrlIgnorableChars(hooks.repairUrl(target)))) {
+    const repairedTarget = hooks.repairUrl(target)
+
+    // A blank repair, or none from a caller without types, drops the target.
+    if (!isNonEmptyString(repairedTarget) || !stripUrlIgnorableChars(repairedTarget)) {
       return
     }
 
-    const resolved = hooks.resolveUrl(`https://${target}`)
+    const host = repairedTarget.split(hostEndRegex, 1)[0]
+
+    if (!dottedHostRegex.test(host)) {
+      return
+    }
+
+    const resolved = hooks.resolveUrl(`https://${repairedTarget}`)
     const retried = parseResolvedUrl(resolved)
 
     if (!retried) {
