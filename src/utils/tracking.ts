@@ -95,10 +95,11 @@ const matchesPattern = (text: string, pattern: RegExp): boolean => {
 }
 
 // An entry's hosts list carries each host's `www.` form, built once with the matcher. A host
-// pattern is also tested on the host without `www.`.
+// pattern is also tested on the host without `www.`, and it alone reads a host that does not parse, so
+// one that excludes a few hosts still matches an empty host.
 const isPairHostOf = (pairHost: PairHost, hosts: RegExp | ReadonlyArray<string>): boolean => {
   if (!pairHost.url) {
-    return false
+    return hosts instanceof RegExp && matchesPattern(pairHost.host, hosts)
   }
 
   let isMatch = pairHost.hostMatches.get(hosts)
