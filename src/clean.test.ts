@@ -2306,6 +2306,14 @@ describe('isTrackingParam', () => {
     expect(isTrackingParam('from', 'list', 'bücher.example', trackingParams)).toBe(true)
   })
 
+  it('should match an entry that excludes hosts on an empty hostname', () => {
+    expect(isTrackingParam('ts', '1783913769', '')).toBe(true)
+  })
+
+  it('should match an entry that excludes hosts on a hostname that does not parse', () => {
+    expect(isTrackingParam('ts', '1783913769', 'not a host')).toBe(true)
+  })
+
   it('should not match a listed host on a hostname that does not parse', () => {
     const trackingParams: Array<TrackingParam> = [{ name: 'from', hosts: ['shop example'] }]
 
