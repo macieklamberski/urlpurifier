@@ -209,6 +209,7 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
+// biome-ignore lint/plugin/noComposeUrlHooks: The composition module, for a caller that passes no hooks.
 const defaultUrlHooks = composeUrlHooks()
 // Keyed on both hooks, so a caller sharing one hook with another still gets its own other one. A
 // hook left out is keyed as `defaultHookKey`, since a WeakMap takes no undefined key.
@@ -234,6 +235,7 @@ const getUrlHooks = (options: UrlUnwrapperOptions): ComposedUrlHooks => {
   let composed = byResolveUrlFn.get(resolveKey)
 
   if (!composed) {
+    // biome-ignore lint/plugin/noComposeUrlHooks: The composition module, once per pair of hooks the caller passes.
     composed = composeUrlHooks({ repairUrlFn, resolveUrlFn })
     byResolveUrlFn.set(resolveKey, composed)
   }
