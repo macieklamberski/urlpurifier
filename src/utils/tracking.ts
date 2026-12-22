@@ -7,6 +7,7 @@ import {
   isString,
   stripWww,
 } from 'trousse'
+import { base64UrlCharPattern } from '../constants.js'
 import { sessionIdParams } from '../tracking/session.js'
 import type { TrackingEntry, TrackingParam } from '../types.js'
 import { normalizeHost } from './hosts.js'
@@ -40,11 +41,15 @@ const signatureParams = [
 
 const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
 
+// A SHA-256 digest in base64url.
+const stSignatureRegex = new RegExp(`^${base64UrlCharPattern}{43}$`)
+
 const sessionLiterals = sessionIdParams.filter(isString).map((param) => param.toLowerCase())
 
 const trackingMatcherCache = new WeakMap<ReadonlyArray<TrackingParam>, TrackingMatcher>()
 
 const alibabaDirectMailHosts = getWwwPair('dm-cn.aliyuncs.com')
+const zaraImageHosts = ['static.zara.net']
 
 export const getTrackingMatcher = (params: ReadonlyArray<TrackingParam>): TrackingMatcher => {
   let cached = trackingMatcherCache.get(params)
@@ -169,6 +174,35 @@ const getRawQueryPairs = (url: URL): Array<string> => {
   return (query.startsWith('?') ? query.slice(1) : query).split('&')
 }
 
+// An image CDN signs `ts` into `st` and answers 403 without it, but accepts any added param. A
+// plain `st=1` or `st=news` is no signature.
+const isStSignaturePair = (pair: QueryPair | undefined): boolean => {
+  if (!pair) {
+    return false
+  }
+
+  return isAnyOf(pair[0], 'st') && stSignatureRegex.test(pair[1])
+}
+
+// Whether the server refuses the url once its `ts` is gone.
+const needsTs = (
+  url: URL,
+  pairHost: PairHost,
+  entries: ReadonlyArray<QueryPair | undefined>,
+): boolean => {
+  // Zara redirects an image url to the picture, and answers 404 when `ts` is missing or changed.
+  if (isPairHostOf(pairHost, zaraImageHosts)) {
+    return true
+  }
+
+  // Alibaba DirectMail click urls answer 400 without their `ts` and do not check their `sign`.
+  if (isAnyOf(url.pathname, '/trace/v1/report') && isPairHostOf(pairHost, alibabaDirectMailHosts)) {
+    return true
+  }
+
+  return entries.some(isStSignaturePair)
+}
+
 const hasSignatureParam = (url: URL): boolean => {
   return getQueryPairs(url).some(isSignaturePair)
 }
@@ -245,10 +279,7 @@ export const deleteTrackingParams = (
   }
 
   const pairHost = getPairHost(url)
-
-  // Alibaba DirectMail click urls answer 400 without their `ts` and do not check their `sign`.
-  const keepsTs =
-    isAnyOf(url.pathname, '/trace/v1/report') && isPairHostOf(pairHost, alibabaDirectMailHosts)
+  const keepsTs = needsTs(url, pairHost, entries)
 
   // Kept pairs stay byte-for-byte: re-serializing through URLSearchParams turns
   // `%20` into `+`, `flag` into `flag=` and escapes `;`, which servers can read differently.
