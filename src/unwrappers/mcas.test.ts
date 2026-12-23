@@ -86,4 +86,12 @@ describe('unwrapMcas', () => {
 
     expect(unwrapMcas(value)).toBeUndefined()
   })
+
+  it('should read a long target with no slashes after its scheme in linear time', () => {
+    const value = new URL(
+      `https://mcas-proxyweb.mcas.ms/certificate-checker?originalUrl=https%3A${'a.'.repeat(150_000)}com/page`,
+    )
+
+    expect(unwrapMcas(value)).toEndWith('.com/page')
+  })
 })

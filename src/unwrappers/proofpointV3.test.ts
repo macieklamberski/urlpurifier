@@ -118,4 +118,18 @@ describe('unwrapProofpointV3', () => {
 
     expect(unwrapProofpointV3(value)).toBeUndefined()
   })
+
+  it('should read a path full of unclosed segments in linear time', () => {
+    const value = new URL(`https://urldefense.com/v3/__a${'__;'.repeat(50_000)}`)
+
+    expect(unwrapProofpointV3(value)).toBeUndefined()
+  })
+
+  it('should run out of replacements for a long run of markers in linear time', () => {
+    const mangled = `https://example.com/${'a*'.repeat(100_000)}`
+    const replacements = Buffer.from('b'.repeat(99_999)).toString('base64url')
+    const value = new URL(`https://urldefense.com/v3/__${mangled}__;${replacements}!!x$`)
+
+    expect(unwrapProofpointV3(value)).toBeUndefined()
+  })
 })

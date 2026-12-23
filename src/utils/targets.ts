@@ -294,7 +294,10 @@ export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOp
 
 // A param value decoded by `decodeEncodedScheme`, kept when the url repair turns it into an http
 // url.
-const checkParamTarget = (value: string, options: UrlUnwrapperOptions): string | undefined => {
+export const checkParamTarget = (
+  value: string,
+  options: UrlUnwrapperOptions,
+): string | undefined => {
   const target = decodeEncodedScheme(value)
 
   if (!isHttpTarget(target, options)) {

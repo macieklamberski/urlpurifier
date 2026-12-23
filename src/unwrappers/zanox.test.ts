@@ -65,4 +65,10 @@ describe('unwrapZanox', () => {
 
     expect(unwrapZanox(value)).toBeUndefined()
   })
+
+  it('should read a query full of unclosed brackets in linear time', () => {
+    const value = new URL(`https://ad.zanox.com/ppc/?28370017C93385665${'&ulp=[['.repeat(200_000)}`)
+
+    expect(unwrapZanox(value)).toBeUndefined()
+  })
 })

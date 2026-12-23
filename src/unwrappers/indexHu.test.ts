@@ -89,6 +89,21 @@ describe('unwrapIndexHu', () => {
     expect(unwrapIndexHu(value)).toBeUndefined()
   })
 
+  it('should extract target from the second section counter param when the first is empty', () => {
+    const value = new URL(
+      'http://index.hu/x?index_tech_cikklink=&index_sport_cikklink=https%3A%2F%2Fexample.com%2F',
+    )
+    const expected = 'https://example.com/'
+
+    expect(unwrapIndexHu(value)).toBe(expected)
+  })
+
+  it('should read a query full of section counter params in linear time', () => {
+    const value = new URL(`https://index.hu/x?${'index_a_cikklink=x&'.repeat(20_000)}`)
+
+    expect(unwrapIndexHu(value)).toBeUndefined()
+  })
+
   it('should return undefined for a counter param not named after a section', () => {
     const value = new URL(
       'http://index.hu/x?cbl=2&c0_412=http://example.com/kultur/eletmod/rom0511/',
