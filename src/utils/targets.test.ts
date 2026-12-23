@@ -3,6 +3,7 @@ import { decodeBase64, resolveUrl, toRawUrl } from 'trousse'
 import type { RepairUrlFn, ResolveUrlFn } from '../types.js'
 import {
   decodePathTarget,
+  isHttpTarget,
   readDecodedParamTarget,
   readFragmentParamTarget,
   readParamTarget,
@@ -118,6 +119,12 @@ describe('repairTarget', () => {
 
   it.each(nonUrlTargets)('should return undefined for %s', (value) => {
     expect(repairTarget(toRawUrl(value))).toBeUndefined()
+  })
+})
+
+describe('isHttpTarget', () => {
+  it('should return false for a missing target', () => {
+    expect(isHttpTarget(undefined, {})).toBe(false)
   })
 })
 
