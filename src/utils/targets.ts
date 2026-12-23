@@ -209,7 +209,7 @@ const isDate = (
 
   const repaired = hooks.repairUrl(target)
 
-  return !httpSchemeRegex.test(repaired) && !repaired.startsWith(hostname)
+  return !httpSchemeRegex.test(repaired) && !repaired.includes(hostname)
 }
 
 // The url a target names, or undefined when `checkTarget` refuses it. A target with no scheme,

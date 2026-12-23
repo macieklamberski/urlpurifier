@@ -1188,6 +1188,19 @@ describe('purifyUrl with a malformed target', () => {
     expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(expected)
   })
 
+  it('should unwrap a target that is an IPv4 address after an encoded space', () => {
+    const value = 'https://href.li/?%20192.0.2.1/post'
+    const expected = 'https://192.0.2.1/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
+  })
+
+  it('should keep the wrapper of a target that is a date after an encoded space', () => {
+    const value = 'https://href.li/?%2005.10.2025'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(value)
+  })
+
   it('should unwrap a target repairUrlFn turns into an IPv4 address', () => {
     const value = 'https://redirect.example.com/?target=192[.]0[.]2[.]1/post'
     const expected = 'https://192.0.2.1/post'
