@@ -2,25 +2,36 @@ import { decodeBase64Url } from 'trousse'
 import { base64UrlCharPattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 
-const targetRegex = new RegExp(
-  `^/RU=(?<encoded>${base64UrlCharPattern}+)(?:/R[A-Z]=[^/]*)*(?:;.*)?$`,
-  'i',
-)
+const targetRegex = new RegExp(`^RU=(?<encoded>${base64UrlCharPattern}+)(?<suffix>;.*)?$`, 'i')
+const siblingRegex = /^R[A-Z]=/i
+
+// The last `RU=` segment that ends the path, or has only `R?=` segments after it up to a `;`. Read
+// from the end, since trying each `RU=` from the start rereads the rest of the path.
+const findEncodedTarget = (path: string): string | undefined => {
+  let isTailValid = true
+
+  for (const segment of path.split('/').reverse()) {
+    const groups = targetRegex.exec(segment)?.groups
+
+    if (groups && (groups.suffix || isTailValid)) {
+      return groups.encoded
+    }
+
+    isTailValid = siblingRegex.test(segment) && (isTailValid || segment.includes(';'))
+  }
+}
 
 // Yahoo! JAPAN click redirect (rdsig.yahoo.co.jp/.../RV=1/RU=<base64url target>/RS=...). The
 // target ends the path or comes before /RK=, /RS= or ;_ylt=.
 export const unwrapYahooJapan = createUnwrapper({
   hosts: 'rdsig.yahoo.co.jp',
   unwrap: (url) => {
-    // Read from the last `/RU=`, since trying each one rereads the rest of the path.
-    const start = url.pathname.toLowerCase().lastIndexOf('/ru=')
-    const match = targetRegex.exec(url.pathname.slice(start))
+    const encoded = findEncodedTarget(url.pathname)
 
-    if (!match?.groups?.encoded) {
+    if (!encoded) {
       return
     }
 
-    const encoded = match.groups.encoded
     let end = encoded.length
 
     // Yahoo! JAPAN pads the base64url target with `-` in place of `=`. A loop, since `/-+$/`

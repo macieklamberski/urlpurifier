@@ -73,6 +73,24 @@ describe('unwrapYahooJapan', () => {
     expect(unwrapYahooJapan(value)).toBe(expected)
   })
 
+  it('should extract target from RU before an empty RU', () => {
+    const value = new URL(
+      'https://rdsig.yahoo.co.jp/RV=1/RU=aHR0cDovL3d3dy5leGFtcGxlLmpwLw--/RK=0/RU=/RS=x',
+    )
+    const expected = 'http://www.example.jp/'
+
+    expect(unwrapYahooJapan(value)).toBe(expected)
+  })
+
+  it('should extract target from RU before a _ylt suffix that holds a slash', () => {
+    const value = new URL(
+      'https://rdsig.yahoo.co.jp/RV=1/RU=aHR0cDovL3d3dy5leGFtcGxlLmpwLw--/RK=0;_ylt=A2Rh/extra',
+    )
+    const expected = 'http://www.example.jp/'
+
+    expect(unwrapYahooJapan(value)).toBe(expected)
+  })
+
   it('should return undefined for a feed path without RU', () => {
     const value = new URL('https://rdsig.yahoo.co.jp/rss/l/headlines/')
 

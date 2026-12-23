@@ -2,9 +2,9 @@ import { decodeBase64Url } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
 
 // A service that rewrites the link's query, such as govdelivery adding its own, escapes the `;` and
-// `!` that close the mangled url as `%3B` and `%21`. The replacements stop at the next `__;`, or a
-// path full of them is reread to its end from each one, which takes quadratic time.
-const v3PathRegex = /^\/v3\/__(?<encoded>.+)__(?:;|%3B)(?<replacements>(?:(?!__;)[^!%])*)(?:!|%21)/i
+// `!` that close the mangled url as `%3B` and `%21`. The replacements stop at the next `;`, or a
+// path full of `__;` is reread to its end from each one, which takes quadratic time.
+const v3PathRegex = /^\/v3\/__(?<encoded>.+)__(?:;|%3B)(?<replacements>[^!%;]*)(?:!|%21)/i
 const escapedMarkerRegex = /%2A/gi
 
 const v3Hosts = ['urldefense.com', 'urldefense.proofpoint.com', 'urldefense.us']
