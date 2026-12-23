@@ -1,7 +1,7 @@
 import { decodePercent } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
-import { addArchivedScheme, decodePathTarget, isEncodedPathTarget } from '../utils/targets.js'
+import { decodePathTarget, isEncodedPathTarget, restoreScheme } from '../utils/targets.js'
 
 const hosts = [
   'web.archive.org',
@@ -45,7 +45,7 @@ const schemelessRegex = /^(?![^/]*\.(?:jsp|php|jpg)(?:\/|$))[^/]*\./i
 // array.
 export const unwrapWebArchive = createUnwrapper({
   hosts: [...hosts, ...replayHosts, 'wayback.archive-it.org', 'scholar.archive.org'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     let match: RegExpMatchArray | null = null
 
     if (isFoldedHostOf(url, hosts)) {
@@ -78,7 +78,7 @@ export const unwrapWebArchive = createUnwrapper({
 
     // Wayback answers a target with no scheme with its http snapshot.
     if (schemelessRegex.test(path)) {
-      return addArchivedScheme(target)
+      return restoreScheme(target, 'http', options)
     }
 
     return target

@@ -20,18 +20,18 @@ const playPrefixRegex = /^\/[^/]*\//
 export const unwrapPodtrac = createUnwrapper({
   hosts: ['dts.podtrac.nytimes.com', 'dts.podtrac.com', 'play.podtrac.com', ...ptsHosts],
   targets: { encoded: true },
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     // The New York Times host answers 301 to https://dts.podtrac.com, so its targets get https.
     if (isFoldedHostOf(url, 'dts.podtrac.nytimes.com')) {
       return readPathTarget(url, dtsPrefixRegex)
     }
 
     if (isFoldedHostOf(url, 'dts.podtrac.com')) {
-      return readPathTarget(url, dtsPrefixRegex, 'inherit')
+      return readPathTarget(url, dtsPrefixRegex, { ...options, scheme: 'inherit' })
     }
 
     if (isFoldedHostOf(url, 'play.podtrac.com')) {
-      return readPathTarget(url, playPrefixRegex, 'inherit')
+      return readPathTarget(url, playPrefixRegex, { ...options, scheme: 'inherit' })
     }
 
     if (
@@ -42,6 +42,6 @@ export const unwrapPodtrac = createUnwrapper({
       return url.search.slice(1)
     }
 
-    return readPathTarget(url, ptsPrefixRegex, 'inherit')
+    return readPathTarget(url, ptsPrefixRegex, { ...options, scheme: 'inherit' })
   },
 })

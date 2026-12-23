@@ -11,15 +11,15 @@ const targetPrefixRegex = /^\/(?::[^/]*\/)?(?!:)/
 // Opt-in: unwrapping returns the feed the tool was given, not the tool's view of it.
 export const unwrapMorss = createUnwrapper({
   hosts: 'morss.it',
-  unwrap: (url) => {
-    const options = optionsRegex.exec(url.pathname)?.groups?.options ?? ''
+  unwrap: (url, options) => {
+    const tool = optionsRegex.exec(url.pathname)?.groups?.options ?? ''
 
     // The `items` option builds a feed out of an html page, so the target is a page, not a feed.
-    if (options.split(':').some((option) => isAnyOf(option.split('=')[0], 'items'))) {
+    if (tool.split(':').some((option) => isAnyOf(option.split('=')[0], 'items'))) {
       return
     }
 
     // morss fetches a target without a scheme over http.
-    return readPathTarget(url, targetPrefixRegex, 'http')
+    return readPathTarget(url, targetPrefixRegex, { ...options, scheme: 'http' })
   },
 })

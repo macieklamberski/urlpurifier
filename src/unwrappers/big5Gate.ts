@@ -1,5 +1,5 @@
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, resolvePathTarget } from '../utils/targets.js'
+import { resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 const pathRegex = /^\/gate\/big5\/(?<target>[\w-]+(?:\.[\w-]+)+(?:\/.*)?)$/i
 
@@ -16,10 +16,6 @@ export const unwrapBig5Gate = createUnwrapper({
     }
 
     // The gate rewrites a page's http://<host>/<path> links to gate/big5/<host>/<path>.
-    const target = resolvePathTarget(url, match.groups.target, 'http')
-
-    if (isHttpTarget(target, options)) {
-      return target
-    }
+    return restoreScheme(resolvePathTarget(url, match.groups.target), 'http', options)
   },
 })

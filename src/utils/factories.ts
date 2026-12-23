@@ -304,8 +304,8 @@ export const createPathUnwrapper = (config: PathUnwrapperConfig): UrlUnwrapper =
 
   return createUnwrapper({
     ...options,
-    unwrap: (url) => {
-      return readPathTarget(url, prefix, scheme)
+    unwrap: (url, options) => {
+      return readPathTarget(url, prefix, { ...options, scheme })
     },
   })
 }

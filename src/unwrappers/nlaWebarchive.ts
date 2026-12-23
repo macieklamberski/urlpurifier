@@ -19,7 +19,7 @@ const pandoraTitlePathRegex = /^\/pan\/\d+\/\d{8}(?:-\d{4})?\/(?<target>[^/]*\..
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapNlaWebarchive = createUnwrapper({
   hosts: [...hosts, 'pandora.nla.gov.au'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     let match: RegExpExecArray | null = null
 
     if (isFoldedHostOf(url, hosts)) {
@@ -38,6 +38,6 @@ export const unwrapNlaWebarchive = createUnwrapper({
       return
     }
 
-    return resolveArchivedTarget(url, match.groups.target)
+    return resolveArchivedTarget(url, match.groups.target, options)
   },
 })

@@ -1,7 +1,20 @@
 import { describe, expect, it, mock } from 'bun:test'
 import { decodeBase64, getQueryParam, repairUrl, resolveUrl } from 'trousse'
 import { isTrackingParam, purifyUrl, stripTrackingParams, unwrapUrl } from './clean.js'
-import { campaignParams, defaultTrackingParams, housekeepingParams } from './defaults.js'
+import {
+  advertisingUnwrappers,
+  affiliateUnwrappers,
+  archiveProxyUnwrappers,
+  campaignParams,
+  defaultTrackingParams,
+  defaultUnwrappers,
+  downloadMeasurementUnwrappers,
+  emailTrackingUnwrappers,
+  feedToolUnwrappers,
+  housekeepingParams,
+  imageProxyUnwrappers,
+  subscribeIntentUnwrappers,
+} from './defaults.js'
 import type {
   RepairUrlFn,
   ResolveUrlFn,
@@ -1563,11 +1576,58 @@ describe('unwrapUrl with options', () => {
   })
 })
 
+const pathTargetUnwrappers = [
+  ...advertisingUnwrappers,
+  ...affiliateUnwrappers,
+  ...archiveProxyUnwrappers,
+  ...downloadMeasurementUnwrappers,
+  ...emailTrackingUnwrappers,
+  ...feedToolUnwrappers,
+  ...imageProxyUnwrappers,
+  ...subscribeIntentUnwrappers,
+  ...defaultUnwrappers,
+]
+
+// Each wrapper names the scheme of a target written without one.
+const defangedPathUrls = [
+  'https://flex2.acast.com/s/show/u/hxxps://example.com/post',
+  'https://circulate.it/r/token/hxxps://example.com/post',
+  'https://adf.ly/123/hxxps://example.com/post',
+  'https://translated.turbopages.org/proxy_u/en-ru/https/hxxps://example.com/post',
+  'https://cdn.ampproject.org/i/s/hxxps://example.com/post',
+  'https://cdn.ampproject.org/c/s/hxxps://example.com/post',
+  'https://growx.podkite.com/https/show/hxxps://example.com/post',
+  'https://dts.podtrac.com/redirect.mp3/hxxps://example.com/post',
+  'https://play.podtrac.com/show/hxxps://example.com/post',
+  'https://www.podtrac.com/pts/redirect.mp3/hxxps://example.com/post',
+  'https://fdlyr.co/d/show/hxxps://example.com/post',
+  'https://d.5by5.net/redirect.mp3/hxxps://example.com/post',
+  'https://morss.it/hxxps://example.com/post',
+  'https://audio.voxnest.com/stream/show/hxxps://example.com/post',
+  'https://warp.ndl.go.jp/web/20200101000000/hxxps://example.com/post',
+  'https://webarchive.nla.gov.au/awa/20200101000000/hxxps://example.com/post',
+  'https://vefsafn.is/is/20200101000000/hxxps://example.com/post',
+  'https://public3.pagefreezer.com/browse/collection/01-01-2020T00:00/hxxps://example.com/post',
+  'https://web.archive.org/web/20200101000000/hxxps://example.com/post',
+  'https://archive.ph/20200101000000/hxxps://example.com/post',
+  'https://stats.mohtwize.net/redirect.mp3?fileURL=/hxxps://example.com/post',
+  'https://sur.ly/o/hxxps://example.com/post',
+  'https://t.yesware.com/tt/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/cccccccccccccccccccccccccccccccc/hxxps://example.com/post',
+  'https://www.google.com/amp/s/hxxps://example.com/post',
+  'https://example.org/cdn-cgi/image/width=80/hxxps://example.com/post',
+]
+
 describe('purifyUrl with a custom repairUrlFn', () => {
   // Security mail defangs a link as `hxxps://`, which trousse's `repairUrl` leaves alone.
   const repairUrlFn: RepairUrlFn = (url, baseUrl) => {
     return repairUrl(url.replace(defangedSchemeRegex, 'https:'), baseUrl)
   }
+
+  it.each(defangedPathUrls)('should repair the target of %s before its scheme is read', (value) => {
+    const expected = 'https://example.com/post'
+
+    expect(purifyUrl(value, { unwrappers: pathTargetUnwrappers, repairUrlFn })).toBe(expected)
+  })
 
   it('should repair the target of a factory-built unwrapper', () => {
     const value = 'https://www.google.com/url?q=hxxps://example.com/post'

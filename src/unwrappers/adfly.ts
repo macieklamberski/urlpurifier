@@ -1,6 +1,5 @@
-import { httpSchemeRegex } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { resolvePathTarget } from '../utils/targets.js'
+import { hasHttpScheme, resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 const pathRegex = /^\/\d+\/(?:banner\/|int\/)?(?<target>.+)$/i
 // A scheme-less target starts with a dotted host, which tells it from a custom alias.
@@ -13,20 +12,20 @@ const hostRegex = /^[\da-z-]+(?:\.[\da-z-]+)+(?:[/:]|$)/i
 // earnings.
 export const unwrapAdfly = createUnwrapper({
   hosts: ['adf.ly', 'q.gs'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = pathRegex.exec(url.pathname)
 
     if (!match?.groups?.target) {
       return
     }
 
-    const hasScheme = httpSchemeRegex.test(match.groups.target)
+    const { target } = match.groups
 
-    if (!hasScheme && !hostRegex.test(match.groups.target)) {
+    if (!hasHttpScheme(target, options) && !hostRegex.test(target)) {
       return
     }
 
     // Adfly forwarded a scheme-less target over http.
-    return resolvePathTarget(url, match.groups.target, 'http')
+    return restoreScheme(resolvePathTarget(url, target), 'http', options)
   },
 })

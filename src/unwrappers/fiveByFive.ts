@@ -12,12 +12,12 @@ const showHosts = ['fdlyr.co']
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapFiveByFive = createUnwrapper({
   hosts: [...showHosts, 'd.5by5.net', 'd.ahoy.co'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     // The targets drop their scheme. Archived captures show every host forwarding them to http.
     if (isFoldedHostOf(url, showHosts)) {
-      return readPathTarget(url, showPrefixRegex, 'http')
+      return readPathTarget(url, showPrefixRegex, { ...options, scheme: 'http' })
     }
 
-    return readPathTarget(url, redirectPrefixRegex, 'http')
+    return readPathTarget(url, redirectPrefixRegex, { ...options, scheme: 'http' })
   },
 })

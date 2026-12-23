@@ -9,17 +9,16 @@ const schemePrefixRegex = /^\/(?<scheme>https?)\/[^/]+\//i
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapPodkite = createUnwrapper({
   hosts: 'growx.podkite.com',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = schemePrefixRegex.exec(url.pathname)
 
     if (!match?.groups) {
       return
     }
 
-    return readPathTarget(
-      url,
-      schemePrefixRegex,
-      isAnyOf(match.groups.scheme, 'http') ? 'http' : 'https',
-    )
+    return readPathTarget(url, schemePrefixRegex, {
+      ...options,
+      scheme: isAnyOf(match.groups.scheme, 'http') ? 'http' : 'https',
+    })
   },
 })

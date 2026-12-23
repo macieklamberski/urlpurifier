@@ -31,6 +31,6 @@ export const unwrapPagefreezer = createUnwrapper({
       return
     }
 
-    return resolveArchivedTarget(url, match.groups.target)
+    return resolveArchivedTarget(url, match.groups.target, options)
   },
 })
