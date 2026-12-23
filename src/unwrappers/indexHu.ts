@@ -1,8 +1,10 @@
 import { isAnyOf } from 'trousse'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
-import { readParamTarget } from '../utils/targets.js'
+import { decodeParamValue } from '../utils/params.js'
+import { checkParamTarget } from '../utils/targets.js'
+import { getRawQueryPairs } from '../utils/tracking.js'
 
-const sectionParamRegex = /^index_[a-z]+_cikklink$/
+const sectionParamRegex = /^index_[a-z]+_cikklink=(?<value>.+)$/i
 
 const counterHosts = ['dex.hu', 'index.hu', 'vakbarat.index.hu']
 
@@ -19,12 +21,15 @@ const extractSectionCounter = createUnwrapper({
       return
     }
 
-    for (const key of url.searchParams.keys()) {
-      if (!sectionParamRegex.test(key)) {
+    // Each param is read once, since looking every one up by its name rereads the whole query.
+    for (const param of getRawQueryPairs(url)) {
+      const value = sectionParamRegex.exec(param)?.groups?.value
+
+      if (!value) {
         continue
       }
 
-      const target = readParamTarget(url, key, options)
+      const target = checkParamTarget(url, decodeParamValue(value), options)
 
       if (target) {
         return target

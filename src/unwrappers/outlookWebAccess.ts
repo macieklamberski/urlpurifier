@@ -1,7 +1,7 @@
 import { createQueryUnwrapper } from '../utils/factories.js'
 
 const owaPathRegex =
-  /^\/(?:owa\/(?:[^/]+@[^/]+\/|\d+(?:\.\d+){3}\/scripts\/premium\/)?redir\.aspx|exchweb\/bin\/redir\.asp)$/i
+  /^\/(?:owa\/(?:[^/][^/@]*@[^/]+\/|\d+(?:\.\d+){3}\/scripts\/premium\/)?redir\.aspx|exchweb\/bin\/redir\.asp)$/i
 
 // Outlook Web Access link shim on an organization's own Exchange server
 // (<mail host>/owa/redir.aspx?C=<canary>&URL=<target>, Exchange 2010's

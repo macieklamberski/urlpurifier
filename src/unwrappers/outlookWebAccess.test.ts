@@ -169,4 +169,12 @@ describe('unwrapOutlookWebAccess', () => {
 
     expect(unwrapOutlookWebAccess(value)).toBeUndefined()
   })
+
+  it('should read a mailbox full of at signs in linear time', () => {
+    const value = new URL(
+      `https://mail.example.com/owa/${'@'.repeat(400_000)}/inbox/redir.aspx?URL=http%3a%2f%2fwww.example.com%2fmap`,
+    )
+
+    expect(unwrapOutlookWebAccess(value)).toBeUndefined()
+  })
 })

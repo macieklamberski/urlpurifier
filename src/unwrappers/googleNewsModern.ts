@@ -7,11 +7,16 @@ const articleIdRegex = new RegExp(
   `^/(?:__i/rss/rd/|rss/)?articles/(?<id>${base64UrlCharPattern}+)$`,
   'i',
 )
-// Protobuf framing around the destination URL: 0x08 0x13 + length-prefixed
-// string, terminated by 0xd2 0x01. Control bytes are part of the protocol.
+
+// Protobuf framing before the destination URL, 0x08 0x13 and the string field's `"` tag, which
+// a length byte follows.
+const framing = '\x08\x13"'
+
+// A URL runs up to 0xd2 and is the destination when 0x01 follows. One with another end is matched
+// too, so the search goes on behind it and reads no byte twice.
 // `3[aA]`, since an `i` flag would also fold the `\xd2` framing byte.
-// biome-ignore lint/suspicious/noControlCharactersInRegex: protobuf framing bytes
-const protobufFramingRegex = /\x08\x13".+?(?<target>https?(?::|%(?:25)?3[aA])[^\xd2]+)\xd2\x01/
+// biome-ignore lint/suspicious/noControlCharactersInRegex: Protobuf framing bytes.
+const framedUrlRegex = /(?<target>https?(?::|%(?:25)?3[aA])[^\xd2]+)(?<end>\xd2\x01)?/g
 
 // Google News modern article URLs (news.google.com/articles/<base64>, /rss/articles/<base64>, or
 // the RSS redirect /__i/rss/rd/articles/<base64>). The article id is a base64url-encoded protobuf
@@ -32,10 +37,16 @@ export const unwrapGoogleNewsModern = createUnwrapper({
       return
     }
 
-    const target = protobufFramingRegex.exec(decoded)?.groups?.target
+    const start = decoded.indexOf(framing)
 
-    if (target) {
-      return decodePathTarget(target)
+    if (start === -1) {
+      return
+    }
+
+    for (const { groups } of decoded.slice(start + framing.length + 1).matchAll(framedUrlRegex)) {
+      if (groups?.end) {
+        return decodePathTarget(groups.target)
+      }
     }
   },
 })

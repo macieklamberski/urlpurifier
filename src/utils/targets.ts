@@ -353,7 +353,7 @@ const repairReadTarget = (
 
 // A param value of `url` decoded by `decodeEncodedScheme`, kept when the url repair turns it into
 // an http url.
-const checkParamTarget = (
+export const checkParamTarget = (
   url: URL,
   value: string,
   options: UrlUnwrapperOptions,

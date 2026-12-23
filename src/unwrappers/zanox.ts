@@ -3,7 +3,8 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 // Zanox writes an unencoded target between double brackets, so the target's own `&` splits the
 // outer query and only the raw query holds the whole target.
-const bracketRegex = /[?&]ulp=(?:\[\[|%5B%5B)(?<target>.+?)(?:\]\]|%5D%5D)/i
+const openingRegex = /[?&]ulp=(?:\[\[|%5B%5B)/i
+const bracketedRegex = /^(?<target>.+?)(?:\]\]|%5D%5D)/i
 
 const hosts = 'ad.zanox.com'
 
@@ -23,10 +24,15 @@ export const unwrapZanox = createUnwrapper({
       return
     }
 
-    const bracketed = bracketRegex.exec(url.search)
+    const opening = openingRegex.exec(url.search)
 
-    if (bracketed?.groups) {
-      return bracketed.groups.target
+    if (opening) {
+      const rest = url.search.slice(opening.index + opening[0].length)
+      const bracketed = bracketedRegex.exec(rest)
+
+      if (bracketed?.groups) {
+        return bracketed.groups.target
+      }
     }
 
     return extractUlp(url, options)
