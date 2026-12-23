@@ -3,9 +3,9 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 // The suffix each cloud's proxy appends to every target host.
 const proxySuffixes = ['.mcas.ms', '.mcas-gov.us', '.mcas-gov.ms']
 
-// The target's host name: after a scheme's `//`, or from the start without one, up to its path,
-// query, fragment or port.
-const targetNameRegex = /(?<=^(?:[a-z][a-z\d+.-]*:)?\/\/|^(?![a-z][a-z\d+.-]*:))[^/?#:@]+/i
+// The target up to the end of its host name: after a scheme's `//`, or from the start without one,
+// up to its path, query, fragment or port.
+const targetHeadRegex = /^(?:(?:[a-z][a-z\d+.-]*:)?\/\/|(?![a-z][a-z\d+.-]*:))[^/?#:@]+/i
 
 const hosts = ['mcas-proxyweb.mcas.ms', 'mcas-proxyweb.mcas-gov.us', 'mcas-proxyweb.mcas-gov.ms']
 
@@ -30,10 +30,10 @@ export const unwrapMcas = createUnwrapper({
 
     // The proxy appends its suffix to every target host, which only answers inside the session.
     // The host is read as text, so a target with no scheme keeps it for the repair after.
-    return value.replace(targetNameRegex, (host) => {
-      const suffix = proxySuffixes.find((proxySuffix) => host.toLowerCase().endsWith(proxySuffix))
+    return value.replace(targetHeadRegex, (head) => {
+      const suffix = proxySuffixes.find((proxySuffix) => head.toLowerCase().endsWith(proxySuffix))
 
-      return suffix ? host.slice(0, -suffix.length) : host
+      return suffix ? head.slice(0, -suffix.length) : head
     })
   },
 })
