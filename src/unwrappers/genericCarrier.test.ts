@@ -305,6 +305,13 @@ describe('unwrapGenericCarrier', () => {
       expect(unwrapGenericCarrier(value)).toBe(expected)
     })
 
+    it('should extract a target behind an escaped space', () => {
+      const value = 'https://www.example.com/go?url=%2520https%3A%2F%2Fexample.org%2Fpost'
+      const expected = 'https://example.org/post'
+
+      expect(purifyUrl(value, { unwrappers: [unwrapGenericCarrier] })).toBe(expected)
+    })
+
     it('should skip a scheme with no host for a later carrier', () => {
       const value = new URL('https://www.example.com/go?url=http:/&go=https://example.org/post')
       const expected = 'https://example.org/post'
