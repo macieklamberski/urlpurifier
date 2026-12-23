@@ -32,6 +32,13 @@ const nonUrlTargets = [
   'https://example.com@example.net/',
 ]
 
+const slashedTargets = [
+  '/example.com/post',
+  '//example.com/post',
+  '%20/example.com/post',
+  '\\example.com/post',
+]
+
 describe('repairTarget', () => {
   it.each(junkHostTargets)('should repair %s behind https', (value) => {
     const expected = 'https://www.example.com/ep.mp3'
@@ -373,6 +380,12 @@ describe('restoreScheme', () => {
   it('should give the scheme to a feed target that names no http scheme', () => {
     const value = 'feed://example.com/rss'
     const expected = 'http://example.com/rss'
+
+    expect(restoreScheme(value, 'http', {})).toBe(expected)
+  })
+
+  it.each(slashedTargets)('should give the scheme to %s', (value) => {
+    const expected = 'http://example.com/post'
 
     expect(restoreScheme(value, 'http', {})).toBe(expected)
   })

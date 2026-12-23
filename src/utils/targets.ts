@@ -36,6 +36,8 @@ const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 const dottedHostRegex = /[^.]\.[^.]/
 const sitePathRegex = /^\/(?!\/)/
 const ipv4HostRegex = /^[\d.]+$/
+const leadingSlashesRegex = /^\/+/
+const leadingJunkRegex = /^(?:%20|[\s/\\])+/
 
 // A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`, or `https:%2F%2F`
 // with its colon left raw) when the carrier encoded its target twice.
@@ -240,12 +242,18 @@ export const repairTarget = (
 }
 
 // Whether the repair finds an http scheme on `target`, for a module that tells a url from a path.
+// A target opening on `//` names none, though the repair gives it one.
 export const hasHttpScheme = (target: string, options: UrlUnwrapperOptions): boolean => {
+  if (target.startsWith('//')) {
+    return false
+  }
+
   return httpSchemeRegex.test(composeUrlHooks(options).repairUrl(toRawUrl(target)))
 }
 
 // A target that names no http scheme, given `scheme` once repaired, or undefined when it names no
-// url. One with a scheme stays as written.
+// url. One with a scheme stays as written. The target names a host, so slashes and
+// spaces before it, as in `//example.com/ep.mp3`, are extra.
 export const restoreScheme = (
   target: string,
   scheme: UrlScheme,
@@ -255,7 +263,9 @@ export const restoreScheme = (
     return target
   }
 
-  return repairTarget(toRawUrl(target), undefined, options, scheme)
+  const named = target.replace(leadingJunkRegex, '')
+
+  return repairTarget(toRawUrl(named), undefined, options, scheme)
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {
@@ -369,7 +379,6 @@ export const readPathSource = (path: string, regex: RegExp): string | undefined 
   return `${source}${path.slice(head.length)}`
 }
 
-const leadingSlashesRegex = /^\/+/
 const ampHttpsPathRegex = /^\/amp\/s\/(?<target>.+)$/i
 const ampHttpPathRegex = /^\/amp\/(?!s\/)(?<target>.+)$/i
 

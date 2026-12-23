@@ -1617,6 +1617,23 @@ const defangedPathUrls = [
   'https://example.org/cdn-cgi/image/width=80/hxxps://example.com/post',
 ]
 
+const slashedTargetUrls: Array<[string, string]> = [
+  [
+    'https://stats.mohtwize.net/redirect.mp3?fileURL=//example.com/x.mp3',
+    'https://example.com/x.mp3',
+  ],
+  ['https://sur.ly/o/%2Fexample.com/x.mp3', 'https://example.com/x.mp3'],
+  ['https://www.google.com/amp/s/%2Fexample.com/x.mp3', 'https://example.com/x.mp3'],
+  ['https://circulate.it/r/token//example.com/x.mp3', 'http://example.com/x.mp3'],
+  ['https://archive.ph/20200101000000//example.com/a//b', 'http://example.com/a//b'],
+]
+
+describe('purifyUrl with a slash before the target', () => {
+  it.each(slashedTargetUrls)('should unwrap %s', (value, expected) => {
+    expect(purifyUrl(value, { unwrappers: pathTargetUnwrappers })).toBe(expected)
+  })
+})
+
 describe('purifyUrl with a custom repairUrlFn', () => {
   // Security mail defangs a link as `hxxps://`, which trousse's `repairUrl` leaves alone.
   const repairUrlFn: RepairUrlFn = (url, baseUrl) => {
