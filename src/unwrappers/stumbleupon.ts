@@ -7,7 +7,7 @@ const hosts = 'stumbleupon.com'
 // first segment of the target must be a host: a dot, no colon. A trailing `/r:t` is StumbleUpon's
 // own marker, left off the framed target.
 const pathRegex =
-  /^\/su\/[a-z\d]{6}\/(?:[^/]*:[^/]*\/)?(?<target>[^/:]*\.[^/:]*(?:\/.*?)?)(?:\/r:t)?$/i
+  /^\/su\/[a-z\d]{6}\/(?:[^/:]*:[^/]*\/)?(?<target>[^/:.]*\.[^/:]*(?:\/.*?)?)(?:\/r:t)?$/i
 
 const extractRedirect = createQueryUnwrapper({
   hosts,
