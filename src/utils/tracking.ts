@@ -149,7 +149,7 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
 
 // The query's pairs as written, split as getQueryPairs splits them: one leading `?` after the url's
 // own is dropped, so `page??utm_source=` reads `utm_source` as its first name.
-const getRawQueryPairs = (url: URL): Array<string> => {
+export const getRawQueryPairs = (url: URL): Array<string> => {
   const query = url.search.slice(1)
 
   return (query.startsWith('?') ? query.slice(1) : query).split('&')
