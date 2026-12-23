@@ -7,8 +7,8 @@ import {
   isString,
   stripWww,
 } from 'trousse'
-import { base64UrlCharPattern } from '../constants.js'
 import { sessionIdParams } from '../tracking/session.js'
+import { signatureParams } from '../tracking/signature.js'
 import type { TrackingEntry, TrackingParam } from '../types.js'
 import { normalizeHost } from './hosts.js'
 
@@ -28,20 +28,6 @@ export type PairHost = {
 }
 
 type QueryPair = [name: string, value: string]
-
-// A signature covers the rest of the query, so dropping any param from it makes the server reject
-// the url, as a CDN answers 401 to a signed file url without its `ts`. Matched in any case but
-// never trimmed: a server reads ` sig` as a name of its own.
-const signatureParams = [
-  'sig', // Generic CDN and redirect signature
-  'signature', // CloudFront, AWS Signature Version 2
-  'x-amz-signature', // AWS Signature Version 4 presigned url
-  'x-goog-signature', // Google Cloud Storage V4 signed url
-]
-
-// A SHA-256 digest in base64url. An image CDN signs `ts` into `st` and answers 403 without it,
-// while a plain `st=1` or `st=news` is no signature.
-const stSignatureRegex = new RegExp(`^${base64UrlCharPattern}{43}$`)
 
 const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
 
@@ -161,26 +147,12 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
   return [decodeFormPart(name), decodeFormPart(value)]
 }
 
-const isSignaturePair = (pair: QueryPair): boolean => {
-  const [name, value] = pair
-
-  if (isAnyOf(name, 'st', (value) => value.toLowerCase())) {
-    return stSignatureRegex.test(value)
-  }
-
-  return isAnyOf(name, signatureParams, (value) => value.toLowerCase())
-}
-
 // The query's pairs as written, split as getQueryPairs splits them: one leading `?` after the url's
 // own is dropped, so `page??utm_source=` reads `utm_source` as its first name.
 const getRawQueryPairs = (url: URL): Array<string> => {
   const query = url.search.slice(1)
 
   return (query.startsWith('?') ? query.slice(1) : query).split('&')
-}
-
-const hasSignatureParam = (url: URL): boolean => {
-  return getQueryPairs(url).some(isSignaturePair)
 }
 
 // Takes the lowercased name and the decoded value.
@@ -199,6 +171,16 @@ export const isTrackedPair = (
   }
 
   return matcher.entries.some((entry) => matchesEntry(entry, name, value, pairHost))
+}
+
+// Names match in any case but are never trimmed: a server reads ` sig` as a name of its own.
+const hasSignatureParam = (url: URL): boolean => {
+  const matcher = getTrackingMatcher(signatureParams)
+  const pairHost = getPairHost(url)
+
+  return getQueryPairs(url).some(([name, value]) => {
+    return isTrackedPair(matcher, name.toLowerCase(), value, pairHost)
+  })
 }
 
 // Java servlet containers write the session id into the path, `/page;jsessionid=<id>`. Other
