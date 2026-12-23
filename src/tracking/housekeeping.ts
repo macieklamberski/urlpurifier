@@ -6,14 +6,17 @@ import type { TrackingParam, TrackingValueTest } from '../types.js'
 const refDelimitersRegex = /[\s/?#\\:@]/
 
 // A hex `preview`, as `preview=1`, is a draft flag. A word such as `preview=inline` picks a card
-// layout and stays, and so does an empty `preview=`.
-const hexValueRegex = /^[0-9a-f]+$/i
+// layout and stays, and so do an empty `preview=` and a word of hex letters, as `preview=face`.
+const hexValueRegex = /^[a-f]*\d[0-9a-f]*$/i
 
-// A cache buster is a timestamp, a hash or a random number: hex, a fractional timestamp such as
-// `1782597425.17810722`, a `Math.random()` value such as `0.1538`, or empty, which selects nothing.
-// A word stays: `ts=posts` picks a comments feed's type and `cb=googleTranslateElementInit` names
-// a JSONP callback.
-const cacheBusterValueRegex = /^(?:[0-9a-f]*|\d+\.\d+)$/i
+// A cache buster is hex with a digit, a fraction such as `1782597425.17810722` or `0.1538`, or
+// empty, which selects nothing. A word stays: `ts=posts` picks a comments feed's type, `ts=feed`
+// is hex letters only, and `cb=googleTranslateElementInit` names a JSONP callback.
+const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
+
+// `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it,
+// and a Zara image url 404.
+const exceptTsHostRegex = /^(?!(?:www\.)?(?:dm-cn\.aliyuncs\.com|static\.zara\.net)$)/
 
 // A `ref` holding the URL's own host is Ghost's self-referral, `?ref=example.com` on example.com.
 // With any other value `ref` is often a real referral target.
@@ -54,7 +57,7 @@ export const housekeepingParams: Array<TrackingParam> = [
   // Cache busters.
   { name: '_', value: cacheBusterValueRegex }, // jQuery/generic timestamp cache buster.
   'timestamp', // Generic timestamp.
-  { name: 'ts', value: cacheBusterValueRegex }, // Timestamp shorthand.
+  { name: 'ts', value: cacheBusterValueRegex, hosts: exceptTsHostRegex }, // Timestamp shorthand.
   { name: 'cb', value: cacheBusterValueRegex }, // Cache buster shorthand.
   { name: 'cb', hosts: ['prod.cdn.everyaction.com'] }, // EveryAction email archive, base64 epoch ms.
   'cachebuster', // Generic cache buster.

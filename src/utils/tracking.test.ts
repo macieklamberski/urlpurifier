@@ -251,15 +251,6 @@ describe('deleteTrackingParams', () => {
     expect(value.href).toBe(expected)
   })
 
-  it('should keep the ts of an Alibaba DirectMail click url', () => {
-    const value = new URL('https://dm-cn.aliyuncs.com/trace/v1/report?ts=1700000000&utm_source=dm')
-    const expected = 'https://dm-cn.aliyuncs.com/trace/v1/report?ts=1700000000'
-
-    deleteTrackingParams(value, ['ts', 'utm_source'])
-
-    expect(value.href).toBe(expected)
-  })
-
   it('should keep a signed query whole', () => {
     const value = new URL('https://cdn.example.com/file.mp3?utm_source=news&sig=9f8e7d')
     const expected = 'https://cdn.example.com/file.mp3?utm_source=news&sig=9f8e7d'

@@ -1907,6 +1907,88 @@ describe('signed query', () => {
   })
 })
 
+describe('url signed with st', () => {
+  it('should keep ts', () => {
+    const value =
+      'https://cdn.example.com/photo.jpg?v=0&st=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0c&ts=1600812000&e=0'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep the query whole', () => {
+    const value =
+      'https://cdn.example.com/photo.jpg?st=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0c&ts=1600812000&e=0&fbclid=abc'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip ts beside a numeric st', () => {
+    const value = 'https://example.com/list?st=1&ts=1600812000'
+    const expected = 'https://example.com/list?st=1'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip ts beside a word st', () => {
+    const value = 'https://example.com/list?st=news&ts=1600812000'
+    const expected = 'https://example.com/list?st=news'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip ts beside an st longer than a signature', () => {
+    const value =
+      'https://example.com/list?st=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0cA&ts=1600812000'
+    const expected = 'https://example.com/list?st=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0cA'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip ts beside a signature-shaped value of another param', () => {
+    const value =
+      'https://example.com/list?id=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0c&ts=1600812000'
+    const expected = 'https://example.com/list?id=wuU8ksZw6PBnVQzRVZdl_E_JGT9w-DKKpvmY9u7CP0c'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+})
+
+describe('Zara image url', () => {
+  it('should keep ts', () => {
+    const value =
+      'https://static.zara.net/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg?ts=1602686209817'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip other tracking params', () => {
+    const value =
+      'https://static.zara.net/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg?ts=1602686209817&fbclid=abc'
+    const expected =
+      'https://static.zara.net/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg?ts=1602686209817'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip ts from the same path on another host', () => {
+    const value =
+      'https://static.example.com/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg?ts=1602686209817'
+    const expected =
+      'https://static.example.com/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip ts on a host that only starts with the image host', () => {
+    const value =
+      'https://static.zara.net.example.com/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg?ts=1602686209817'
+    const expected =
+      'https://static.zara.net.example.com/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+})
+
 describe('Alibaba DirectMail click url', () => {
   it('should keep ts on a click url', () => {
     const value =
@@ -1949,13 +2031,11 @@ describe('Alibaba DirectMail click url', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
-  it('should strip ts on another path of the click host', () => {
+  it('should keep ts on another path of the click host', () => {
     const value =
       'https://dm-cn.aliyuncs.com/trace/v1/reports?ts=1783913769&url=http%3A%2F%2Fwww.example.com%2F'
-    const expected =
-      'https://dm-cn.aliyuncs.com/trace/v1/reports?url=http%3A%2F%2Fwww.example.com%2F'
 
-    expect(purifyUrl(value)).toBe(expected)
+    expect(purifyUrl(value)).toBe(value)
   })
 })
 
@@ -2221,6 +2301,14 @@ describe('isTrackingParam', () => {
     expect(isTrackingParam('from', 'list', 'bücher.example', trackingParams)).toBe(true)
   })
 
+  it('should match an entry that excludes hosts on an empty hostname', () => {
+    expect(isTrackingParam('ts', '1783913769', '')).toBe(true)
+  })
+
+  it('should match an entry that excludes hosts on a hostname that does not parse', () => {
+    expect(isTrackingParam('ts', '1783913769', 'not a host')).toBe(true)
+  })
+
   it('should not match a listed host on a hostname that does not parse', () => {
     const trackingParams: Array<TrackingParam> = [{ name: 'from', hosts: ['shop example'] }]
 
@@ -2382,15 +2470,33 @@ describe('cache busters', () => {
     expect(purifyUrl(value)).toBe(value)
   })
 
-  it('should strip a hex value without a digit', () => {
-    const value = 'https://example.com/menu?ts=cafe'
-    const expected = 'https://example.com/menu'
+  it('should keep a ts word made only of hex letters', () => {
+    const value = 'https://example.com/menu?ts=feed'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep a cb word made only of hex letters', () => {
+    const value = 'https://example.com/menu?cb=cafe'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip a hex ts starting with letters', () => {
+    const value = 'https://example.com/feed?id=7&ts=cafe12ab'
+    const expected = 'https://example.com/feed?id=7'
 
     expect(purifyUrl(value)).toBe(expected)
   })
 
   it('should keep a word preview', () => {
     const value = 'https://example.com/kp/card?asin=B0C1234567&preview=inline'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep a preview word made only of hex letters', () => {
+    const value = 'https://example.com/font?preview=face'
 
     expect(purifyUrl(value)).toBe(value)
   })
