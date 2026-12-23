@@ -334,6 +334,7 @@ export const stripTrackingParams = (
   url: string,
   trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): string => {
+  // biome-ignore lint/plugin/noUrlHookBypass: Takes no url hooks, and reads the caller's url as given.
   const parsed = parseHttpUrl(url)
 
   if (!parsed) {
@@ -375,6 +376,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
     resolveUrlFn: options?.resolveUrlFn,
   }
 
+  // biome-ignore lint/plugin/noUrlHookBypass: Takes no url hooks, and reads the caller's url as given.
   const parsed = parseHttpUrl(url)
 
   if (!parsed) {
