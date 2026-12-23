@@ -10,6 +10,7 @@ import {
   toBuiltUrl,
   toRawUrl,
 } from 'trousse'
+import { controlCharactersRegex } from './constants.js'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import type {
   PurifyUrlOptions,
@@ -30,8 +31,8 @@ import {
   type PairHost,
 } from './utils/tracking.js'
 
-// Repairs a scheme such as `http:// https://host` and a host such as `example.com)` through
-// `repairTarget`, which drops a target that holds a control character.
+// Drops a target that holds a control character, then repairs a scheme such as
+// `http:// https://host` and a host such as `example.com)` through `repairTarget`.
 const cleanTarget = (
   target: string | undefined,
   url: URL,
@@ -42,7 +43,14 @@ const cleanTarget = (
   }
 
   // A line feed after the target, as in `https://example.com/post%0A`, is no part of it.
-  return repairTarget(toRawUrl(target.trim()), url.origin, options)
+  const trimmed = target.trim()
+
+  // The url parser drops a tab or a line feed inside a url, so the check reads the raw target.
+  if (controlCharactersRegex.test(trimmed)) {
+    return
+  }
+
+  return repairTarget(toRawUrl(trimmed), url.origin, options)
 }
 
 type UnwrapperIndex = {

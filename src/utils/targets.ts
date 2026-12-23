@@ -230,7 +230,7 @@ export const repairTarget = (
   const repaired = hooks.repairUrl(target)
 
   // The repair decodes `&#10;` to a line feed, which the url parser drops on resolving.
-  if (controlCharactersRegex.test(repaired)) {
+  if (repaired && controlCharactersRegex.test(repaired.trim())) {
     return
   }
 
