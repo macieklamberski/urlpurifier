@@ -1,7 +1,7 @@
 import { isAnyOf } from 'trousse'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 import { decodeParamValue } from '../utils/params.js'
-import { decodeEncodedScheme, isHttpTarget } from '../utils/targets.js'
+import { checkParamTarget } from '../utils/targets.js'
 import { getRawQueryPairs } from '../utils/tracking.js'
 
 const sectionParamRegex = /^index_[a-z]+_cikklink=(?<value>.+)$/i
@@ -29,9 +29,9 @@ const extractSectionCounter = createUnwrapper({
         continue
       }
 
-      const target = decodeEncodedScheme(decodeParamValue(value))
+      const target = checkParamTarget(url, decodeParamValue(value), options)
 
-      if (isHttpTarget(url, target, options)) {
+      if (target) {
         return target
       }
     }
