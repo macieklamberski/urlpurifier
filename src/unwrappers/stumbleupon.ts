@@ -1,5 +1,5 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
-import { resolvePathTarget } from '../utils/targets.js'
+import { resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 const hosts = 'stumbleupon.com'
 
@@ -7,7 +7,7 @@ const hosts = 'stumbleupon.com'
 // first segment of the target must be a host: a dot, no colon. A trailing `/r:t` is StumbleUpon's
 // own marker, left off the framed target.
 const pathRegex =
-  /^\/su\/[a-z\d]{6}\/(?:[^/]*:[^/]*\/)?(?<target>[^/:]*\.[^/:]*(?:\/.*?)?)(?:\/r:t)?$/i
+  /^\/su\/[a-z\d]{6}\/(?:[^/:]*:[^/]*\/)?(?<target>[^/:.]*\.[^/:]*(?:\/.*?)?)(?:\/r:t)?$/i
 
 const extractRedirect = createQueryUnwrapper({
   hosts,
@@ -34,6 +34,6 @@ export const unwrapStumbleupon = createUnwrapper({
       return
     }
 
-    return resolvePathTarget(url, match.groups.target, 'http')
+    return restoreScheme(resolvePathTarget(url, match.groups.target), 'http', options)
   },
 })

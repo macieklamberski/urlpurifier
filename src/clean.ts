@@ -2,6 +2,7 @@ import {
   fixEscapedAmpersands,
   normalizeUrl,
   parseBuiltUrl,
+  parseHttpUrl,
   parseResolvedUrl,
   parseUrl,
   type ResolvedUrl,
@@ -9,7 +10,6 @@ import {
   toBuiltUrl,
   toRawUrl,
 } from 'trousse'
-import { controlCharactersRegex } from './constants.js'
 import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
 import type {
   PurifyUrlOptions,
@@ -31,23 +31,18 @@ import {
 } from './utils/tracking.js'
 
 // Repairs a scheme such as `http:// https://host` and a host such as `example.com)` through
-// `repairTarget`, then drops a target that still holds a control character.
+// `repairTarget`, which drops a target that holds a control character.
 const cleanTarget = (
   target: string | undefined,
-  baseUrl: string,
+  url: URL,
   options: UrlUnwrapperOptions,
 ): ResolvedUrl | undefined => {
   if (!target) {
     return
   }
 
-  const repaired = repairTarget(toRawUrl(target), baseUrl, options.repairUrlFn)
-
-  if (!repaired || controlCharactersRegex.test(repaired)) {
-    return
-  }
-
-  return repaired
+  // A line feed after the target, as in `https://example.com/post%0A`, is no part of it.
+  return repairTarget(toRawUrl(target.trim()), url.origin, options)
 }
 
 type UnwrapperIndex = {
@@ -225,7 +220,7 @@ const unescapeAmpersands = (url: URL): URL => {
     return url
   }
 
-  // biome-ignore lint/plugin: The caller's hooks already read the link, and only `&amp;` changes.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only `&amp;` changes.
   return parseUrl(unescaped) ?? url
 }
 
@@ -238,7 +233,7 @@ const applyUnwrappers = (
   const url = unescapeAmpersands(written)
 
   for (const unwrap of getCandidates(url, unwrappers, index)) {
-    const target = cleanTarget(unwrap(url, options), url.origin, options)
+    const target = cleanTarget(unwrap(url, options), url, options)
 
     if (target) {
       return target
@@ -248,7 +243,8 @@ const applyUnwrappers = (
   // A wrapper written with a doubled slash, `//safety/go`, matches only once collapsed. The url as
   // written goes first, so a target whose own path holds `//` keeps it.
   if (url.pathname.includes('//')) {
-    const collapsed = parseBuiltUrl(toBuiltUrl(normalizeUrl(url.href, { collapseSlashes: true })))
+    // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its slashes collapse.
+    const collapsed = parseUrl(normalizeUrl(url.href, { collapseSlashes: true }))
 
     if (collapsed && collapsed.href !== url.href) {
       const target = applyUnwrappers(collapsed, unwrappers, index, options)
@@ -265,7 +261,8 @@ const applyUnwrappers = (
     return
   }
 
-  const sessionless = parseBuiltUrl(toBuiltUrl(url.href))
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its path params go.
+  const sessionless = parseUrl(url.href)
 
   if (sessionless) {
     deleteSessionPathParams(sessionless)
@@ -298,7 +295,7 @@ export function unwrapUrl(
     ? { unwrappers: unwrappersOrOptions }
     : unwrappersOrOptions
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
-  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
   if (!parsed) {
@@ -308,6 +305,7 @@ export function unwrapUrl(
   const index = getUnwrapperIndex(unwrappers)
   const target = applyUnwrappers(parsed, unwrappers, index, {
     repairUrlFn: options?.repairUrlFn,
+    resolveUrlFn: options?.resolveUrlFn,
   })
 
   if (!target) {
@@ -318,13 +316,13 @@ export function unwrapUrl(
 }
 
 // Remove tracking params, matching names case-insensitively, and return the cleaned URL in the
-// URL Standard serialization. Input that cannot be parsed is returned unchanged.
+// URL Standard serialization. Input that is no http(s) url is returned unchanged.
 export const stripTrackingParams = (
   url: string,
   trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): string => {
-  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
-  const parsed = parseUrl(url)
+  // biome-ignore lint/plugin/noUrlHookBypass: Takes no url hooks, and reads the caller's url as given.
+  const parsed = parseHttpUrl(url)
 
   if (!parsed) {
     return url
@@ -336,9 +334,9 @@ export const stripTrackingParams = (
 }
 
 // Answer whether one query pair is tracking on a url with this hostname, as purifyUrl decides it.
-// It never sees the path or the other pairs, so a `;name=value` path param, the signature rule and
-// the Alibaba DirectMail `ts` rule need purifyUrl. `name` and `value` arrive percent-decoded, as
-// purifyUrl decodes them, and `value` is undefined with no `=`.
+// It never sees the path or the other pairs, so a `;name=value` path param and the signature rule
+// need purifyUrl. `name` and `value` arrive percent-decoded, as purifyUrl decodes them, and `value`
+// is undefined with no `=`.
 export const isTrackingParam = (
   name: string,
   value: string | undefined,
@@ -355,42 +353,57 @@ export const isTrackingParam = (
 }
 
 // Unwrap redirect/affiliate wrappers, then strip tracking params, and return the result in the
-// URL Standard serialization. Input that cannot be parsed is returned unchanged.
+// URL Standard serialization. Input that is no http(s) url is returned unchanged.
 export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const trackingParams = options?.trackingParams ?? defaultTrackingParams
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
-  const unwrapOptions: UrlUnwrapperOptions = { repairUrlFn: options?.repairUrlFn }
+  const unwrapOptions: UrlUnwrapperOptions = {
+    repairUrlFn: options?.repairUrlFn,
+    resolveUrlFn: options?.resolveUrlFn,
+  }
 
-  // biome-ignore lint/plugin: The caller's url hooks already repaired and resolved the input.
-  const parsed = parseUrl(url)
+  // biome-ignore lint/plugin/noUrlHookBypass: The hooks serve a wrapper's target, and the caller's url is read as given.
+  const parsed = parseHttpUrl(url)
 
   if (!parsed) {
     return url
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  let currentParsed = parsed
+  let current = parsed
+  let depth = 0
+  let isStripped = false
 
-  // Wrappers can nest (an email gateway wrapping a search redirect), so
-  // unwrap repeatedly up to the depth limit.
-  for (let depth = 0; depth < maxUnwrapDepth; depth += 1) {
-    const target = applyUnwrappers(currentParsed, unwrappers, index, unwrapOptions)
-
-    if (!target) {
-      break
-    }
-
+  // Wrappers can nest (an email gateway wrapping a search redirect), so unwrap repeatedly up to the
+  // depth limit. A stripped param can hide a target, as in `href.li/?fbclid=1&https://example.com`,
+  // so a url the strip changed is unwrapped again.
+  while (true) {
+    const target =
+      depth < maxUnwrapDepth
+        ? applyUnwrappers(current, unwrappers, index, unwrapOptions)
+        : undefined
     const targetParsed = parseResolvedUrl(target)
 
-    if (!targetParsed) {
-      break
+    if (targetParsed) {
+      current = targetParsed
+      depth += 1
+      isStripped = false
+      continue
     }
 
-    currentParsed = targetParsed
+    if (isStripped) {
+      return current.href
+    }
+
+    const { href } = current
+
+    deleteTrackingParams(current, trackingParams)
+
+    if (current.href === href) {
+      return href
+    }
+
+    isStripped = true
   }
-
-  deleteTrackingParams(currentParsed, trackingParams)
-
-  return currentParsed.href
 }

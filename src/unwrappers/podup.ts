@@ -10,6 +10,6 @@ export const unwrapPodup = createUnwrapper({
   hosts: 'traffic.podup.com',
   unwrap: (url) => {
     // Podup forwards to the path alone on https, dropping the query.
-    return readPathTarget(url, mediaPrefixRegex, undefined, '')
+    return readPathTarget(url, mediaPrefixRegex, { suffix: '' })
   },
 })

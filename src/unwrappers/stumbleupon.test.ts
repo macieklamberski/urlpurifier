@@ -107,4 +107,10 @@ describe('unwrapStumbleupon', () => {
 
     expect(unwrapStumbleupon(value)).toBeUndefined()
   })
+
+  it('should read a path full of colons in linear time', () => {
+    const value = new URL(`http://www.stumbleupon.com/su/1qAEqM/${':'.repeat(400_000)}`)
+
+    expect(unwrapStumbleupon(value)).toBeUndefined()
+  })
 })

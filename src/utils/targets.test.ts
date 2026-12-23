@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'bun:test'
-import { decodeBase64, toRawUrl } from 'trousse'
-import type { RepairUrlFn } from '../types.js'
+import { decodeBase64, resolveUrl, toRawUrl } from 'trousse'
+import type { RepairUrlFn, ResolveUrlFn } from '../types.js'
 import {
   decodePathTarget,
+  isHttpTarget,
   readDecodedParamTarget,
   readFragmentParamTarget,
   readParamTarget,
   repairTarget,
   resolvePathTarget,
+  restoreScheme,
 } from './targets.js'
 
 const junkHostTargets = [
@@ -24,16 +26,33 @@ const nonUrlTargets = [
   'com.example.app://open/post',
   '2024/https://example.com/page',
   '05.10.2025:',
+  'P.L.Travers:',
   'D:\\zyfiles\\x\\2000C0JK.txt',
   '.l.WwRzQ--~D',
   'https://example.com@example.net/',
 ]
 
+const numericHostTargets = ['https:/2020/12/post', 'http:80', 'http:3.14', '127.1/post']
+
+const ipAddressTargets = ['http//127.0.0.1/a', 'http:/127.0.0.1/a', 'http://127.0.0.1/a']
+
+const slashedTargets = ['/example.com/post', '%20/example.com/post', '\\http:/example.com/post']
+
 describe('repairTarget', () => {
   it.each(junkHostTargets)('should repair %s behind https', (value) => {
     const expected = 'https://www.example.com/ep.mp3'
 
-    expect(repairTarget(toRawUrl(value))).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(toRawUrl(value))).toBe(expected)
+  })
+
+  it.each(numericHostTargets)('should return undefined for the number in %s', (value) => {
+    expect(repairTarget(toRawUrl(value))).toBeUndefined()
+  })
+
+  it.each(ipAddressTargets)('should keep the address %s spells out', (value) => {
+    const expected = 'http://127.0.0.1/a'
+
+    expect<string | undefined>(repairTarget(toRawUrl(value))).toBe(expected)
   })
 
   it('should throw when repairUrlFn answers with a promise', () => {
@@ -43,38 +62,90 @@ describe('repairTarget', () => {
     }) as unknown as RepairUrlFn
     const value = toRawUrl('https://example.com/post')
     const throwing = () => {
-      return repairTarget(value, undefined, promisingRepairUrlFn)
+      return repairTarget(value, undefined, { repairUrlFn: promisingRepairUrlFn })
     }
 
     expect(throwing).toThrow('repairUrlFn returned a promise')
   })
 
-  it('should read a title written as a dotted host with a colon as a url', () => {
-    const value = toRawUrl('P.L.Travers:')
-    const expected = 'https://p.l.travers/'
+  it('should resolve a target with no scheme once', () => {
+    const markingResolveUrlFn: ResolveUrlFn = (url, baseUrl) => {
+      const resolved = resolveUrl(url, baseUrl)
+
+      if (!resolved) {
+        return
+      }
+
+      return `${resolved}#resolved`
+    }
+    const value = toRawUrl('www.example.com/ep.mp3')
+    const expected = 'https://www.example.com/ep.mp3#resolved'
+
+    expect(repairTarget(value, undefined, { resolveUrlFn: markingResolveUrlFn })).toBe<string>(
+      expected,
+    )
+  })
+
+  it('should read a target with no scheme whose query holds a url as a host', () => {
+    const value = toRawUrl('www.example.com?url=https://example.org/post')
+    const expected = 'https://www.example.com?url=https://example.org/post'
 
     expect(repairTarget(value)).toBe<string>(expected)
+  })
+
+  it('should read an IPv6 target with no scheme as a host', () => {
+    const value = toRawUrl('[2001:db8::1]/post')
+    const expected = 'https://[2001:db8::1]/post'
+
+    expect<string | undefined>(repairTarget(value)).toBe(expected)
   })
 
   it('should resolve a path target against the base', () => {
     const value = toRawUrl('/media/photo.png')
     const expected = 'https://example.com/media/photo.png'
 
-    expect(repairTarget(value, 'https://example.com')).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should resolve a path target whose slash is an escaped character against the base', () => {
+    const value = toRawUrl('&#47;media/photo.png')
+    const expected = 'https://example.com/media/photo.png'
+
+    expect<string | undefined>(repairTarget(value, 'https://example.com')).toBe(expected)
+  })
+
+  it('should give resolveUrlFn the base of a path target on every call', () => {
+    const readerResolveUrlFn: ResolveUrlFn = (url, baseUrl = 'https://reader.example.net') => {
+      return resolveUrl(url, baseUrl)
+    }
+    const value = toRawUrl('/media/photo.png')
+    const options = { resolveUrlFn: readerResolveUrlFn }
+    const expected = 'https://example.com/media/photo.png'
+
+    expect<string | undefined>(repairTarget(value, 'https://example.com', options)).toBe(expected)
+  })
+
+  it('should return undefined for a path target without a base that resolveUrlFn joins', () => {
+    const readerResolveUrlFn: ResolveUrlFn = (url, baseUrl = 'https://reader.example.net') => {
+      return resolveUrl(url, baseUrl)
+    }
+    const value = toRawUrl('/media/photo.png')
+
+    expect(repairTarget(value, undefined, { resolveUrlFn: readerResolveUrlFn })).toBeUndefined()
   })
 
   it('should keep the host of a target written behind a slash beside a base', () => {
     const value = toRawUrl('/https://www.example.org/post')
     const expected = 'https://www.example.org/post'
 
-    expect(repairTarget(value, 'https://example.com')).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value, 'https://example.com')).toBe(expected)
   })
 
   it('should read a target with no scheme as a host beside a base', () => {
     const value = toRawUrl('www.example.org/post')
     const expected = 'https://www.example.org/post'
 
-    expect(repairTarget(value, 'https://example.com')).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value, 'https://example.com')).toBe(expected)
   })
 
   it('should return undefined for a path target without a base', () => {
@@ -87,11 +158,17 @@ describe('repairTarget', () => {
     )
     const expected = 'https://play.example.com/store/apps/details?id=com.example.game&hl=fr'
 
-    expect(repairTarget(value)).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value)).toBe(expected)
   })
 
   it.each(nonUrlTargets)('should return undefined for %s', (value) => {
     expect(repairTarget(toRawUrl(value))).toBeUndefined()
+  })
+})
+
+describe('isHttpTarget', () => {
+  it('should return false for a missing target', () => {
+    expect(isHttpTarget(undefined, {})).toBe(false)
   })
 })
 
@@ -289,7 +366,7 @@ describe('resolvePathTarget', () => {
     const target = 'example.com/post'
     const expected = 'http://example.com/post'
 
-    expect(resolvePathTarget(value, target, 'http')).toBe(expected)
+    expect(restoreScheme(resolvePathTarget(value, target), 'http', {})).toBe(expected)
   })
 
   it('should keep the scheme of a decoded target over the scheme passed', () => {
@@ -297,7 +374,7 @@ describe('resolvePathTarget', () => {
     const target = 'https%3A%2F%2Fexample.com%2Fpost'
     const expected = 'https://example.com/post'
 
-    expect(resolvePathTarget(value, target, 'http')).toBe(expected)
+    expect(restoreScheme(resolvePathTarget(value, target), 'http', {})).toBe(expected)
   })
 
   it('should leave a target without a scheme as written with no scheme passed', () => {
@@ -305,5 +382,32 @@ describe('resolvePathTarget', () => {
     const target = 'example.com/post'
 
     expect(resolvePathTarget(value, target)).toBe(target)
+  })
+})
+
+describe('restoreScheme', () => {
+  it('should give the scheme to a feed target that names no http scheme', () => {
+    const value = 'feed://example.com/rss'
+    const expected = 'http://example.com/rss'
+
+    expect(restoreScheme(value, 'http', {})).toBe(expected)
+  })
+
+  it.each(slashedTargets)('should give the scheme to %s', (value) => {
+    const expected = 'http://example.com/post'
+
+    expect(restoreScheme(value, 'http', {})).toBe(expected)
+  })
+
+  it('should return undefined for a target in another scheme', () => {
+    const value = 'com.example.app://open/post'
+
+    expect(restoreScheme(value, 'http', {})).toBeUndefined()
+  })
+
+  it('should return undefined for a date', () => {
+    const value = '05.10.2025'
+
+    expect(restoreScheme(value, 'http', {})).toBeUndefined()
   })
 })

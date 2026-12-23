@@ -91,7 +91,7 @@ To strip more, see [Choosing tracking params](#choosing-tracking-params).
 Unwraps wrappers, repeatedly since they nest, then strips tracking params. The result is serialized per the URL Standard, and input that can't be parsed comes back unchanged, so the result is always safe to display.
 
 ```typescript
-import { repairUrl } from 'trousse'
+import { repairUrl, resolveUrl } from 'trousse'
 import { defaultTrackingParams, defaultUnwrappers, purifyUrl, unwrapWebArchive } from 'urlpurifier'
 
 purifyUrl(url, {
@@ -111,12 +111,16 @@ purifyUrl(url, {
   maxUnwrapDepth: 12,
   // Repairs each unwrapped target before it is parsed. Defaults to trousse's `repairUrl`.
   repairUrlFn: (url, baseUrl) => repairUrl(url.replace(/^hxxps:/, 'https:'), baseUrl),
+  // Resolves each repaired target. Defaults to trousse's `resolveUrl`.
+  resolveUrlFn: (url, baseUrl) => resolveUrl(url, baseUrl),
 })
 ```
 
 An unwrapped target that isn't a usable URL is ignored, and the wrapper is kept.
 
-`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes one level of HTML entities, reads a feed scheme, fixes a malformed scheme or host and escaped ampersands, and adds a missing scheme. Pass `(url) => url` to turn the repairs off. It never runs on the url you pass in, only on the targets unwrapped from it. `purifyUrl` and `unwrapUrl` don't repair their input: only trousse's url hooks do, repairing, then resolving, then matching, so pass in a url that `repairAndResolveUrl` from `composeUrlHooks` already returned.
+`repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes HTML entities, reads a feed scheme, and fixes a malformed scheme or host and escaped ampersands. Pass `(url) => url` to turn it off. It never runs on the url you pass in, only on the targets unwrapped from it. `purifyUrl` and `unwrapUrl` don't repair their input: only trousse's url hooks do, repairing, then resolving, then matching, so pass in a url that `resolveUrl` from `composeUrlHooks` already returned.
+
+`resolveUrlFn` takes each repaired target and the same `baseUrl`, and returns the resolved url, or `undefined` to drop the target and keep the wrapper. It replaces trousse's `resolveUrl`, so a path target such as an image proxy's `/media/photo.png` joins the wrapper's origin through it. Like `repairUrlFn`, it never runs on the url you pass in.
 
 The earlier names, `cleanUrl` and `CleanUrlOptions`, still work. Both are deprecated, removed in 4.0.0.
 
@@ -130,6 +134,7 @@ Runs one pass of the unwrappers and returns the first target, or `undefined`.
 unwrapUrl(url, {
   unwrappers: defaultUnwrappers, // Unwrappers to try, in order.
   repairUrlFn: repairUrl, // Repairs each unwrapped target, as in purifyUrl.
+  resolveUrlFn: resolveUrl, // Resolves each repaired target, as in purifyUrl.
 })
 ```
 
@@ -139,10 +144,7 @@ An unwrapper list that arrives a second time is indexed by host and cached per a
 
 ### `stripTrackingParams(url, trackingParams?)`
 
-Removes tracking params and returns the serialized URL. Both this and `purifyUrl` apply two rules on top of the list:
-
-- A query with a signature (`sig`, `signature`, `X-Amz-Signature` or `X-Goog-Signature`) stays whole, since dropping anything breaks the signature.
-- `ts` stays on Alibaba DirectMail click URLs, which fail without it.
+Removes tracking params and returns the serialized URL. Both this and `purifyUrl` keep a query with a signature whole, since dropping anything breaks the signature. A signature is a `sig`, `signature`, `X-Amz-Signature` or `X-Goog-Signature`, or an `st` holding 43 base64url characters.
 
 A session id name the list holds is also dropped as a path parameter, as in `/page;jsessionid=<id>`. A wrapper path carrying one, as in `/external-link.jspa;jsessionid=<id>?url=`, is tried again without it, by `purifyUrl` and `unwrapUrl` alike and whatever list is passed, so it still unwraps while a target carrying one keeps it. An entry's `value` is a regex or a function `(value, host) => boolean`, given the percent-decoded value and the hostname without `www.`. An escape in the value that is not UTF-8, such as `%FC`, stays as written. Its `hosts` are exact hostnames or a regex, matched as trousse's `isHostOf` matches them, in any case and in Unicode or Punycode, with a host and its `www.` form matching alike.
 
@@ -150,7 +152,7 @@ A tracking list is compiled on first use and cached per array. To change it, pas
 
 ### `isTrackingParam(name, value, hostname, trackingParams?)`
 
-Answers whether one query pair is tracking, for a caller filtering pairs itself. The name and value arrive percent-decoded, as `purifyUrl` decodes them. The list defaults to `defaultTrackingParams`. It sees one query pair and never the path, so the two rules above don't apply and a `;name=value` path param needs `purifyUrl` or `stripTrackingParams`.
+Answers whether one query pair is tracking, for a caller filtering pairs itself. The name and value arrive percent-decoded, as `purifyUrl` decodes them. The list defaults to `defaultTrackingParams`. It sees one query pair, never the path or the other pairs, so the signature rule above doesn't apply. A `;name=value` path param needs `purifyUrl` or `stripTrackingParams`.
 
 ```typescript
 import { isTrackingParam, knownTrackingParams } from 'urlpurifier'
@@ -243,7 +245,7 @@ const unwrapExample = createUnwrapper({
 })
 ```
 
-The function also gets the options `purifyUrl` passes to every unwrapper, `{ repairUrlFn }`. Pass them on when it calls another unwrapper, so the target that one reads is repaired with the caller's `repairUrlFn` too. An unwrapper that takes only the `URL` still works, and its target is repaired the same way once it returns.
+The function also gets the options `purifyUrl` passes to every unwrapper, `{ repairUrlFn, resolveUrlFn }`. Pass them on when it calls another unwrapper, so the target that one reads goes through the caller's hooks too. An unwrapper that takes only the `URL` still works, and its target is repaired the same way once it returns.
 
 Pass exactly one of `hosts`, `domains`, `subdomains`, `brands` or `anyHost: true`, or `brands` with any of the other three. Each matches as trousse's `isHostOf`, `isHostOrSubdomainOf` or `isSubdomainOf` does. The unwrapper registers its hosts, so `purifyUrl` skips it on every other host. A host given as a regex registers nothing, so its unwrapper runs on every url, as a plain `UrlUnwrapper` function does.
 

@@ -1,7 +1,6 @@
 import {
   archiveExtensions,
   audioExtensions,
-  type ComposedUrlHooks,
   codeExtensions,
   composeUrlHooks,
   decodePercent,
@@ -14,28 +13,36 @@ import {
   isHostname,
   isIpAddress,
   pageExtensions,
-  parseBuiltUrl,
   parseResolvedUrl,
+  parseUrl,
   type RawUrl,
+  type RepairedUrl,
   type ResolvedUrl,
   subtitleExtensions,
-  toBuiltUrl,
   toRawUrl,
   videoExtensions,
 } from 'trousse'
-import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../constants.js'
-import type { PlusReading, RepairUrlFn, TargetDecoder, UrlUnwrapperOptions } from '../types.js'
+import {
+  controlCharactersRegex,
+  encodedSchemePattern,
+  httpSchemeRegex,
+  httpTargetRegex,
+} from '../constants.js'
+import type { PlusReading, TargetDecoder, UrlUnwrapperOptions } from '../types.js'
 import { getFragmentValues, getParamValues } from './params.js'
+
+type UrlScheme = 'https' | 'http'
 
 // What a target without a scheme forwards to: https, http or the link's own. Without a scheme
 // given, `purifyUrl` gives it https.
-export type TargetScheme = 'https' | 'http' | 'inherit'
+export type TargetScheme = UrlScheme | 'inherit'
 
 const encodedSchemeRegex = /^https?(?:%3A|:%2F)/i
 const dottedHostRegex = /[^.]\.[^.]/
-const schemeRegex = /^(?:https?:|[a-z][a-z\d+.-]*:\/\/)/i
 const sitePathRegex = /^\/(?!\/)/
-const hostEndRegex = /[/?#]/
+const ipv4HostRegex = /^[\d.]+$/
+const leadingSlashesRegex = /^\/+/
+const leadingJunkRegex = /^(?:%20|[\s/\\])+/
 
 // A value already decoded once still holds an encoded scheme (`https%3A%2F%2F`, or `https:%2F%2F`
 // with its colon left raw) when the carrier encoded its target twice.
@@ -111,9 +118,8 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
       return
     }
 
-    return parseBuiltUrl(
-      toBuiltUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`),
-    )
+    // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its target decodes.
+    return parseUrl(`${url.origin}${url.pathname.slice(0, pathStart)}${decoded}${search}${hash}`)
   }
 
   const queryStart = url.search.search(encodedTargetRegex)
@@ -133,7 +139,8 @@ export const decodeEncodedTarget = (url: URL): URL | undefined => {
     return
   }
 
-  return parseBuiltUrl(toBuiltUrl(`${url.origin}${url.pathname}${decoded}${hash}`))
+  // biome-ignore lint/plugin/noUrlHookBypass: The caller's hooks already read the link, and only its target decodes.
+  return parseUrl(`${url.origin}${url.pathname}${decoded}${hash}`)
 }
 
 // A redirect whose `Location` has no fragment lands on the link's own, so a target without one
@@ -166,98 +173,141 @@ const fileExtensions = new Set(
   ].filter((extension) => !tldExtensions.includes(extension)),
 )
 
-const defaultUrlHooks = composeUrlHooks()
-const composedUrlHooks = new WeakMap<RepairUrlFn, ComposedUrlHooks>()
+// A repair that carries userinfo or keeps a junk host is no target: not a hostname such as
+// `,ccam.cc`, no dot between two labels, or a file extension.
+const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined => {
+  const parsed = parseResolvedUrl(repaired)
 
-const getUrlHooks = (repairUrlFn: RepairUrlFn | undefined): ComposedUrlHooks => {
-  if (!repairUrlFn) {
-    return defaultUrlHooks
+  if (!repaired || !parsed) {
+    return
   }
 
-  let composed = composedUrlHooks.get(repairUrlFn)
-
-  if (!composed) {
-    composed = composeUrlHooks({ repairUrlFn })
-    composedUrlHooks.set(repairUrlFn, composed)
+  // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
+  if (parsed.username || parsed.password) {
+    return
   }
 
-  return composed
+  const { hostname } = parsed
+
+  if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
+    return
+  }
+
+  if (!isHostname(hostname)) {
+    return
+  }
+
+  if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
+    return
+  }
+
+  return repaired
 }
 
-// The url repair, trousse's `repairUrl` then `resolveUrl`, of a target, retried with `https://`
-// in front when a target whose host is written dotted but with no scheme fails, as
-// `%20www.example.com/ep.mp3` or `www.example.com:/ep.mp3` do. A path target resolves against
-// `baseUrl`, the wrapper's site. `repairUrlFn` replaces trousse's `repairUrl`. A repair that
-// carries userinfo or keeps a junk host is no target: not a hostname such as `,ccam.cc`, no dot
-// between two labels, or a file extension. A title written as a dotted host with a colon, such as
-// `P.L.Travers:`, still reads as one.
+// A number the url parser reads as an IPv4 address the text does not spell out, such as the date
+// `05.10.2025`, read as 5.10.7.233, or the year in `https:/2020/12/post`, read as 0.0.7.228.
+const isNumericHost = (repaired: RepairedUrl, resolved: ResolvedUrl | undefined): boolean => {
+  const hostname = parseResolvedUrl(resolved)?.hostname
+
+  if (!hostname || !ipv4HostRegex.test(hostname)) {
+    return false
+  }
+
+  return !repaired.includes(hostname)
+}
+
+// The url a target names, or undefined when `checkTarget` refuses it. A target with no scheme,
+// such as `www.example.com/ep.mp3`, names a host and takes `scheme`, and a path names a file on
+// `baseUrl`, the wrapper's site. `repairUrlFn` and `resolveUrlFn` replace trousse's own.
 export const repairTarget = (
   target: RawUrl,
   baseUrl?: string,
-  repairUrlFn?: RepairUrlFn,
+  options: UrlUnwrapperOptions = {},
+  scheme?: UrlScheme,
 ): ResolvedUrl | undefined => {
-  const hooks = getUrlHooks(repairUrlFn)
-  const retryBehindHttps = (): ResolvedUrl | undefined => {
-    const host = target.split(hostEndRegex, 1)[0]
+  const hooks = composeUrlHooks(options)
+  // Repaired with no base, `/https://example.com` keeps its host.
+  const repaired = hooks.repairUrl(target)
 
-    if (schemeRegex.test(target) || !dottedHostRegex.test(host)) {
-      return
-    }
-
-    const retried = parseResolvedUrl(hooks.repairAndResolveUrl(`https://${target}`))
-
-    // A target `05.10.2025:` reads as the IPv4 host 5.10.7.233 behind https.
-    if (!retried || isIpAddress(retried.hostname)) {
-      return
-    }
-
-    return hooks.resolveUrl(retried.href)
+  // The repair decodes `&#10;` to a line feed, which the url parser drops on resolving.
+  if (controlCharactersRegex.test(repaired)) {
+    return
   }
-
-  const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined => {
-    const parsed = parseResolvedUrl(repaired)
-
-    if (!repaired || !parsed) {
-      return
-    }
-
-    // A target `https://example.com@example.net/` goes to example.net while reading as example.com.
-    if (parsed.username || parsed.password) {
-      return
-    }
-
-    const { hostname } = parsed
-
-    if (!dottedHostRegex.test(hostname) && !isIpAddress(hostname)) {
-      return
-    }
-
-    if (!isHostname(hostname)) {
-      return
-    }
-
-    if (fileExtensions.has(hostname.slice(hostname.lastIndexOf('.') + 1))) {
-      return
-    }
-
-    return repaired
-  }
-
-  // With no base, trousse's repair gives `//host/path` https, where a base gives it the wrapper's.
-  const repaired = checkTarget(hooks.repairAndResolveUrl(target) ?? retryBehindHttps())
 
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
-  // It goes to the base only when it is no target alone, so `/https://example.com` keeps its host.
-  if (repaired || !baseUrl || !sitePathRegex.test(target)) {
-    return repaired
+  if (sitePathRegex.test(repaired)) {
+    if (!baseUrl) {
+      return
+    }
+
+    return checkTarget(hooks.resolveUrl(target, baseUrl))
   }
 
-  return checkTarget(hooks.repairAndResolveUrl(target, baseUrl))
+  const resolved = hooks.resolveTypedUrl(target, scheme)
+
+  // Behind a complete scheme, as in `http://2130706433/`, the number is a host its author wrote.
+  if (!httpTargetRegex.test(target.trim()) && isNumericHost(repaired, resolved)) {
+    return
+  }
+
+  return checkTarget(resolved)
+}
+
+// Whether the repair finds an http scheme on `target`, for a module that tells a url from a path.
+// A target opening on `//` names none, though the repair gives it one.
+export const hasHttpScheme = (target: string, options: UrlUnwrapperOptions): boolean => {
+  if (target.startsWith('//')) {
+    return false
+  }
+
+  return httpSchemeRegex.test(composeUrlHooks(options).repairUrl(toRawUrl(target)))
+}
+
+// A target that names no http scheme, given `scheme` once repaired, or undefined when it names no
+// url. One with a scheme stays as written. The target names a host, so slashes and
+// spaces before it, as in `//example.com/ep.mp3`, are extra.
+export const restoreScheme = (
+  target: string,
+  scheme: UrlScheme,
+  options: UrlUnwrapperOptions,
+): string | undefined => {
+  if (httpSchemeRegex.test(target)) {
+    return target
+  }
+
+  const named = target.replace(leadingJunkRegex, '')
+
+  return repairTarget(toRawUrl(named), undefined, options, scheme)
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {
   index?: number // The value of a repeated param to read, such as -1 for the last
   plus?: PlusReading
+}
+
+// Whether the url repair, `repairTarget` with the caller's hooks, turns `target` into an http url,
+// which a module on any host needs to tell its carrier from another site's param.
+export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOptions): boolean => {
+  if (!target) {
+    return false
+  }
+
+  return repairTarget(toRawUrl(target), undefined, options) !== undefined
+}
+
+// A param value decoded by `decodeEncodedScheme`, kept when the url repair turns it into an http
+// url.
+export const checkParamTarget = (
+  value: string,
+  options: UrlUnwrapperOptions,
+): string | undefined => {
+  const target = decodeEncodedScheme(value)
+
+  if (!isHttpTarget(target, options)) {
+    return
+  }
+
+  return target
 }
 
 const toParamTarget = (values: Array<string>, options: ParamTargetOptions): string | undefined => {
@@ -267,13 +317,7 @@ const toParamTarget = (values: Array<string>, options: ParamTargetOptions): stri
     return
   }
 
-  const target = decodeEncodedScheme(value)
-
-  if (!repairTarget(toRawUrl(target), undefined, options.repairUrlFn)) {
-    return
-  }
-
-  return target
+  return checkParamTarget(value, options)
 }
 
 // The target a carrier param holds, read as `getParamValues` reads it and decoded once more when
@@ -299,16 +343,6 @@ export const readFragmentParamTarget = (
   return toParamTarget(getFragmentValues(url, name, options.plus), options)
 }
 
-// Whether the url repair, `repairTarget` with the caller's `repairUrlFn`, turns `target` into an
-// http url, which a module on any host needs to tell its carrier from another site's param.
-export const isHttpTarget = (target: string | undefined, options: UrlUnwrapperOptions): boolean => {
-  if (!target) {
-    return false
-  }
-
-  return repairTarget(toRawUrl(target), undefined, options.repairUrlFn) !== undefined
-}
-
 // The target a carrier param holds encoded, such as in base64: the first value, or the one at
 // `index`, decoded by `decode`, and decoded once more when it still holds an encoded scheme. The
 // value is read as `getParamValues` reads it with a `+` kept, so a raw `+` of the base64 alphabet
@@ -332,13 +366,7 @@ export const readDecodedParamTarget = (
     return
   }
 
-  const target = decodeEncodedScheme(decoded)
-
-  if (!repairTarget(toRawUrl(target), undefined, options.repairUrlFn)) {
-    return
-  }
-
-  return target
+  return checkParamTarget(decoded, options)
 }
 
 const lastSchemeRegex = new RegExp(`^.*${encodedSchemePattern}.`, 'i')
@@ -363,45 +391,34 @@ export const readPathSource = (path: string, regex: RegExp): string | undefined 
   return `${source}${path.slice(head.length)}`
 }
 
-const leadingSlashesRegex = /^\/+/
-// An archived scheme never has a dot, so `www.example.com:80/` reads as a host with a port.
-const archivedSchemeRegex = /^[a-z][a-z\d+-]*:/i
 const ampHttpsPathRegex = /^\/amp\/s\/(?<target>.+)$/i
 const ampHttpPathRegex = /^\/amp\/(?!s\/)(?<target>.+)$/i
 
 // A target written in the url's path, as a module's own regex captures it, decoded by
 // `decodePathTarget`. A raw target takes the url's own query, since its query lands there. An
 // encoded target holds its own query and ends where its encoding ends, so the url's query is the
-// wrapper's. A target without an http scheme takes `scheme` when given, `inherit` being the
-// link's own, and otherwise gets https from `purifyUrl`, which cannot repair a host behind junk
-// such as `%20`. A service that drops the url's query on forwarding passes an empty `suffix`. The
-// link's fragment is the factory's, per `createUnwrapper`.
-export const resolvePathTarget = (
-  url: URL,
-  target: string,
-  scheme?: TargetScheme,
-  suffix = url.search,
-): string => {
+// wrapper's. A target without an http scheme gets https from `purifyUrl`, unless the module passes
+// it through `restoreScheme`. A service that drops the url's query on forwarding passes an empty
+// `suffix`. The link's fragment is the factory's, per `createUnwrapper`.
+export const resolvePathTarget = (url: URL, target: string, suffix = url.search): string => {
   const decoded = decodePathTarget(target)
-  const resolved = isEncodedPathTarget(target) ? decoded : `${decoded}${suffix}`
 
-  if (!scheme || httpSchemeRegex.test(resolved)) {
-    return resolved
-  }
-
-  const protocol = scheme === 'inherit' ? url.protocol : `${scheme}:`
-
-  return `${protocol}//${resolved}`
+  return isEncodedPathTarget(target) ? decoded : `${decoded}${suffix}`
 }
 
-// The target that follows a prefix at the start of the path, read by `resolvePathTarget`. Podcast
+type PathTargetOptions = UrlUnwrapperOptions & {
+  scheme?: TargetScheme
+  suffix?: string
+}
+
+// The target that follows a prefix at the start of the path, read by `resolvePathTarget`, given
+// `scheme` by `restoreScheme` when it has none, `inherit` being the link's own. Podcast
 // analytics prefixes mostly drop the target's scheme and forward to https. A prefix that forwards
 // with the link's own scheme passes `inherit`, and one that forwards to http passes `http`.
 export const readPathTarget = (
   url: URL,
   prefix: RegExp,
-  scheme?: TargetScheme,
-  suffix = url.search,
+  options: PathTargetOptions = {},
 ): string | undefined => {
   const match = prefix.exec(url.pathname)
 
@@ -416,28 +433,31 @@ export const readPathTarget = (
     return
   }
 
-  return resolvePathTarget(url, target, scheme, suffix)
-}
+  const resolved = resolvePathTarget(url, target, options.suffix)
 
-// A target a Wayback-style replay archived with no scheme, which the replay forwards to its http
-// snapshot.
-export const addArchivedScheme = (target: string): string => {
-  if (archivedSchemeRegex.test(target)) {
-    return target
+  if (!options.scheme) {
+    return resolved
   }
 
-  return `http://${target}`
+  const linkScheme = url.protocol === 'http:' ? 'http' : 'https'
+  const scheme = options.scheme === 'inherit' ? linkScheme : options.scheme
+
+  return restoreScheme(resolved, scheme, options)
 }
 
-// A snapshot's target, as a replay module's own regex captures it, read by `resolvePathTarget`
-// and given http by `addArchivedScheme` when it has no scheme.
-export const resolveArchivedTarget = (url: URL, target: string): string => {
-  return addArchivedScheme(resolvePathTarget(url, target))
+// A snapshot's target, as a replay module's own regex captures it, read by `resolvePathTarget`. A
+// Wayback-style replay forwards a target archived with no scheme to its http snapshot.
+export const resolveArchivedTarget = (
+  url: URL,
+  target: string,
+  options: UrlUnwrapperOptions,
+): string | undefined => {
+  return restoreScheme(resolvePathTarget(url, target), 'http', options)
 }
 
 // The target of an AMP viewer path, /amp/s/<host>/<path> for https or /amp/<host>/<path> for
 // http, which Google and Yahoo! JAPAN both serve.
-export const readAmpViewerTarget = (url: URL): string | undefined => {
+export const readAmpViewerTarget = (url: URL, options: UrlUnwrapperOptions): string | undefined => {
   const httpsMatch = ampHttpsPathRegex.exec(url.pathname)
   const match = httpsMatch ?? ampHttpPathRegex.exec(url.pathname)
 
@@ -448,5 +468,5 @@ export const readAmpViewerTarget = (url: URL): string | undefined => {
   // The target's own query can be percent-encoded into the path, as in `%3famp` or `%3Fusqp%3D`.
   const path = decodePercent(match.groups.target)
 
-  return resolvePathTarget(url, path, httpsMatch ? 'https' : 'http')
+  return restoreScheme(resolvePathTarget(url, path), httpsMatch ? 'https' : 'http', options)
 }

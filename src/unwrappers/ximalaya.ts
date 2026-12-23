@@ -10,6 +10,7 @@ const hosts = 'jt.ximalaya.com'
 const extractTarget = createQueryUnwrapper({
   hosts,
   params: ['jt'],
+  ignoreLinkFragment: true,
 })
 
 // Ximalaya download measurement prefix (jt.ximalaya.com//<file>?album_id=<id>&jt=<target>).
@@ -29,8 +30,9 @@ export const unwrapXimalaya = createUnwrapper({
 
     // The prefix forwards only to Ximalaya's own audio hosts and answers 200 with no redirect for
     // any other target.
-    const repaired = repairTarget(toRawUrl(target), undefined, options.repairUrlFn)
-    const targetHost = parseResolvedUrl(repaired)?.hostname
+    const targetHost = parseResolvedUrl(
+      repairTarget(toRawUrl(target), undefined, options),
+    )?.hostname
 
     if (targetHost && targetHostRegex.test(targetHost)) {
       return target

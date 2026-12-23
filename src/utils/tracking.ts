@@ -8,6 +8,7 @@ import {
   stripWww,
 } from 'trousse'
 import { sessionIdParams } from '../tracking/session.js'
+import { signatureParams } from '../tracking/signature.js'
 import type { TrackingEntry, TrackingParam } from '../types.js'
 import { normalizeHost } from './hosts.js'
 
@@ -28,23 +29,11 @@ export type PairHost = {
 
 type QueryPair = [name: string, value: string]
 
-// A signature covers the rest of the query, so dropping any param from it makes the server reject
-// the url, as a CDN answers 401 to a signed file url without its `ts`. Matched in any case but
-// never trimmed: a server reads ` sig` as a name of its own.
-const signatureParams = [
-  'sig', // Generic CDN and redirect signature
-  'signature', // CloudFront, AWS Signature Version 2
-  'x-amz-signature', // AWS Signature Version 4 presigned url
-  'x-goog-signature', // Google Cloud Storage V4 signed url
-]
-
 const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
 
 const sessionLiterals = sessionIdParams.filter(isString).map((param) => param.toLowerCase())
 
 const trackingMatcherCache = new WeakMap<ReadonlyArray<TrackingParam>, TrackingMatcher>()
-
-const alibabaDirectMailHosts = getWwwPair('dm-cn.aliyuncs.com')
 
 export const getTrackingMatcher = (params: ReadonlyArray<TrackingParam>): TrackingMatcher => {
   let cached = trackingMatcherCache.get(params)
@@ -92,10 +81,11 @@ const matchesPattern = (text: string, pattern: RegExp): boolean => {
 }
 
 // An entry's hosts list carries each host's `www.` form, built once with the matcher. A host
-// pattern is also tested on the host without `www.`.
+// pattern is also tested on the host without `www.`, and it alone reads a host that does not parse,
+// so one that excludes a few hosts still matches an empty host.
 const isPairHostOf = (pairHost: PairHost, hosts: RegExp | ReadonlyArray<string>): boolean => {
   if (!pairHost.url) {
-    return false
+    return hosts instanceof RegExp && matchesPattern(pairHost.host, hosts)
   }
 
   let isMatch = pairHost.hostMatches.get(hosts)
@@ -157,20 +147,12 @@ const readQueryPair = (pair: string): QueryPair | undefined => {
   return [decodeFormPart(name), decodeFormPart(value)]
 }
 
-const isSignaturePair = (pair: QueryPair): boolean => {
-  return isAnyOf(pair[0], signatureParams, (value) => value.toLowerCase())
-}
-
 // The query's pairs as written, split as getQueryPairs splits them: one leading `?` after the url's
 // own is dropped, so `page??utm_source=` reads `utm_source` as its first name.
-const getRawQueryPairs = (url: URL): Array<string> => {
+export const getRawQueryPairs = (url: URL): Array<string> => {
   const query = url.search.slice(1)
 
   return (query.startsWith('?') ? query.slice(1) : query).split('&')
-}
-
-const hasSignatureParam = (url: URL): boolean => {
-  return getQueryPairs(url).some(isSignaturePair)
 }
 
 // Takes the lowercased name and the decoded value.
@@ -189,6 +171,16 @@ export const isTrackedPair = (
   }
 
   return matcher.entries.some((entry) => matchesEntry(entry, name, value, pairHost))
+}
+
+// Names match in any case but are never trimmed: a server reads ` sig` as a name of its own.
+const hasSignatureParam = (url: URL): boolean => {
+  const matcher = getTrackingMatcher(signatureParams)
+  const pairHost = getPairHost(url)
+
+  return getQueryPairs(url).some(([name, value]) => {
+    return isTrackedPair(matcher, name.toLowerCase(), value, pairHost)
+  })
 }
 
 // Java servlet containers write the session id into the path, `/page;jsessionid=<id>`. Other
@@ -246,10 +238,6 @@ export const deleteTrackingParams = (
 
   const pairHost = getPairHost(url)
 
-  // Alibaba DirectMail click urls answer 400 without their `ts` and do not check their `sign`.
-  const keepsTs =
-    isAnyOf(url.pathname, '/trace/v1/report') && isPairHostOf(pairHost, alibabaDirectMailHosts)
-
   // Kept pairs stay byte-for-byte: re-serializing through URLSearchParams turns
   // `%20` into `+`, `flag` into `flag=` and escapes `;`, which servers can read differently.
   const keptPairs = pairs.filter((_pair, index) => {
@@ -263,10 +251,6 @@ export const deleteTrackingParams = (
 
     const [key, value] = entry
     const name = key.toLowerCase()
-
-    if (keepsTs && name === 'ts') {
-      return true
-    }
 
     return !isTrackedPair(matcher, name, value, pairHost)
   })

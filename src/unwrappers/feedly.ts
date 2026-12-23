@@ -26,7 +26,7 @@ export const unwrapFeedly = createUnwrapper({
     // An encoded feed holds its own query and fragment, so the link's are Feedly's own. A raw feed
     // takes both.
     if (pathMatch?.groups) {
-      return resolvePathTarget(url, pathMatch.groups.target, undefined, `${url.search}${url.hash}`)
+      return resolvePathTarget(url, pathMatch.groups.target, `${url.search}${url.hash}`)
     }
 
     if (!isAnyOf(url.pathname, fragmentPaths)) {

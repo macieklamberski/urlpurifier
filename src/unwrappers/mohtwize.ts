@@ -1,7 +1,6 @@
 import { isAnyOf } from 'trousse'
-import { httpSchemeRegex } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { decodeEncodedScheme } from '../utils/targets.js'
+import { decodeEncodedScheme, restoreScheme } from '../utils/targets.js'
 
 const carrierPrefixRegex = /^\?fileURL=\//i
 
@@ -10,7 +9,7 @@ const carrierPrefixRegex = /^\?fileURL=\//i
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapMohtwize = createUnwrapper({
   hosts: 'stats.mohtwize.net',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/redirect.mp3')) {
       return
     }
@@ -29,10 +28,6 @@ export const unwrapMohtwize = createUnwrapper({
       return
     }
 
-    if (httpSchemeRegex.test(target)) {
-      return target
-    }
-
-    return `https://${target}`
+    return restoreScheme(target, 'https', options)
   },
 })

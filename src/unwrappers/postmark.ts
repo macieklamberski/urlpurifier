@@ -1,5 +1,6 @@
 import { decodePercent } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
+import { restoreScheme } from '../utils/targets.js'
 
 const postmarkPathRegex = /^\/[23][mt]?(?<secure>s?)\/(?<target>[^/]+)\//i
 
@@ -9,15 +10,17 @@ const postmarkPathRegex = /^\/[23][mt]?(?<secure>s?)\/(?<target>[^/]+)\//i
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapPostmark = createUnwrapper({
   hosts: ['click.pstmrk.it', 'track.pstmrk.it'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = postmarkPathRegex.exec(url.pathname)
 
     if (!match?.groups) {
       return
     }
 
-    const target = `${match.groups.secure ? 'https' : 'http'}://${decodePercent(match.groups.target)}`
-
-    return target
+    return restoreScheme(
+      decodePercent(match.groups.target),
+      match.groups.secure ? 'https' : 'http',
+      options,
+    )
   },
 })

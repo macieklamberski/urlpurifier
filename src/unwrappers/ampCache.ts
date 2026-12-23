@@ -1,6 +1,7 @@
 import { filterQuery, isAnyOf, startsWithAnyOf } from 'trousse'
 import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
+import { restoreScheme } from '../utils/targets.js'
 
 const pathRegex = /^\/[cv]\/(?<secure>s\/)?(?<target>.+)$/i
 
@@ -8,7 +9,7 @@ const viewerParams = ['amp_gsa', 'amp_js_v', 'usqp']
 
 const domains = 'cdn.ampproject.org'
 
-const readTarget: UrlUnwrapper = (url) => {
+const readTarget: UrlUnwrapper = (url, options = {}) => {
   const match = pathRegex.exec(url.pathname)
 
   if (!match?.groups) {
@@ -16,10 +17,9 @@ const readTarget: UrlUnwrapper = (url) => {
   }
 
   const { secure, target } = match.groups
-  const scheme = secure ? 'https' : 'http'
   const search = filterQuery(url, (name) => !isAnyOf(name, viewerParams))
 
-  return `${scheme}://${target}${search}`
+  return restoreScheme(`${target}${search}`, secure ? 'https' : 'http', options)
 }
 
 const extractDocument = createUnwrapper({

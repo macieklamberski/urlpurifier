@@ -1,5 +1,5 @@
 import { createUnwrapper } from '../utils/factories.js'
-import { resolvePathTarget } from '../utils/targets.js'
+import { resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 // Some links put `n/<base64url link text>/` between the token and the target.
 const pathRegex = /^\/r\/[\w-]+\/(?:n\/[\w-]+\/)?(?<target>.+)$/i
@@ -9,7 +9,7 @@ const pathRegex = /^\/r\/[\w-]+\/(?:n\/[\w-]+\/)?(?<target>.+)$/i
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapCloze = createUnwrapper({
   hosts: 'circulate.it',
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = pathRegex.exec(url.pathname)
 
     if (!match?.groups?.target) {
@@ -17,6 +17,6 @@ export const unwrapCloze = createUnwrapper({
     }
 
     // Cloze keeps the scheme server-side, and an https site redirects from http.
-    return resolvePathTarget(url, match.groups.target, 'http')
+    return restoreScheme(resolvePathTarget(url, match.groups.target), 'http', options)
   },
 })

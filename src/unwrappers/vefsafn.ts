@@ -16,7 +16,7 @@ const currentHosts = ['vefsafn.is']
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapVefsafn = createUnwrapper({
   hosts: ['wayback.vefsafn.is', ...currentHosts],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     let match: RegExpExecArray | null = null
 
     if (isFoldedHostOf(url, 'wayback.vefsafn.is')) {
@@ -31,6 +31,6 @@ export const unwrapVefsafn = createUnwrapper({
       return
     }
 
-    return resolveArchivedTarget(url, match.groups.target)
+    return resolveArchivedTarget(url, match.groups.target, options)
   },
 })

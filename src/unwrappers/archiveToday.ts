@@ -1,5 +1,5 @@
 import { createUnwrapper } from '../utils/factories.js'
-import { addArchivedScheme, appendLinkFragment, resolvePathTarget } from '../utils/targets.js'
+import { appendLinkFragment, resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 const pathRegex = /^\/(?:\d{14}|\d{4}\.\d{2}\.\d{2}-\d{6}|o\/[^/]+|newest)\/(?<target>.+)$/i
 const escapedQueryRegex = /%3F/i
@@ -19,7 +19,7 @@ export const unwrapArchiveToday = createUnwrapper({
     'archive.li',
   ],
   ignoreLinkFragment: true, // archive.today's own `#selection-` highlight points into the snapshot
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = pathRegex.exec(url.pathname)
 
     if (!match?.groups) {
@@ -33,7 +33,11 @@ export const unwrapArchiveToday = createUnwrapper({
     )
 
     // An older /o/ link carries an http target with no scheme at all.
-    const unwrapped = addArchivedScheme(target)
+    const unwrapped = restoreScheme(target, 'http', options)
+
+    if (!unwrapped) {
+      return
+    }
 
     return selectionHashRegex.test(url.hash) ? unwrapped : appendLinkFragment(url, unwrapped)
   },
