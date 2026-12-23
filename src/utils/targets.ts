@@ -264,9 +264,9 @@ export const repairTarget = (
   return checkTarget(hooks.resolveUrl(target, baseUrl))
 }
 
-// The url a target copied from a link as written names. The link was repaired before `purifyUrl` got
-// it, and a second default repair decodes `&lt;` in it to `<`. A copy that is no target as written, such
-// as a host with no scheme, goes through `repairTarget`.
+// The url a target copied from a link as written names. The link was repaired before `purifyUrl`
+// got it, and a second default repair decodes `&lt;` in it to `<`. A copy that is no target as
+// written, such as a host with no scheme, goes through `repairTarget`.
 export const resolveVerbatimTarget = (
   target: string,
   baseUrl?: string,

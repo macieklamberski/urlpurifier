@@ -32,8 +32,8 @@ import {
 } from './utils/tracking.js'
 
 // Drops a target that holds a control character, then repairs a scheme such as
-// `http:// https://host` and a host such as `example.com)` through `repairTarget`. One
-// copied from `url` as written takes only the caller's repair, through `resolveVerbatimTarget`.
+// `http:// https://host` and a host such as `example.com)` through `repairTarget`. With
+// no `repairUrlFn`, one copied from `url` as written goes through `resolveVerbatimTarget`.
 const cleanTarget = (
   target: string | undefined,
   url: URL,
