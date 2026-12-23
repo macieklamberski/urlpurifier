@@ -1,5 +1,43 @@
 import { describe, expect, it } from 'bun:test'
+import type { RepairUrlFn } from 'trousse'
+import { purifyUrl } from '../clean.js'
 import { unwrapGenericCarrier } from './genericCarrier.js'
+
+const damagedTargets = [
+  'http//example.org/post',
+  'http:/example.org/post',
+  'http.//example.org/post',
+  '%20http://example.org/post',
+  'http3A2F2Fexample.org/post',
+]
+
+// No scheme of its own, so a repair that puts one in front makes no url of it.
+const schemelessTargets = [
+  '/local/page',
+  '//example.org/post',
+  '///example.org/post',
+  '%26%2347%3B%26%2347%3Bexample.org/post',
+  '//192.0.2.1/post//2',
+  'example.org/post',
+  'example.org//post',
+  'example.org:8080/post',
+  'localhost:8080/post',
+  'archive',
+  'My%20first%20post',
+  'News:%20a%20title',
+  '05.10.2025',
+]
+
+const httpSchemeRegex = /^https?:/
+const leadingSlashesRegex = /^\/+/
+
+const addSchemeFn: RepairUrlFn = (url) => {
+  if (httpSchemeRegex.test(url)) {
+    return url
+  }
+
+  return `https://${url.replace(leadingSlashesRegex, '')}`
+}
 
 describe('unwrapGenericCarrier', () => {
   describe('url carrier', () => {
@@ -239,6 +277,56 @@ describe('unwrapGenericCarrier', () => {
     })
   })
 
+  describe('target with a damaged scheme', () => {
+    it.each(damagedTargets)('should extract %s', (target) => {
+      const value = `https://www.example.com/go?url=${target}`
+      const expected = 'http://example.org/post'
+
+      expect(purifyUrl(value, { unwrappers: [unwrapGenericCarrier] })).toBe(expected)
+    })
+
+    it('should extract a target only the repairUrlFn of the caller repairs', () => {
+      const repairUrlFn: RepairUrlFn = (url) => {
+        return url.replace('hxxps:', 'https:')
+      }
+      const value = 'https://www.example.com/go?url=hxxps://example.org/post'
+      const expected = 'https://example.org/post'
+
+      expect(purifyUrl(value, { unwrappers: [unwrapGenericCarrier], repairUrlFn })).toBe(expected)
+    })
+
+    it('should read a raw target with a query of its own to the end', () => {
+      const value = new URL('https://www.example.com/go?url=http//example.org/feed?page=1&tag=a+b')
+      const expected = 'http//example.org/feed?page=1&tag=a+b'
+
+      expect(unwrapGenericCarrier(value)).toBe(expected)
+    })
+
+    it('should skip a scheme with no host for a later carrier', () => {
+      const value = new URL('https://www.example.com/go?url=http:/&go=https://example.org/post')
+      const expected = 'https://example.org/post'
+
+      expect(unwrapGenericCarrier(value)).toBe(expected)
+    })
+  })
+
+  describe('target without a scheme', () => {
+    it.each(schemelessTargets)('should return undefined for %s', (target) => {
+      const value = new URL(`https://www.example.com/go?url=${target}`)
+
+      expect(unwrapGenericCarrier(value)).toBeUndefined()
+    })
+
+    it.each(schemelessTargets)(
+      'should return undefined for %s when a repair adds a scheme',
+      (target) => {
+        const value = new URL(`https://www.example.com/go?url=${target}`)
+
+        expect(unwrapGenericCarrier(value, { repairUrlFn: addSchemeFn })).toBeUndefined()
+      },
+    )
+  })
+
   it('should skip a carrier without an http target for a later one', () => {
     const value = new URL(
       'https://www.example.com/feed?url=www.example.com&feedurl=https://www.example.org/feed',
@@ -309,6 +397,12 @@ describe('unwrapGenericCarrier', () => {
     const value = new URL(
       'https://www.example.com/apiv2/feed?userurl=https%3A%2F%2Fsocial.example.org%2Fusers%2Fweather',
     )
+
+    expect(unwrapGenericCarrier(value)).toBeUndefined()
+  })
+
+  it('should scan a long run of punctuation in linear time', () => {
+    const value = new URL(`https://www.example.com/go?url=http${'.'.repeat(100000)}`)
 
     expect(unwrapGenericCarrier(value)).toBeUndefined()
   })
