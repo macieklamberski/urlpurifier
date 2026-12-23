@@ -571,6 +571,25 @@ describe('unwrapUrl', () => {
     expect(unwrapUrl(value, [exampleUnwrapper])).toBeUndefined()
   })
 
+  it('should return undefined for a target with no scheme and a control character', () => {
+    const value = 'https://redirect.example.com/?target=%2F%2Fexample.com%2Fa%0D%0Ab'
+
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBeUndefined()
+  })
+
+  it('should return undefined for a target whose repair decodes a line feed entity', () => {
+    const value =
+      'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2Fuploads%26%2310%3B2011%2Fphoto.jpg'
+
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBeUndefined()
+  })
+
+  it('should return undefined for a path target whose repair decodes a line feed entity', () => {
+    const value = 'https://redirect.example.com/?fallback=%2Fuploads%26%2310%3B2011%2Fphoto.jpg'
+
+    expect(unwrapUrl(value, [handWrittenFallbackUnwrapper])).toBeUndefined()
+  })
+
   it('should keep a legacy-charset escape in the target as written', () => {
     const value = 'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2F%A4%A2'
 
@@ -1772,6 +1791,20 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     const expected = 'https://www.google.com/url?q=https://example.com/post'
 
     expect(purifyUrl(value, { unwrappers: [unwrapGoogle], repairUrlFn: () => '' })).toBe(expected)
+  })
+
+  it('should trim a trailing line feed the custom repairUrlFn leaves', () => {
+    const identityRepairUrlFn: RepairUrlFn = (url) => {
+      return url
+    }
+    const value = 'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2Fpost%0A'
+    const expected = 'https://example.com/post'
+    const options = {
+      unwrappers: [exampleUnwrapper],
+      repairUrlFn: identityRepairUrlFn,
+    }
+
+    expect(purifyUrl(value, options)).toBe(expected)
   })
 
   it('should let a throwing repairUrlFn reach the caller', () => {

@@ -229,6 +229,11 @@ export const repairTarget = (
   // Repaired with no base, `/https://example.com` keeps its host.
   const repaired = hooks.repairUrl(target)
 
+  // The repair decodes `&#10;` to a line feed, which the url parser drops on resolving.
+  if (repaired && controlCharactersRegex.test(repaired.trim())) {
+    return
+  }
+
   // A path target, as an image optimizer's `/media/photo.png`, names a file on the wrapper's site.
   if (sitePathRegex.test(repaired)) {
     if (!baseUrl) {
