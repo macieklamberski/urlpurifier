@@ -2,8 +2,8 @@ import { decodeBase64Url } from 'trousse'
 import { base64UrlCharPattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 
-const pathRegex = new RegExp(
-  `^(?:/[^/]+)*/RU=(?<encoded>${base64UrlCharPattern}+)(?:/R[A-Z]=[^/]*)*(?:;.*)?$`,
+const targetRegex = new RegExp(
+  `^/RU=(?<encoded>${base64UrlCharPattern}+)(?:/R[A-Z]=[^/]*)*(?:;.*)?$`,
   'i',
 )
 
@@ -12,7 +12,9 @@ const pathRegex = new RegExp(
 export const unwrapYahooJapan = createUnwrapper({
   hosts: 'rdsig.yahoo.co.jp',
   unwrap: (url) => {
-    const match = pathRegex.exec(url.pathname)
+    // Read from the last `/RU=`, since trying each one rereads the rest of the path.
+    const start = url.pathname.toLowerCase().lastIndexOf('/ru=')
+    const match = targetRegex.exec(url.pathname.slice(start))
 
     if (!match?.groups?.encoded) {
       return

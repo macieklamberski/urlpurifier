@@ -2,8 +2,9 @@ import { decodeBase64Url } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
 
 // A service that rewrites the link's query, such as govdelivery adding its own, escapes the `;` and
-// `!` that close the mangled url as `%3B` and `%21`.
-const v3PathRegex = /^\/v3\/__(?<encoded>.+)__(?:;|%3B)(?<replacements>[^!%]*)(?:!|%21)/i
+// `!` that close the mangled url as `%3B` and `%21`. The replacements stop at the next `__;`, or a
+// path full of them is reread to its end from each one, which takes quadratic time.
+const v3PathRegex = /^\/v3\/__(?<encoded>.+)__(?:;|%3B)(?<replacements>(?:(?!__;)[^!%])*)(?:!|%21)/i
 const escapedMarkerRegex = /%2A/gi
 
 const v3Hosts = ['urldefense.com', 'urldefense.proofpoint.com', 'urldefense.us']
@@ -29,29 +30,25 @@ const decodeReplacements = (mangled: string, replacementBase64: string): string 
   }
 
   const replacementChars = Array.from(replacement)
-  const urlChars = Array.from(mangled)
   const result: Array<string> = []
   const markerRegex = /(?<!\*)\*(?!\*)|\*{2}[A-Za-z0-9\-_]/g
 
   let lastIndex = 0
+  let replacementIndex = 0
   let savedBytes = 0
   let match: RegExpExecArray | null
 
   match = markerRegex.exec(mangled)
   while (match !== null) {
-    const startChar = positionInChars(mangled, match.index)
-    const endChar = positionInChars(mangled, match.index + match[0].length)
-
-    for (let charIndex = lastIndex; charIndex < startChar; charIndex += 1) {
-      result.push(urlChars[charIndex])
-    }
+    result.push(mangled.slice(lastIndex, match.index))
 
     if (match[0] === '*') {
-      const next = replacementChars.shift()
+      const next = replacementChars[replacementIndex]
       if (next === undefined) {
         return
       }
       result.push(next)
+      replacementIndex += 1
     } else {
       let bytesToReplace = runLengthAlphabet.indexOf(match[0][2]) + 2
       if (savedBytes !== 0) {
@@ -61,15 +58,16 @@ const decodeReplacements = (mangled: string, replacementBase64: string): string 
 
       let bytesConsumed = 0
       while (bytesConsumed < bytesToReplace) {
-        const next = replacementChars.shift()
+        const next = replacementChars[replacementIndex]
         if (next === undefined) {
           return
         }
         result.push(next)
+        replacementIndex += 1
         bytesConsumed += getUtf8ByteLength(next)
 
-        if (replacementChars.length > 0) {
-          const peekSize = getUtf8ByteLength(replacementChars[0])
+        if (replacementIndex < replacementChars.length) {
+          const peekSize = getUtf8ByteLength(replacementChars[replacementIndex])
           if (peekSize > bytesToReplace - bytesConsumed) {
             savedBytes = bytesToReplace - bytesConsumed
             bytesConsumed += savedBytes
@@ -78,30 +76,13 @@ const decodeReplacements = (mangled: string, replacementBase64: string): string 
       }
     }
 
-    lastIndex = endChar
+    lastIndex = match.index + match[0].length
     match = markerRegex.exec(mangled)
   }
 
-  for (let charIndex = lastIndex; charIndex < urlChars.length; charIndex += 1) {
-    result.push(urlChars[charIndex])
-  }
+  result.push(mangled.slice(lastIndex))
 
   return result.join('')
-}
-
-// Convert a byte/code-unit offset from the source string into an index into
-// the array-of-code-points view. Mangled v3 segments are ASCII-only at the
-// `*` markers, so this is effectively the identity but keeps the algorithm
-// safe for any embedded multi-byte literals in the URL itself.
-const positionInChars = (source: string, codeUnitIndex: number): number => {
-  let charIndex = 0
-  let unit = 0
-  while (unit < codeUnitIndex && unit < source.length) {
-    const codePoint = source.codePointAt(unit)
-    unit += codePoint !== undefined && codePoint > 0xffff ? 2 : 1
-    charIndex += 1
-  }
-  return charIndex
 }
 
 // Proofpoint URLDefense v3 (urldefense.com/v3/__<mangled>__;<b64>!!<sig>$).

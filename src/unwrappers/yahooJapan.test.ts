@@ -121,4 +121,12 @@ describe('unwrapYahooJapan', () => {
 
     expect(unwrapYahooJapan(value)).toBe(expected)
   })
+
+  // JavaScriptCore stops a regex after a set number of steps, so one slow link ends early.
+  it('should read paths full of RU segments in linear time', () => {
+    const value = new URL(`https://rdsig.yahoo.co.jp${'/RU=aa'.repeat(15_000)}/extra`)
+    const targets = Array.from({ length: 20 }, () => unwrapYahooJapan(value))
+
+    expect(targets.some(Boolean)).toBe(false)
+  })
 })

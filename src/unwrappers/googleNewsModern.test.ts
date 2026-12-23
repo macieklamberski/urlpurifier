@@ -147,4 +147,30 @@ describe('unwrapGoogleNewsModern', () => {
 
     expect(unwrapGoogleNewsModern(value)).toBe(expected)
   })
+
+  it('should pass over a url whose framing never ends to the framed one', () => {
+    const payload =
+      '\x08\x13"\x1ahttps://example.com/draft\xd2\x02https://example.com/article\xd2\x01'
+    const id = Buffer.from(payload, 'latin1').toString('base64url')
+    const value = new URL(`https://news.google.com/articles/${id}`)
+    const expected = 'https://example.com/article'
+
+    expect(unwrapGoogleNewsModern(value)).toBe(expected)
+  })
+
+  it('should read an id full of framing bytes in linear time', () => {
+    const id = Buffer.from('\x08\x13"'.repeat(200_000), 'latin1').toString('base64url')
+    const value = new URL(`https://news.google.com/articles/${id}`)
+
+    expect(unwrapGoogleNewsModern(value)).toBeUndefined()
+  })
+
+  it('should read an id full of urls with no end in linear time', () => {
+    const id = Buffer.from(`\x08\x13"\x1a${'https:'.repeat(200_000)}`, 'latin1').toString(
+      'base64url',
+    )
+    const value = new URL(`https://news.google.com/articles/${id}`)
+
+    expect(unwrapGoogleNewsModern(value)).toBeUndefined()
+  })
 })
