@@ -1054,6 +1054,14 @@ describe('purifyUrl', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should strip the params of an encoded target a stripped param uncovers', () => {
+    const value =
+      'https://href.li/?fbclid=abc&https%3A%2F%2Fexample.com%2Fpost%3Fid%3D1%26fbclid%3Ddef'
+    const expected = 'https://example.com/post?id=1'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
   it('should not unwrap a target a stripped param uncovers past maxUnwrapDepth', () => {
     const value = 'https://href.li/?fbclid=abc&https://example.com/post'
     const expected = 'https://href.li/?https://example.com/post'
@@ -1216,9 +1224,9 @@ describe('purifyUrl with a malformed target', () => {
     expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(value)
   })
 
-  it('should repair a target copied as-is from the query that holds an entity', () => {
+  it('should keep an entity in a target copied as-is from the query', () => {
     const value = 'https://href.li/?https://example.com/?q=&lt;b'
-    const expected = 'https://example.com/?q=%3Cb'
+    const expected = 'https://example.com/?q=&lt;b'
 
     expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
   })
@@ -1670,6 +1678,25 @@ describe('purifyUrl with a custom repairUrlFn', () => {
     })
 
     expect(purified).toBe(expected)
+  })
+
+  it('should resolve a target copied as-is from the query with a custom resolveUrlFn', () => {
+    const value = 'https://href.li/?https://example.com/post'
+    const expected = 'https://proxy.example.com/post'
+
+    const purified = purifyUrl(value, {
+      unwrappers: [unwrapHrefLi],
+      resolveUrlFn: () => 'https://proxy.example.com/post',
+    })
+
+    expect(purified).toBe(expected)
+  })
+
+  it('should keep the fragment of the link on a target copied as-is from the query', () => {
+    const value = 'https://href.li/?https://example.com/?q=&lt;b#top'
+    const expected = 'https://example.com/?q=&lt;b#top'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
   })
 
   it('should keep the wrapper of a raw query target an empty repairUrlFn answer drops', () => {
