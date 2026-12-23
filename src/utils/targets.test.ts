@@ -32,6 +32,10 @@ const nonUrlTargets = [
   'https://example.com@example.net/',
 ]
 
+const numericHostTargets = ['https:/2020/12/post', 'http:80', 'http:3.14', 'http://2130706433/post']
+
+const ipAddressTargets = ['http//127.0.0.1/a', 'http:/127.0.0.1/a', 'http://127.0.0.1/a']
+
 const slashedTargets = [
   '/example.com/post',
   '//example.com/post',
@@ -42,6 +46,16 @@ const slashedTargets = [
 describe('repairTarget', () => {
   it.each(junkHostTargets)('should repair %s behind https', (value) => {
     const expected = 'https://www.example.com/ep.mp3'
+
+    expect<string | undefined>(repairTarget(toRawUrl(value))).toBe(expected)
+  })
+
+  it.each(numericHostTargets)('should return undefined for the number in %s', (value) => {
+    expect(repairTarget(toRawUrl(value))).toBeUndefined()
+  })
+
+  it.each(ipAddressTargets)('should keep the address %s spells out', (value) => {
+    const expected = 'http://127.0.0.1/a'
 
     expect<string | undefined>(repairTarget(toRawUrl(value))).toBe(expected)
   })

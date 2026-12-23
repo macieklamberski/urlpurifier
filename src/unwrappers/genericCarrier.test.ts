@@ -28,6 +28,9 @@ const schemelessTargets = [
   '05.10.2025',
 ]
 
+// A url behind a scheme that lost a slash, whose number the url parser reads as an address.
+const numberTargets = ['https:/2020/12/post', 'http:80', 'http:3.14']
+
 const httpSchemeRegex = /^https?:/
 const leadingSlashesRegex = /^\/+/
 
@@ -308,6 +311,12 @@ describe('unwrapGenericCarrier', () => {
 
       expect(unwrapGenericCarrier(value)).toBe(expected)
     })
+  })
+
+  it.each(numberTargets)('should return undefined for the number in %s', (target) => {
+    const value = new URL(`https://www.example.com/login?redirect=${target}`)
+
+    expect(unwrapGenericCarrier(value)).toBeUndefined()
   })
 
   describe('target without a scheme', () => {

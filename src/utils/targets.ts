@@ -199,15 +199,16 @@ const checkTarget = (repaired: ResolvedUrl | undefined): ResolvedUrl | undefined
   return repaired
 }
 
-// A date such as `05.10.2025`, which behind a scheme reads as the IPv4 address 5.10.7.233.
-const isDate = (repaired: RepairedUrl, resolved: ResolvedUrl | undefined): boolean => {
+// A number the url parser reads as an IPv4 address the text does not spell out, such as the date
+// `05.10.2025`, read as 5.10.7.233, or the year in `https:/2020/12/post`, read as 0.0.7.228.
+const isNumericHost = (repaired: RepairedUrl, resolved: ResolvedUrl | undefined): boolean => {
   const hostname = parseResolvedUrl(resolved)?.hostname
 
   if (!hostname || !ipv4HostRegex.test(hostname)) {
     return false
   }
 
-  return !httpSchemeRegex.test(repaired) && !repaired.includes(hostname)
+  return !repaired.includes(hostname)
 }
 
 // The url a target names, or undefined when `checkTarget` refuses it. A target with no scheme,
@@ -234,7 +235,7 @@ export const repairTarget = (
 
   const resolved = hooks.resolveTypedUrl(target, scheme)
 
-  if (isDate(repaired, resolved)) {
+  if (isNumericHost(repaired, resolved)) {
     return
   }
 
