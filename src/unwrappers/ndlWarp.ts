@@ -13,7 +13,7 @@ const pidPathRegex = /^\/info:ndljp\/pid\/\d+\/(?<target>.+)$/i
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapNdlWarp = createUnwrapper({
   hosts: ['warp.ndl.go.jp', 'warp.da.ndl.go.jp'],
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const pidMatch = pidPathRegex.exec(url.pathname)
     const webMatch = isFoldedHostOf(url, 'warp.ndl.go.jp') ? webPathRegex.exec(url.pathname) : null
     const path = pidMatch?.groups?.target ?? webMatch?.groups?.target
@@ -24,6 +24,6 @@ export const unwrapNdlWarp = createUnwrapper({
 
     // WARP's redirect of a scheme-less persistent id names http, as in
     // WE11.jsp?originalUrl=http://, and such an id now redirects to the scheme-less snapshot.
-    return resolveArchivedTarget(url, path)
+    return resolveArchivedTarget(url, path, options)
   },
 })

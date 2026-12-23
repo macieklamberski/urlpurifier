@@ -1,6 +1,6 @@
 import { hexIdPattern } from '../constants.js'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
-import { resolvePathTarget } from '../utils/targets.js'
+import { resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 const trackPathRegex = new RegExp(
   String.raw`^/tt/[\da-f]{40}/${hexIdPattern}/${hexIdPattern}/(?<target>.+)$`,
@@ -32,7 +32,7 @@ export const unwrapYesware = createUnwrapper({
     }
 
     // Yesware keeps the scheme server-side: http on links archived before 2019, https on nearly
-    // all since. The prefix also lets the url repair drop a `%20` before the target host.
-    return resolvePathTarget(url, match.groups.target, 'https')
+    // all since.
+    return restoreScheme(resolvePathTarget(url, match.groups.target), 'https', options)
   },
 })

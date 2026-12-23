@@ -1,5 +1,5 @@
 import { createUnwrapper } from '../utils/factories.js'
-import { resolvePathTarget } from '../utils/targets.js'
+import { resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 const pathRegex = /^\/(?:i|ii\/[^/]+)\/(?<secure>s\/)?(?<target>.+)$/i
 
@@ -9,13 +9,17 @@ const pathRegex = /^\/(?:i|ii\/[^/]+)\/(?<secure>s\/)?(?<target>.+)$/i
 export const unwrapAmpCacheImage = createUnwrapper({
   domains: 'cdn.ampproject.org',
   ignoreLinkFragment: true,
-  unwrap: (url) => {
+  unwrap: (url, options) => {
     const match = pathRegex.exec(url.pathname)
 
     if (!match?.groups) {
       return
     }
 
-    return resolvePathTarget(url, match.groups.target, match.groups.secure ? 'https' : 'http')
+    return restoreScheme(
+      resolvePathTarget(url, match.groups.target),
+      match.groups.secure ? 'https' : 'http',
+      options,
+    )
   },
 })

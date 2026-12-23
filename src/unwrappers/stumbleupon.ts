@@ -1,5 +1,5 @@
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
-import { resolvePathTarget } from '../utils/targets.js'
+import { resolvePathTarget, restoreScheme } from '../utils/targets.js'
 
 const hosts = 'stumbleupon.com'
 
@@ -34,6 +34,6 @@ export const unwrapStumbleupon = createUnwrapper({
       return
     }
 
-    return resolvePathTarget(url, match.groups.target, 'http')
+    return restoreScheme(resolvePathTarget(url, match.groups.target), 'http', options)
   },
 })

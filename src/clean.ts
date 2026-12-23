@@ -2,6 +2,7 @@ import {
   fixEscapedAmpersands,
   normalizeUrl,
   parseBuiltUrl,
+  parseHttpUrl,
   parseResolvedUrl,
   parseUrl,
   type ResolvedUrl,
@@ -20,12 +21,7 @@ import type {
 } from './types.js'
 import { unwrapperHosts, unwrapperSegments } from './utils/factories.js'
 import { getBrandLabels, getLastSegment, normalizeHost } from './utils/hosts.js'
-import {
-  getReadRepair,
-  isVerbatimTarget,
-  repairTarget,
-  resolveRepairedTarget,
-} from './utils/targets.js'
+import { repairTarget } from './utils/targets.js'
 import {
   deleteSessionPathParams,
   deleteTrackingParams,
@@ -36,9 +32,7 @@ import {
 } from './utils/tracking.js'
 
 // Drops a target that holds a control character, then repairs a scheme such as
-// `http:// https://host` and a host such as `example.com)` through `repairTarget`. A raw query
-// slice of `url` is only resolved, through `resolveRepairedTarget`, and a param target takes the
-// repair its read made.
+// `http:// https://host` and a host such as `example.com)` through `repairTarget`.
 const cleanTarget = (
   target: string | undefined,
   url: URL,
@@ -48,22 +42,12 @@ const cleanTarget = (
     return
   }
 
-  // A trailing no-break space, as YouTube descriptions carry, hides a bare host untrimmed.
+  // A line feed after the target, as in `https://example.com/post%0A`, is no part of it.
   const trimmed = target.trim()
 
   // The url parser drops a tab or a line feed inside a url, so the check reads the raw target.
   if (controlCharactersRegex.test(trimmed)) {
     return
-  }
-
-  const readRepair = getReadRepair(url, trimmed)
-
-  if (readRepair) {
-    return readRepair
-  }
-
-  if (isVerbatimTarget(url, target)) {
-    return resolveRepairedTarget(trimmed, url.origin, options)
   }
 
   return repairTarget(toRawUrl(trimmed), url.origin, options)
@@ -340,13 +324,13 @@ export function unwrapUrl(
 }
 
 // Remove tracking params, matching names case-insensitively, and return the cleaned URL in the
-// URL Standard serialization. Input that cannot be parsed is returned unchanged.
+// URL Standard serialization. Input that is no http(s) url is returned unchanged.
 export const stripTrackingParams = (
   url: string,
   trackingParams: ReadonlyArray<TrackingParam> = defaultTrackingParams,
 ): string => {
-  // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
-  const parsed = parseUrl(url)
+  // biome-ignore lint/plugin/noUrlHookBypass: Takes no url hooks, and reads the caller's url as given.
+  const parsed = parseHttpUrl(url)
 
   if (!parsed) {
     return url
@@ -377,7 +361,7 @@ export const isTrackingParam = (
 }
 
 // Unwrap redirect/affiliate wrappers, then strip tracking params, and return the result in the
-// URL Standard serialization. Input that cannot be parsed is returned unchanged.
+// URL Standard serialization. Input that is no http(s) url is returned unchanged.
 export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const trackingParams = options?.trackingParams ?? defaultTrackingParams
@@ -387,35 +371,47 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
     resolveUrlFn: options?.resolveUrlFn,
   }
 
-  // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
-  const parsed = parseUrl(url)
+  // biome-ignore lint/plugin/noUrlHookBypass: The hooks serve a wrapper's target, and the caller's url is read as given.
+  const parsed = parseHttpUrl(url)
 
   if (!parsed) {
     return url
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  let currentParsed = parsed
+  let current = parsed
+  let depth = 0
+  let isStripped = false
 
-  // Wrappers can nest (an email gateway wrapping a search redirect), so
-  // unwrap repeatedly up to the depth limit.
-  for (let depth = 0; depth < maxUnwrapDepth; depth += 1) {
-    const target = applyUnwrappers(currentParsed, unwrappers, index, unwrapOptions)
-
-    if (!target) {
-      break
-    }
-
+  // Wrappers can nest (an email gateway wrapping a search redirect), so unwrap repeatedly up to the
+  // depth limit. A stripped param can hide a target, as in `href.li/?fbclid=1&https://example.com`,
+  // so a url the strip changed is unwrapped again.
+  while (true) {
+    const target =
+      depth < maxUnwrapDepth
+        ? applyUnwrappers(current, unwrappers, index, unwrapOptions)
+        : undefined
     const targetParsed = parseResolvedUrl(target)
 
-    if (!targetParsed) {
-      break
+    if (targetParsed) {
+      current = targetParsed
+      depth += 1
+      isStripped = false
+      continue
     }
 
-    currentParsed = targetParsed
+    if (isStripped) {
+      return current.href
+    }
+
+    const { href } = current
+
+    deleteTrackingParams(current, trackingParams)
+
+    if (current.href === href) {
+      return href
+    }
+
+    isStripped = true
   }
-
-  deleteTrackingParams(currentParsed, trackingParams)
-
-  return currentParsed.href
 }

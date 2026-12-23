@@ -29,7 +29,7 @@ const extractSectionCounter = createUnwrapper({
         continue
       }
 
-      const target = checkParamTarget(url, decodeParamValue(value), options)
+      const target = checkParamTarget(decodeParamValue(value), options)
 
       if (target) {
         return target

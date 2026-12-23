@@ -28,6 +28,13 @@ describe('unwrapCloudflareImages', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapCloudflareImages] })).toBe(expected)
   })
 
+  it('should resolve a relative source behind extra slashes against the zone', () => {
+    const value = 'https://example.com/cdn-cgi/image/width=200///uploads.v2/photo.jpg'
+    const expected = 'https://example.com/uploads.v2/photo.jpg'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapCloudflareImages] })).toBe(expected)
+  })
+
   it('should decode an encoded source', () => {
     const value = new URL(
       'https://example.com/cdn-cgi/image/fit=cover/https%3A%2F%2Fcdn.example.com%2Fphoto.jpg',

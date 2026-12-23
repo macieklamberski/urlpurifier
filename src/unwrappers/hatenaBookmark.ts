@@ -2,7 +2,12 @@ import { isAnyOf } from 'trousse'
 import { encodedSchemePattern } from '../constants.js'
 import type { UrlUnwrapper } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { isEncodedPathTarget, readParamTarget, resolvePathTarget } from '../utils/targets.js'
+import {
+  isEncodedPathTarget,
+  readParamTarget,
+  resolvePathTarget,
+  restoreScheme,
+} from '../utils/targets.js'
 
 const formPathRegex = /^\/(?:entry|add|entry\/panel)\/?$/i
 const schemePathRegex = new RegExp(`^/entry/(?<target>${encodedSchemePattern}.+)$`, 'i')
@@ -10,7 +15,7 @@ const hostPathRegex = /^\/entry\/(?<secure>s\/)?(?<target>[^/.]+(?:\.[^/.]+)+(?:
 
 const hosts = 'b.hatena.ne.jp'
 
-const readEntry: UrlUnwrapper = (url) => {
+const readEntry: UrlUnwrapper = (url, options = {}) => {
   const schemeTarget = schemePathRegex.exec(url.pathname)?.groups?.target
 
   // Hatena reads an escaped `%23` in the path or query as the start of the page's fragment.
@@ -26,7 +31,9 @@ const readEntry: UrlUnwrapper = (url) => {
 
   const scheme = match.groups.secure ? 'https' : 'http'
 
-  return resolvePathTarget(url, match.groups.target, scheme).replace('%23', '#')
+  const target = resolvePathTarget(url, match.groups.target).replace('%23', '#')
+
+  return restoreScheme(target, scheme, options)
 }
 
 // A page written raw in the path ends where the link's fragment starts, so it takes the fragment.
