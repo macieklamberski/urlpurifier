@@ -347,9 +347,9 @@ export const stripTrackingParams = (
 }
 
 // Answer whether one query pair is tracking on a url with this hostname, as purifyUrl decides it.
-// It never sees the path or the other pairs, so a `;name=value` path param, the signature rule and
-// the Alibaba DirectMail `ts` rule need purifyUrl. `name` and `value` arrive percent-decoded, as
-// purifyUrl decodes them, and `value` is undefined with no `=`.
+// It never sees the path or the other pairs, so a `;name=value` path param and the signature rule
+// need purifyUrl. `name` and `value` arrive percent-decoded, as purifyUrl decodes them, and `value`
+// is undefined with no `=`.
 export const isTrackingParam = (
   name: string,
   value: string | undefined,

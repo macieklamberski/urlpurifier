@@ -35,7 +35,7 @@ describe('repairTarget', () => {
   it.each(junkHostTargets)('should repair %s behind https', (value) => {
     const expected = 'https://www.example.com/ep.mp3'
 
-    expect(repairTarget(toRawUrl(value))).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(toRawUrl(value))).toBe(expected)
   })
 
   it('should throw when repairUrlFn answers with a promise', () => {
@@ -80,28 +80,28 @@ describe('repairTarget', () => {
     const value = toRawUrl('[2001:db8::1]/post')
     const expected = 'https://[2001:db8::1]/post'
 
-    expect(repairTarget(value)).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value)).toBe(expected)
   })
 
   it('should resolve a path target against the base', () => {
     const value = toRawUrl('/media/photo.png')
     const expected = 'https://example.com/media/photo.png'
 
-    expect(repairTarget(value, 'https://example.com')).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value, 'https://example.com')).toBe(expected)
   })
 
   it('should keep the host of a target written behind a slash beside a base', () => {
     const value = toRawUrl('/https://www.example.org/post')
     const expected = 'https://www.example.org/post'
 
-    expect(repairTarget(value, 'https://example.com')).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value, 'https://example.com')).toBe(expected)
   })
 
   it('should read a target with no scheme as a host beside a base', () => {
     const value = toRawUrl('www.example.org/post')
     const expected = 'https://www.example.org/post'
 
-    expect(repairTarget(value, 'https://example.com')).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value, 'https://example.com')).toBe(expected)
   })
 
   it('should return undefined for a path target without a base', () => {
@@ -114,7 +114,7 @@ describe('repairTarget', () => {
     )
     const expected = 'https://play.example.com/store/apps/details?id=com.example.game&hl=fr'
 
-    expect(repairTarget(value)).toBe<string>(expected)
+    expect<string | undefined>(repairTarget(value)).toBe(expected)
   })
 
   it.each(nonUrlTargets)('should return undefined for %s', (value) => {

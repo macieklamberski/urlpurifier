@@ -2019,6 +2019,15 @@ describe('Zara image url', () => {
 
     expect(purifyUrl(value)).toBe(expected)
   })
+
+  it('should strip ts on a host that only starts with the image host', () => {
+    const value =
+      'https://static.zara.net.example.com/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg?ts=1602686209817'
+    const expected =
+      'https://static.zara.net.example.com/photos///2020/I/0/1/p/3739/207/707/2/w/1730/3739207707_1_1_1.jpg'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
 })
 
 describe('Alibaba DirectMail click url', () => {

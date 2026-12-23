@@ -154,7 +154,7 @@ A tracking list is compiled on first use and cached per array. To change it, pas
 
 ### `isTrackingParam(name, value, hostname, trackingParams?)`
 
-Answers whether one query pair is tracking, for a caller filtering pairs itself. The name and value arrive percent-decoded, as `purifyUrl` decodes them. The list defaults to `defaultTrackingParams`. It sees one query pair and never the path, so the two rules above don't apply and a `;name=value` path param needs `purifyUrl` or `stripTrackingParams`.
+Answers whether one query pair is tracking, for a caller filtering pairs itself. The name and value arrive percent-decoded, as `purifyUrl` decodes them. The list defaults to `defaultTrackingParams`. It sees one query pair, never the path or the other pairs, so the signature rule above doesn't apply. A `;name=value` path param needs `purifyUrl` or `stripTrackingParams`.
 
 ```typescript
 import { isTrackingParam, knownTrackingParams } from 'urlpurifier'
