@@ -14,8 +14,8 @@ const hexValueRegex = /^[a-f]*\d[0-9a-f]*$/i
 // is hex letters only, and `cb=googleTranslateElementInit` names a JSONP callback.
 const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 
-// `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it, and
-// a Zara image url 404.
+// `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it,
+// and a Zara image url 404.
 const exceptTsHostRegex = /^(?!(?:www\.)?(?:dm-cn\.aliyuncs\.com|static\.zara\.net)$)/
 
 // A `ref` holding the URL's own host is Ghost's self-referral, `?ref=example.com` on example.com.
