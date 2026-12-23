@@ -22,7 +22,12 @@ import {
   toRawUrl,
   videoExtensions,
 } from 'trousse'
-import { controlCharactersRegex, encodedSchemePattern, httpSchemeRegex } from '../constants.js'
+import {
+  controlCharactersRegex,
+  encodedSchemePattern,
+  httpSchemeRegex,
+  httpTargetRegex,
+} from '../constants.js'
 import type { PlusReading, TargetDecoder, UrlUnwrapperOptions } from '../types.js'
 import { getFragmentValues, getParamValues } from './params.js'
 
@@ -235,7 +240,8 @@ export const repairTarget = (
 
   const resolved = hooks.resolveTypedUrl(target, scheme)
 
-  if (isNumericHost(repaired, resolved)) {
+  // Behind a complete scheme, as in `http://2130706433/`, the number is a host its author wrote.
+  if (!httpTargetRegex.test(target.trim()) && isNumericHost(repaired, resolved)) {
     return
   }
 

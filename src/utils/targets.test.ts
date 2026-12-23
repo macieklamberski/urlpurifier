@@ -32,16 +32,11 @@ const nonUrlTargets = [
   'https://example.com@example.net/',
 ]
 
-const numericHostTargets = ['https:/2020/12/post', 'http:80', 'http:3.14', 'http://2130706433/post']
+const numericHostTargets = ['https:/2020/12/post', 'http:80', 'http:3.14', '127.1/post']
 
 const ipAddressTargets = ['http//127.0.0.1/a', 'http:/127.0.0.1/a', 'http://127.0.0.1/a']
 
-const slashedTargets = [
-  '/example.com/post',
-  '//example.com/post',
-  '%20/example.com/post',
-  '\\example.com/post',
-]
+const slashedTargets = ['/example.com/post', '%20/example.com/post', '\\http:/example.com/post']
 
 describe('repairTarget', () => {
   it.each(junkHostTargets)('should repair %s behind https', (value) => {

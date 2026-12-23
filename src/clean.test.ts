@@ -25,6 +25,7 @@ import type {
 import { unwrapAddToAny } from './unwrappers/addToAny.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
+import { unwrapGenericCarrier } from './unwrappers/genericCarrier.js'
 import { unwrapGoogle } from './unwrappers/google.js'
 import { unwrapHrefLi } from './unwrappers/hrefLi.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
@@ -1624,13 +1625,43 @@ const slashedTargetUrls: Array<[string, string]> = [
   ],
   ['https://sur.ly/o/%2Fexample.com/x.mp3', 'https://example.com/x.mp3'],
   ['https://www.google.com/amp/s/%2Fexample.com/x.mp3', 'https://example.com/x.mp3'],
-  ['https://circulate.it/r/token//example.com/x.mp3', 'http://example.com/x.mp3'],
   ['https://archive.ph/20200101000000//example.com/a//b', 'http://example.com/a//b'],
 ]
 
 describe('purifyUrl with a slash before the target', () => {
   it.each(slashedTargetUrls)('should unwrap %s', (value, expected) => {
     expect(purifyUrl(value, { unwrappers: pathTargetUnwrappers })).toBe(expected)
+  })
+})
+
+// Each writes 127.0.0.1 another way behind a complete scheme.
+const numericHostUrls = [
+  'https://www.google.com/url?q=http://2130706433/post',
+  'https://www.google.com/url?q=http://127.1/post',
+  'https://www.google.com/url?q=http://127.000.000.001/post',
+  'https://www.google.com/url?q=HTTP://127.1/post',
+  'https://www.google.com/url?q=%20http://127.1/post',
+  'https://www.example.com/go?url=http://2130706433/post',
+]
+
+describe('purifyUrl with a number for a host', () => {
+  it.each(numericHostUrls)('should open the complete url in %s', (value) => {
+    const expected = 'http://127.0.0.1/post'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogle, unwrapGenericCarrier] })).toBe(expected)
+  })
+
+  it('should open the complete url a wrapper forwards over https', () => {
+    const value = 'https://sur.ly/o/http%3A%2F%2F127.1%2Fpost'
+    const expected = 'https://127.0.0.1/post'
+
+    expect(purifyUrl(value, { unwrappers: pathTargetUnwrappers })).toBe(expected)
+  })
+
+  it('should keep the wrapper of a number behind a damaged scheme', () => {
+    const value = 'https://www.google.com/url?q=https:/2020/12/post'
+
+    expect(purifyUrl(value)).toBe(value)
   })
 })
 

@@ -1,10 +1,10 @@
 import { isAnyOf } from 'trousse'
+import { httpTargetRegex } from '../constants.js'
 import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { decodeParamValue } from '../utils/params.js'
 import { decodeEncodedScheme, hasHttpScheme, isHttpTarget } from '../utils/targets.js'
 
-const httpTargetRegex = /^https?:\/\//i
 // A scheme the target itself names, even a damaged one, such as `http//`, `https3A` or `feed:`.
 // The repair gives a `//` target a scheme too, and on any host such a target is no url.
 const namedSchemeRegex = /^(?:%20|[^\p{L}\p{N}])*[a-z]+(?:\W*(?::|\/\/)|3a)/iu

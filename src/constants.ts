@@ -15,4 +15,5 @@ export const hexIdPattern = '[0-9a-f]{32}'
 export const uuidPattern = '[0-9a-f-]{36}'
 
 export const httpSchemeRegex = /^https?:/i
+export const httpTargetRegex = /^https?:\/\//i
 export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
