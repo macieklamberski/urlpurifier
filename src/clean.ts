@@ -376,7 +376,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
     resolveUrlFn: options?.resolveUrlFn,
   }
 
-  // biome-ignore lint/plugin/noUrlHookBypass: Takes no url hooks, and reads the caller's url as given.
+  // biome-ignore lint/plugin/noUrlHookBypass: The hooks serve a wrapper's target, and the caller's url is read as given.
   const parsed = parseHttpUrl(url)
 
   if (!parsed) {
