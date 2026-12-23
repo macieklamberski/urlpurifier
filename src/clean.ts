@@ -21,7 +21,7 @@ import type {
 } from './types.js'
 import { unwrapperHosts, unwrapperSegments } from './utils/factories.js'
 import { getBrandLabels, getLastSegment, normalizeHost } from './utils/hosts.js'
-import { isVerbatimTarget, repairTarget, resolveVerbatimTarget } from './utils/targets.js'
+import { repairTarget } from './utils/targets.js'
 import {
   deleteSessionPathParams,
   deleteTrackingParams,
@@ -32,8 +32,7 @@ import {
 } from './utils/tracking.js'
 
 // Drops a target that holds a control character, then repairs a scheme such as
-// `http:// https://host` and a host such as `example.com)` through `repairTarget`. With
-// no `repairUrlFn`, one copied from `url` as written goes through `resolveVerbatimTarget`.
+// `http:// https://host` and a host such as `example.com)` through `repairTarget`.
 const cleanTarget = (
   target: string | undefined,
   url: URL,
@@ -49,10 +48,6 @@ const cleanTarget = (
   // The url parser drops a tab or a line feed inside a url, so the check reads the raw target.
   if (controlCharactersRegex.test(trimmed)) {
     return
-  }
-
-  if (!options.repairUrlFn && isVerbatimTarget(url, target)) {
-    return resolveVerbatimTarget(trimmed, url.origin, options)
   }
 
   return repairTarget(toRawUrl(trimmed), url.origin, options)

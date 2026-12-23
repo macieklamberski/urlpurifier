@@ -45,32 +45,6 @@ export const decodeEncodedScheme = (value: string): string => {
   return decodePercent(value)
 }
 
-// The target a query read copied from a link as written, which the default repair skips.
-const verbatimTargets = new WeakMap<URL, string>()
-
-// A query slice decoded by `decodeEncodedScheme`, recorded as verbatim when it was raw.
-const readQuerySlice = (url: URL, slice: string): string => {
-  const target = decodeEncodedScheme(slice)
-
-  if (target === slice) {
-    verbatimTargets.set(url, target)
-  }
-
-  return target
-}
-
-// Whether `target` is the raw query slice a query read copied from `url`, with or without the
-// link's fragment.
-export const isVerbatimTarget = (url: URL, target: string): boolean => {
-  const verbatim = verbatimTargets.get(url)
-
-  if (verbatim === undefined) {
-    return false
-  }
-
-  return target === verbatim || target === appendLinkFragment(url, verbatim)
-}
-
 // The whole query as the target, written unencoded, so a raw one is taken verbatim and an encoded
 // one is decoded by `decodeEncodedScheme`.
 export const readQueryTarget = (url: URL): string | undefined => {
@@ -80,7 +54,7 @@ export const readQueryTarget = (url: URL): string | undefined => {
     return
   }
 
-  return readQuerySlice(url, target)
+  return decodeEncodedScheme(target)
 }
 
 // The rest of the query after the first match of `carrier`, for a target that comes last and
@@ -92,7 +66,7 @@ export const readQueryTail = (url: URL, carrier: RegExp): string | undefined => 
     return
   }
 
-  return readQuerySlice(url, url.search.slice(match.index + match[0].length))
+  return decodeEncodedScheme(url.search.slice(match.index + match[0].length))
 }
 
 const encodedPathSchemeRegex = /^https?(?:%(?:25)?3A|:%(?:25)?2F)/i
@@ -262,19 +236,6 @@ export const repairTarget = (
   }
 
   return checkTarget(hooks.resolveUrl(target, baseUrl))
-}
-
-// The url a target copied from a link as written names. The link was repaired before `purifyUrl`
-// got it, and a second default repair decodes `&lt;` in it to `<`. A copy that is no target as
-// written, such as a host with no scheme, goes through `repairTarget`.
-export const resolveVerbatimTarget = (
-  target: string,
-  baseUrl?: string,
-  options: UrlUnwrapperOptions = {},
-): ResolvedUrl | undefined => {
-  const resolved = checkTarget(composeUrlHooks(options).unrepaired.resolveUrl(toRawUrl(target)))
-
-  return resolved ?? repairTarget(toRawUrl(target), baseUrl, options)
 }
 
 type ParamTargetOptions = UrlUnwrapperOptions & {

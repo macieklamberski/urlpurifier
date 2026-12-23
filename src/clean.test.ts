@@ -1224,9 +1224,16 @@ describe('purifyUrl with a malformed target', () => {
     expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(value)
   })
 
-  it('should keep an entity in a target copied as-is from the query', () => {
+  it('should repair a target copied as-is from the query that holds an entity', () => {
     const value = 'https://href.li/?https://example.com/?q=&lt;b'
-    const expected = 'https://example.com/?q=&lt;b'
+    const expected = 'https://example.com/?q=%3Cb'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
+  })
+
+  it('should repair a target copied as-is from the query that holds escaped slashes', () => {
+    const value = String.raw`https://href.li/?https:\/\/example.com\/x`
+    const expected = 'https://example.com/x'
 
     expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
   })
@@ -1693,8 +1700,8 @@ describe('purifyUrl with a custom repairUrlFn', () => {
   })
 
   it('should keep the fragment of the link on a target copied as-is from the query', () => {
-    const value = 'https://href.li/?https://example.com/?q=&lt;b#top'
-    const expected = 'https://example.com/?q=&lt;b#top'
+    const value = 'https://href.li/?https://example.com/post#top'
+    const expected = 'https://example.com/post#top'
 
     expect(purifyUrl(value, { unwrappers: [unwrapHrefLi] })).toBe(expected)
   })
