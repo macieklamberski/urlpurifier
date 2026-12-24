@@ -2158,6 +2158,41 @@ describe('signed query', () => {
   })
 })
 
+const clickIdPairs = [
+  'epik=dj0yJnU9OFFsdVg5aWhNTzMtbV9maDE1TVdzV19CNDEwYXpTT3AmcD0w',
+  'k_clickid=687d7a21-2b80-46c5-ac31-cb4b34966bbe',
+  'li_fat_id=dfca5668-0b3e-4a74-abcd-83e813db6628',
+  'mt_click_id=mt-au81g1-1630667346-2225611561',
+  'rdt_cid=4451609530094436111',
+  'syclid=cira8a6f216gn4qi16u0',
+  'sznclid=CP1LgYAP1LgYAD3ACCENAiEsAP',
+  'tgclid=06010027-0044-4b58-ba00-0d136453b7f8',
+  'ymclid=51656077640756286051001',
+]
+
+describe('click id params', () => {
+  it.each(clickIdPairs)('should strip %s', (pair) => {
+    const value = `https://example.com/product?id=42&${pair}`
+    const expected = 'https://example.com/product?id=42'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep k_clickid when it holds the click id of an affiliate network', () => {
+    const value =
+      'https://www.vrbo.com/3602281?k_clickid=f81ced04ce0011f082b309030a82b839&CJEVENT=f81ced04ce0011f082b309030a82b839'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip the reload flag of the Cookie Notice plugin', () => {
+    const value = 'https://example.com/?p=42&cn-reloaded=1'
+    const expected = 'https://example.com/?p=42'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+})
+
 describe('url signed with st', () => {
   it('should keep ts', () => {
     const value =

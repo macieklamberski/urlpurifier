@@ -32,6 +32,7 @@ export const clickAttributionParams: Array<TrackingParam> = [
   'fb_ref', // Custom referral string for analytics.
 
   // Microsoft / LinkedIn.
+  'li_fat_id', // LinkedIn ad click ID.
   'msclkid', // Microsoft Advertising click ID.
 
   // Twitter / X.
@@ -69,6 +70,7 @@ export const clickAttributionParams: Array<TrackingParam> = [
   // Yahoo / Yandex.
   'yclid', // Yahoo click ID for ad attribution.
   'ysclid', // Yandex click ID for ad attribution.
+  'ymclid', // Yandex Market click ID.
 
   // Facebook Open Graph (legacy).
   'action_object_map', // Open Graph action object mapping.
@@ -84,6 +86,14 @@ export const clickAttributionParams: Array<TrackingParam> = [
   'fref', // Facebook legacy referral (predecessor to fb_source).
   'gs_l', // Google Search internal logging.
   'rb_clickid', // Unknown click ID.
+  'epik', // Pinterest ad click ID.
+  // Kenshoo writes a UUID. An affiliate link puts its network's click id here.
+  { name: 'k_clickid', value: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i },
+  'mt_click_id', // VK myTarget click ID.
+  'rdt_cid', // Reddit Ads click ID.
+  'syclid', // Shopify click ID.
+  'sznclid', // Seznam click ID.
+  'tgclid', // Ad click ID on Disney+ links.
   'spm', // Alibaba/AliExpress on-page click position.
   'trk', // LinkedIn tracking param.
   'wickedid', // Wicked Reports Facebook attribution.
