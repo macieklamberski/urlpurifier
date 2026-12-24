@@ -2178,6 +2178,13 @@ describe('click id params', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should keep k_clickid when it holds the click id of an affiliate network', () => {
+    const value =
+      'https://www.vrbo.com/3602281?k_clickid=f81ced04ce0011f082b309030a82b839&CJEVENT=f81ced04ce0011f082b309030a82b839'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should strip the reload flag of the Cookie Notice plugin', () => {
     const value = 'https://example.com/?p=42&cn-reloaded=1'
     const expected = 'https://example.com/?p=42'
