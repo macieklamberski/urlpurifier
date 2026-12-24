@@ -265,6 +265,7 @@ import { unwrapMagnetmail } from './unwrappers/magnetmail.js'
 import { unwrapMail2easy } from './unwrappers/mail2easy.js'
 import { unwrapMailchimp } from './unwrappers/mailchimp.js'
 import { unwrapMailinblack } from './unwrappers/mailinblack.js'
+import { unwrapMailjet } from './unwrappers/mailjet.js'
 import { unwrapMailpanion } from './unwrappers/mailpanion.js'
 import { unwrapMailpgn } from './unwrappers/mailpgn.js'
 import { unwrapMailRu } from './unwrappers/mailRu.js'
@@ -737,6 +738,7 @@ export const emailTrackingUnwrappers: Array<UrlUnwrapper> = [
   unwrapMagnetmail,
   unwrapMail2easy,
   unwrapMailchimp,
+  unwrapMailjet,
   unwrapMailpanion,
   unwrapMailpgn,
   unwrapMailstat,
