@@ -11,6 +11,21 @@ const douyinHostRegex = /(?:^|\.)(?:douyin|iesdouyin)\.com$/
 const kuaishouHostRegex = /(?:^|\.)(?:kuaishou\.com|m\.chenzhongtech\.com)$|^m\.gifshow\.com$/
 const xiaohongshuHostRegex = /(?:^|\.)xiaohongshu\.com$/
 
+// `s.click` of AliExpress and Taobao and `uland.taobao.com` hold affiliate click urls, so these
+// skip them.
+export const aliexpressHostRegex = /^(?!s\.click\.)(?:.+\.)?aliexpress\.(?:com|ru|us)$/
+export const taobaoHostRegex = /^(?!(?:s\.click|uland)\.)(?:.+\.)?(?:taobao|tmall)\.com$/
+
+export const bilibiliHostRegex = /(?:^|\.)bilibili\.com$/
+
+export const tiktokHosts = [
+  'tiktok.com',
+  'm.tiktok.com',
+  't.tiktok.com',
+  'vm.tiktok.com',
+  'vt.tiktok.com',
+]
+
 // Ad, search and platform click attribution, added by the platform and not by the site.
 export const clickAttributionParams: Array<TrackingParam> = [
   // Google Ads.
@@ -40,6 +55,9 @@ export const clickAttributionParams: Array<TrackingParam> = [
 
   // TikTok.
   'ttclid', // TikTok click ID for ad attribution.
+  { name: /^share_(?:app|author)_id$/, hosts: tiktokHosts }, // App and author of a shared video.
+  { name: /^(?:_r|_t|tt_from)$/, hosts: tiktokHosts }, // How a link was shared.
+  { name: /^(?:is_from_webapp|sender_device)$/, hosts: tiktokHosts }, // Client a link came from.
 
   // HubSpot.
   'hsa_acc', // HubSpot Ads account ID.
@@ -78,6 +96,19 @@ export const clickAttributionParams: Array<TrackingParam> = [
   // eBay.
   'algo_expid', // Algorithm experiment ID.
   'algo_pvid', // Page view ID for tracking.
+
+  // Bilibili.
+  { name: /^share_(?:medium|plat|source|tag)$/, hosts: bilibiliHostRegex }, // How a link was shared.
+  { name: /^(?:from_source|spm_id_from)$/, hosts: bilibiliHostRegex }, // On-page click position.
+
+  // Shops.
+  { name: /^(?:algo_exp_id|gps-id|scm|scm-url|scm_id|ws_ab_test)$/, hosts: aliexpressHostRegex },
+  { name: 'click_key', hosts: ['etsy.com'] }, // Etsy
+  { name: /^(?:ali_refid|cpp|pvid|scm|utparam)$/, hosts: taobaoHostRegex }, // Taobao and Tmall
+  {
+    name: /^ath(?:ancid|asset|bdg|cgid|cpid|guid|ieid|pgid|stid|znid)$/,
+    hosts: ['walmart.com', 'walmart.ca'],
+  },
 
   // Misc tracking.
   'click_sum', // Click aggregation.
