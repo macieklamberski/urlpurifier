@@ -35,27 +35,9 @@ describe('unwrapLinkA', () => {
     expect(unwrapLinkA(value)).toBeUndefined()
   })
 
-  it('should extract the banner image from banner_url param', () => {
+  it('should return undefined for the impression image', () => {
     const value = new URL(
-      'https://imps.link-ag.net/imp_product_link/196651/0055575a?banner_url=https://example.com/contents/thumb/s/W8100085637661.jpg?1601027255000',
-    )
-    const expected = 'https://example.com/contents/thumb/s/W8100085637661.jpg?1601027255000'
-
-    expect(unwrapLinkA(value)).toBe(expected)
-  })
-
-  it('should extract the banner image with a trailing slash on the path', () => {
-    const value = new URL(
-      'https://imps.link-ag.net/imp_product_link/eb597f/24e91216/?banner_url=https://example.com/a.jpg',
-    )
-    const expected = 'https://example.com/a.jpg'
-
-    expect(unwrapLinkA(value)).toBe(expected)
-  })
-
-  it('should return undefined for another path on imps.link-ag.net', () => {
-    const value = new URL(
-      'https://imps.link-ag.net/imp/ed473f/b6ca063e?banner_url=https://example.com/a.jpg',
+      'https://imps.link-ag.net/imp_product_link/3d6618/05dfbb17?banner_url=https://example.com/a.jpg',
     )
 
     expect(unwrapLinkA(value)).toBeUndefined()

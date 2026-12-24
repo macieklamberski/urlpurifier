@@ -246,6 +246,7 @@ import { unwrapLetscast } from './unwrappers/letscast.js'
 import { unwrapLeverAnalytics } from './unwrappers/leverAnalytics.js'
 import { unwrapLineShare } from './unwrappers/lineShare.js'
 import { unwrapLinkA } from './unwrappers/linkA.js'
+import { unwrapLinkAImage } from './unwrappers/linkAImage.js'
 import { unwrapLinkconnector } from './unwrappers/linkconnector.js'
 import { unwrapLinkedin } from './unwrappers/linkedin.js'
 import { unwrapLinkedinShare } from './unwrappers/linkedinShare.js'
@@ -989,6 +990,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapImagekit,
   unwrapInvisionImageProxy,
   unwrapJetpack,
+  unwrapLinkAImage,
   unwrapNextImage,
   unwrapPodigee,
   unwrapWeserv,
