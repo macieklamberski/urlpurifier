@@ -128,11 +128,12 @@ So do these earlier export names, each deprecated beside its new one and removed
 
 ### `unwrapUrl(url, options?)`
 
-Runs one pass of the unwrappers and returns the first target, or `undefined`.
+Opens the wrapper around a url and returns its target, or `undefined` when no unwrapper matches. A target can be a wrapper itself, so raise `maxUnwrapDepth` to get the innermost one.
 
 ```ts
 unwrapUrl(url, {
   unwrappers: defaultUnwrappers, // Unwrappers to try, in order.
+  maxUnwrapDepth: 1, // How many nested wrappers to open.
   repairUrlFn: repairUrl, // Repairs each unwrapped target, as in purifyUrl.
   resolveUrlFn: resolveUrl, // Resolves each repaired target, as in purifyUrl.
 })

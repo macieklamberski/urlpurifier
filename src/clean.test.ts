@@ -1594,6 +1594,55 @@ describe('unwrapUrl with options', () => {
 
     expect(unwrapUrl(value, {})).toBeUndefined()
   })
+
+  it('should open only the outer wrapper by default', () => {
+    const value = 'https://i0.wp.com/i1.wp.com/example.com/photo.jpg'
+    const expected = 'https://i1.wp.com/example.com/photo.jpg'
+
+    expect(unwrapUrl(value, { unwrappers: imageProxyUnwrappers })).toBe(expected)
+  })
+
+  it('should return the innermost target within maxUnwrapDepth', () => {
+    const value = 'https://i0.wp.com/i1.wp.com/example.com/photo.jpg'
+    const options = {
+      unwrappers: imageProxyUnwrappers,
+      maxUnwrapDepth: 12,
+    }
+    const expected = 'https://example.com/photo.jpg'
+
+    expect(unwrapUrl(value, options)).toBe(expected)
+  })
+
+  it('should stop at maxUnwrapDepth', () => {
+    const value = 'https://i0.wp.com/i1.wp.com/i2.wp.com/example.com/photo.jpg'
+    const options = {
+      unwrappers: imageProxyUnwrappers,
+      maxUnwrapDepth: 2,
+    }
+    const expected = 'https://i2.wp.com/example.com/photo.jpg'
+
+    expect(unwrapUrl(value, options)).toBe(expected)
+  })
+
+  it('should return undefined when maxUnwrapDepth is zero', () => {
+    const value = 'https://i0.wp.com/example.com/photo.jpg'
+    const options = {
+      unwrappers: imageProxyUnwrappers,
+      maxUnwrapDepth: 0,
+    }
+
+    expect(unwrapUrl(value, options)).toBeUndefined()
+  })
+
+  it('should return undefined for a url with no wrapper at any maxUnwrapDepth', () => {
+    const value = 'https://example.com/photo.jpg'
+    const options = {
+      unwrappers: imageProxyUnwrappers,
+      maxUnwrapDepth: 12,
+    }
+
+    expect(unwrapUrl(value, options)).toBeUndefined()
+  })
 })
 
 const pathTargetUnwrappers = [
