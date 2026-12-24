@@ -2240,6 +2240,118 @@ describe('Zara image url', () => {
   })
 })
 
+const shopSiteLinks: Array<[string, string]> = [
+  [
+    'https://www.tiktok.com/@nbcsnl/video/7612199156274220318?_r=1&_t=ZT-94Kq95YyDrZ',
+    'https://www.tiktok.com/@nbcsnl/video/7612199156274220318',
+  ],
+  [
+    'https://www.tiktok.com/@juvenile0498/video/7603033800972471565?is_from_webapp=1&sender_device=pc&web_id=7322976963333031467',
+    'https://www.tiktok.com/@juvenile0498/video/7603033800972471565',
+  ],
+  [
+    'https://www.tiktok.com/@nikaleverett?language=en&sec_uid=MS4wLjABAAAAnsAwLTM421hjORD5q1g8Q87jJVUarpkI6ApBpQvLBwKOmvdUIoIYMspeQhrub5Bg&u_code=d5hc0jal5d9ima&tt_from=copy',
+    'https://www.tiktok.com/@nikaleverett?language=en',
+  ],
+  [
+    'https://www.tiktok.com/@cafecomhumor?_d=secCgsIARCbDRgBIAMoARI%2BCjzrMFKwjGVPJ0TYcenLOaavmuOwK90LGPQu39zMUUrJ&language=pt&share_author_id=6762966011353302021',
+    'https://www.tiktok.com/@cafecomhumor?language=pt',
+  ],
+  [
+    'https://vt.tiktok.com/ZSJ5vQ2dK/?share_app_id=1180&share_link_id=63e10460-0818-4ace-9089-be173f16bd53',
+    'https://vt.tiktok.com/ZSJ5vQ2dK/',
+  ],
+  [
+    'https://www.bilibili.com/video/BV1K8411g73G/?buvid=e4f6f8f0238c03e6fdfe172f24a36c9b&p=1&share_medium=iphone&share_plat=ios&share_session_id=12852A2F-FAF5-4D4A-8A40-E7EA009AF613&share_source=WEIXIN&share_tag=s_i&unique_k=EZPI5YY&vd_source=be8cc7ad1f2ca2ecfe0974b0e3c43dd0',
+    'https://www.bilibili.com/video/BV1K8411g73G/?p=1',
+  ],
+  [
+    'https://www.bilibili.com/video/BV1Gt411S77z?from=search&seid=940795834031220443',
+    'https://www.bilibili.com/video/BV1Gt411S77z?from=search',
+  ],
+  [
+    'https://search.bilibili.com/all?keyword=sv-9&from_source=webtop_search&spm_id_from=333.1007&search_source=5',
+    'https://search.bilibili.com/all?keyword=sv-9&search_source=5',
+  ],
+  [
+    'https://ja.aliexpress.com/item/32823152169.html?gps-id=pcDetailBottomMoreThisSeller&scm=1007.13339.146401.0&scm_id=1007.13339.146401.0&scm-url=1007.13339.146401.0&pvid=5acf3775-da1c-46d8-8d75-7fa95d829f70',
+    'https://ja.aliexpress.com/item/32823152169.html?pvid=5acf3775-da1c-46d8-8d75-7fa95d829f70',
+  ],
+  [
+    'https://www.aliexpress.com/item/32914287596.html?ws_ab_test=searchweb0_0,searchweb201602_5,searchweb201603_53&btsid=8440bd23-c752-4c23-b5aa-b4ed9ed64a4a',
+    'https://www.aliexpress.com/item/32914287596.html',
+  ],
+  [
+    'https://www.aliexpress.us/item/3256803424019097.html?algo_exp_id=92955158-a047-4005-8220-46db92c9d103-0&pdp_npi=6%40dis!USD!4.16!3.94&curPageLogUid=EEpqCxZbIivf',
+    'https://www.aliexpress.us/item/3256803424019097.html?pdp_npi=6%40dis!USD!4.16!3.94',
+  ],
+  [
+    'https://aliexpress.ru/item/32914287596.html?scm=1007.13339.146401.0',
+    'https://aliexpress.ru/item/32914287596.html',
+  ],
+  [
+    'https://www.aliexpress.com/item/32808519179.html?aff_platform=link-c-tool&scm=1007.23534.123999.0',
+    'https://www.aliexpress.com/item/32808519179.html?aff_platform=link-c-tool',
+  ],
+  [
+    'https://detail.tmall.com/item.htm?id=578514300254&ali_refid=a3_430583_1006:1105378497:N:ASzrj8eOrwJRsFtxwh1nvEwkC&ali_trackid=1_fcb5e4b92819b9fb7f2759b07672a994',
+    'https://detail.tmall.com/item.htm?id=578514300254&ali_trackid=1_fcb5e4b92819b9fb7f2759b07672a994',
+  ],
+  [
+    'https://item.taobao.com/item.htm?id=596780714630&scm=1007.12144.95220.42296_0_0&pvid=35859851-c214-40ed-8ddf-a66b512d8890&utparam=%7B%22x_pos%22%3A2%7D',
+    'https://item.taobao.com/item.htm?id=596780714630',
+  ],
+  [
+    'https://item.taobao.com/item.htm?ut_sk=1.WsXYA3ZpCgkDANqecCQhks8V_21380790_1652609153195.Copy.ShareGlobalNavigation_1&id=674476913388&sp_tk=Yll1MzI5R1B0T1M%3D&cpp=1',
+    'https://item.taobao.com/item.htm?id=674476913388&sp_tk=Yll1MzI5R1B0T1M%3D',
+  ],
+  [
+    'https://www.etsy.com/es/listing/1099215342/coleccion-wonderlandompi-sellos-extra?click_key=f9171bbdedb6b2a53f4f130f52214fc45157a03c%3A1099215342&pro=1',
+    'https://www.etsy.com/es/listing/1099215342/coleccion-wonderlandompi-sellos-extra?pro=1',
+  ],
+  [
+    'https://www.walmart.com/ip/Novogratz-Cache-Metal-Rolling-Cart-Orange/304697159?athcpid=304697159&athpgid=athenaItemPage&athcgid=null&athznid=PWVUB&athieid=v0&athstid=CS004&athguid=572c4b8d-008-1783883c4b354b&athancid=null&athena=true',
+    'https://www.walmart.com/ip/Novogratz-Cache-Metal-Rolling-Cart-Orange/304697159?athena=true',
+  ],
+  [
+    'https://www.walmart.com/shop/deals/announce?athAsset=eyJhdGhjcGlkIjoiMzBmNjc5NjIifQ==&athena=true',
+    'https://www.walmart.com/shop/deals/announce?athena=true',
+  ],
+  [
+    'https://www.walmart.ca/en/ip/16345324872?classType=REGULAR&athbdg=L1800',
+    'https://www.walmart.ca/en/ip/16345324872?classType=REGULAR',
+  ],
+]
+
+const shopSiteForeignLinks = [
+  'https://example.com/item?_r=1&_t=ZT-94Kq95YyDrZ&web_id=7322976963333031467&u_code=d5hc0jal5d9ima',
+  'https://example.com/item?share_medium=iphone&share_source=WEIXIN&seid=940795834031220443',
+  'https://example.com/item?scm=1007.13339.146401.0&btsid=8440bd23&algo_exp_id=92955158',
+  'https://example.com/item?pvid=35859851-c214-40ed-8ddf-a66b512d8890&cpp=1&ut_sk=1.WsXYA3Zp',
+  'https://example.com/item?click_key=f9171bbdedb6b2a53f4f130f52214fc45157a03c',
+  'https://example.com/item?athcpid=304697159&athbdg=L1800',
+  'https://m.tiktok.com/h5/share/usr/6764537237507441669.html?sec_uid=MS4wLjABAAAAknSJJIWehVyj_YodsegjmkzhsiqCjf09Adsf8awWcsiRA9N3G7KKbTvrK03tDzCE',
+  'https://s.click.taobao.com/t?e=m%3D2%26s%3DyO9jlKzcxlwcQipKwQzePOeEDrYVVa64&pvid=10_120.239.178.6_72377_1512026724825',
+  'https://uland.taobao.com/coupon/edetail?e=yO9jlKzcxlwcQipK&scm=1007.15348.115058.0',
+  'https://s.click.aliexpress.com/e/_AquJME?scm=1007.23534.123999.0',
+  'https://notaliexpress.com/item/32914287596.html?scm=1007.13339.146401.0',
+  'https://aliexpress.com.example.com/item/32914287596.html?scm=1007.13339.146401.0',
+  'https://nottaobao.com/item.htm?id=596780714630&cpp=1',
+  'https://taobao.com.example.com/item.htm?id=596780714630&cpp=1',
+  'https://notbilibili.com/video/BV1Gt411S77z?seid=940795834031220443',
+  'https://bilibili.com.example.com/video/BV1Gt411S77z?seid=940795834031220443',
+]
+
+describe('shop and short video site params', () => {
+  it.each(shopSiteLinks)('should strip %s', (value, expected) => {
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it.each(shopSiteForeignLinks)('should keep %s', (value) => {
+    expect(purifyUrl(value)).toBe(value)
+  })
+})
+
 describe('Glue Up click url', () => {
   it('should keep the ts its signature covers', () => {
     const value =
