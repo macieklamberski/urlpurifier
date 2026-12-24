@@ -1,6 +1,7 @@
 import {
   facebookHostRegex,
   linkedinHostRegex,
+  redditHosts,
   threadsHosts,
   xHosts,
   youtubeHostRegex,
@@ -62,7 +63,11 @@ export const clickAttributionParams: Array<TrackingParam> = [
   // TikTok.
   'ttclid', // TikTok click ID for ad attribution.
 
+  // Reddit.
+  { name: 'rdt', hosts: redditHosts }, // Redirect counter.
+
   // YouTube.
+  { name: 'ab_channel', hosts: youtubeHostRegex }, // Channel name, beside the video id.
   { name: /^(?:feature|pp|source_ve_path)$/, hosts: youtubeHostRegex }, // Click position.
   { name: /^embeds_referring_(?:euri|origin)$/, hosts: youtubeHostRegex }, // Embedding page.
 
