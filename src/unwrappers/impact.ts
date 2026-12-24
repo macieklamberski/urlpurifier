@@ -3,7 +3,6 @@ import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
 import { readParamTarget } from '../utils/targets.js'
 
-const syncHosts = 'ojrq.net'
 const pathRegex = /^\/c\/\d+\/\d+\/\d+$/i
 const sjvPathRegex = /^\/[A-Za-z0-9]{5,6}$/
 const pxfPathRegex = /^\/(?:c\/\d+\/\d+.*|[A-Za-z0-9]+)?$/i
@@ -17,7 +16,7 @@ export const unwrapImpact = createUnwrapper({
   unwrap: (url, options) => {
     const isSjvPath = isSubdomainOf(url, 'sjv.io') && sjvPathRegex.test(url.pathname)
     const isPxfPath = isSubdomainOf(url, 'pxf.io') && pxfPathRegex.test(url.pathname)
-    const isSyncPath = isFoldedHostOf(url, syncHosts) && isAnyOf(url.pathname, '/p/')
+    const isSyncPath = isFoldedHostOf(url, 'ojrq.net') && isAnyOf(url.pathname, '/p/')
 
     if (!pathRegex.test(url.pathname) && !isSjvPath && !isPxfPath && !isSyncPath) {
       return

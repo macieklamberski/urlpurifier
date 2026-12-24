@@ -8,15 +8,13 @@ const showPrefixRegex = new RegExp(
   'i',
 )
 
-const hosts = ['media.blubrry.com', 'media.rawvoice.com', 'media.techpodcasts.com']
-
 // Blubrry download measurement prefix (media.blubrry.com/<show>/<target>, also with p/, s/ or b/
 // after the show), where the target often drops its scheme. The target is often Blubrry's own
 // content., ins. or mc.blubrry.com. RawVoice's media.rawvoice.com and media.techpodcasts.com run
 // the same redirect.
 // Opt-in: unwrapping removes the publisher's download counts.
 export const unwrapBlubrry = createPathUnwrapper({
-  hosts,
+  hosts: ['media.blubrry.com', 'media.rawvoice.com', 'media.techpodcasts.com'],
   prefix: showPrefixRegex,
   scheme: 'inherit',
 })
