@@ -1,4 +1,16 @@
+import {
+  facebookHostRegex,
+  linkedinHostRegex,
+  threadsHosts,
+  xHosts,
+  youtubeHostRegex,
+} from '../constants.js'
 import type { TrackingParam } from '../types.js'
+
+const netflixHostRegex = /(?:^|\.)netflix\.com$/
+
+// X writes one or two digits. Some links carry `t` inside the value, as `s=20%26t=<id>`.
+const xShareSourceRegex = /^\d{1,2}(?:&t=[\w-]*)?$/
 
 // `/^/` matches every name. A negative lookahead matches every name but the ones it lists.
 const everyNameRegex = /^/
@@ -30,16 +42,32 @@ export const clickAttributionParams: Array<TrackingParam> = [
   'fb_action_types', // Legacy Open Graph action types (e.g., og.likes).
   'fb_source', // Click origin context within Facebook.
   'fb_ref', // Custom referral string for analytics.
+  { name: /^(?:action_history|comment_tracking|paipv|sfnsn)$/, hosts: facebookHostRegex },
+  { name: /^hc_(?:location|ref)$/, hosts: facebookHostRegex }, // Page part a link was clicked in.
+  { name: /^__(?:cft|tn|xts)__(?:\[\d+\])?$/, hosts: facebookHostRegex }, // Click position.
+  { name: 'slof', hosts: threadsHosts }, // Threads share flag.
 
   // Microsoft / LinkedIn.
   'msclkid', // Microsoft Advertising click ID.
+  { name: /^(?:lipi|original_referer)$/, hosts: linkedinHostRegex }, // Page a link was clicked on.
+  { name: /^(?:ebp|refid|trackingid|trkinfo)$/, hosts: linkedinHostRegex }, // Ids of one click.
 
   // Twitter / X.
   'twclid', // X/Twitter click ID for conversion tracking.
   '__twitter_impression', // Impression tracking flag on shared links.
+  { name: /^ref_(?:src|url)$/, hosts: xHosts }, // Embed label and the embedding page.
+  { name: /^(?:cn|cxt)$/, hosts: xHosts }, // Notification email type and timeline click.
+  { name: 's', value: xShareSourceRegex, hosts: xHosts }, // App a post was shared from.
 
   // TikTok.
   'ttclid', // TikTok click ID for ad attribution.
+
+  // YouTube.
+  { name: /^(?:feature|pp|source_ve_path)$/, hosts: youtubeHostRegex }, // Click position.
+  { name: /^embeds_referring_(?:euri|origin)$/, hosts: youtubeHostRegex }, // Embedding page.
+
+  // Netflix.
+  { name: /^(?:tctx|trackid|trkid)$/, hosts: netflixHostRegex }, // Row and position of a title.
 
   // HubSpot.
   'hsa_acc', // HubSpot Ads account ID.

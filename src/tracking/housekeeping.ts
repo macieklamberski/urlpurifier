@@ -1,4 +1,5 @@
 import { parseUrl, stripWww } from 'trousse'
+import { redditHosts, youtubeHostRegex } from '../constants.js'
 import type { TrackingParam, TrackingValueTest } from '../types.js'
 
 // A `ref` value with a url delimiter or whitespace is more than a host: `example.com/page` would
@@ -78,6 +79,10 @@ export const housekeepingParams: Array<TrackingParam> = [
 
   // Adobe Target.
   'at_preview_index', // Preview index.
+
+  // Social sites.
+  { name: 'rdt', hosts: redditHosts }, // Reddit redirect counter.
+  { name: 'ab_channel', hosts: youtubeHostRegex }, // Channel name on a YouTube video link.
 
   // Reader apps.
   '__readwiseLocation', // Readwise Reader position tracking.
