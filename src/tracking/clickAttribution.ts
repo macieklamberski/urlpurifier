@@ -11,12 +11,13 @@ const douyinHostRegex = /(?:^|\.)(?:douyin|iesdouyin)\.com$/
 const kuaishouHostRegex = /(?:^|\.)(?:kuaishou\.com|m\.chenzhongtech\.com)$|^m\.gifshow\.com$/
 const xiaohongshuHostRegex = /(?:^|\.)xiaohongshu\.com$/
 
-// Affiliate click urls, on `s.click` of AliExpress and Taobao and on `uland.taobao.com`, keep their
-// whole query.
+// `s.click` of AliExpress and Taobao and `uland.taobao.com` hold affiliate click urls, so these
+// skip them.
 export const aliexpressHostRegex = /^(?!s\.click\.)(?:.+\.)?aliexpress\.(?:com|ru|us)$/
 export const taobaoHostRegex = /^(?!(?:s\.click|uland)\.)(?:.+\.)?(?:taobao|tmall)\.com$/
 
 export const bilibiliHostRegex = /(?:^|\.)bilibili\.com$/
+
 export const tiktokHosts = [
   'tiktok.com',
   'm.tiktok.com',

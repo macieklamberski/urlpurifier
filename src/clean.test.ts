@@ -2325,6 +2325,9 @@ const shopSiteLinks: Array<[string, string]> = [
 
 const shopSiteForeignLinks = [
   'https://example.com/item?_r=1&_t=ZT-94Kq95YyDrZ&web_id=7322976963333031467&u_code=d5hc0jal5d9ima',
+  'https://example.com/item?from_source=webtop_search&spm_id_from=333.1007',
+  'https://example.com/item?is_from_webapp=1&sender_device=pc',
+  'https://example.com/item?share_app_id=1180&share_author_id=6762966011353302021',
   'https://example.com/item?share_medium=iphone&share_source=WEIXIN&seid=940795834031220443',
   'https://example.com/item?scm=1007.13339.146401.0&btsid=8440bd23&algo_exp_id=92955158',
   'https://example.com/item?pvid=35859851-c214-40ed-8ddf-a66b512d8890&cpp=1&ut_sk=1.WsXYA3Zp',
