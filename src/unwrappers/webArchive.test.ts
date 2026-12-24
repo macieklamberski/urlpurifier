@@ -264,12 +264,6 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(value)).toBeUndefined()
   })
 
-  it('should return undefined for the save path', () => {
-    const value = new URL('https://web.archive.org/save/https://example.com/page')
-
-    expect(unwrapWebArchive(value)).toBeUndefined()
-  })
-
   it('should drop the query of the snapshot after an encoded target', () => {
     const value = new URL(
       'https://web.archive.org/web/20200101000000/https%3A%2F%2Fexample.com%2Fpage%3Fid%3D7?utm_source=rss',
@@ -304,5 +298,40 @@ describe('unwrapWebArchive', () => {
     const expected = 'https://example.com/page#top'
 
     expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
+  it('should extract the target from a Save Page Now link', () => {
+    const value = new URL('https://web.archive.org/save/https://example.com/a?id=5')
+    const expected = 'https://example.com/a?id=5'
+
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
+  it('should extract an encoded target from a Save Page Now link', () => {
+    const value = new URL(
+      'https://web.archive.org/save/https%3A%2F%2Fexample.com%2Fmagazine%2Farticle%2F',
+    )
+    const expected = 'https://example.com/magazine/article/'
+
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
+  it('should extract the target from a Save Page Now embed link', () => {
+    const value = new URL('https://web.archive.org/save/_embed/http://example.com/photos/a.jpg')
+    const expected = 'http://example.com/photos/a.jpg'
+
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
+  it('should keep the wrapper for the Save Page Now form', () => {
+    const value = 'https://web.archive.org/save/'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
+  })
+
+  it('should keep the wrapper for a Save Page Now status page', () => {
+    const value = 'https://web.archive.org/save/status/spn2-0a1b2c'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
   })
 })
