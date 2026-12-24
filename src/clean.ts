@@ -291,7 +291,8 @@ const isUnwrapperList = (
 }
 
 // Apply unwrappers in order and return the first extracted target URL that survives cleaning,
-// serialized as in purifyUrl, or undefined when none match or the input cannot be parsed.
+// serialized as in purifyUrl, or undefined when none match or the input cannot be parsed. Opens
+// one wrapper unless `maxUnwrapDepth` allows more, then returns the innermost target.
 export function unwrapUrl(url: string, options?: UnwrapUrlOptions): string | undefined
 /** @deprecated Pass the list as `{ unwrappers }` instead. Removed in 4.0.0. */
 export function unwrapUrl(url: string, unwrappers: ReadonlyArray<UrlUnwrapper>): string | undefined
@@ -303,6 +304,11 @@ export function unwrapUrl(
     ? { unwrappers: unwrappersOrOptions }
     : unwrappersOrOptions
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
+  const maxUnwrapDepth = options?.maxUnwrapDepth ?? 1
+  const unwrapOptions: UrlUnwrapperOptions = {
+    repairUrlFn: options?.repairUrlFn,
+    resolveUrlFn: options?.resolveUrlFn,
+  }
   // biome-ignore lint/plugin/noUrlHookBypass: The caller's url hooks already repaired and resolved the input.
   const parsed = parseUrl(url)
 
@@ -311,16 +317,21 @@ export function unwrapUrl(
   }
 
   const index = getUnwrapperIndex(unwrappers)
-  const target = applyUnwrappers(parsed, unwrappers, index, {
-    repairUrlFn: options?.repairUrlFn,
-    resolveUrlFn: options?.resolveUrlFn,
-  })
+  let target: URL | undefined
 
-  if (!target) {
-    return
+  for (let depth = 0; depth < maxUnwrapDepth; depth++) {
+    const nextTarget = parseResolvedUrl(
+      applyUnwrappers(target ?? parsed, unwrappers, index, unwrapOptions),
+    )
+
+    if (!nextTarget) {
+      break
+    }
+
+    target = nextTarget
   }
 
-  return parseResolvedUrl(target)?.href
+  return target?.href
 }
 
 // Remove tracking params, matching names case-insensitively, and return the cleaned URL in the

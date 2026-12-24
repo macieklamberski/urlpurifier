@@ -15,6 +15,7 @@ export type UrlUnwrapperOptions = {
 // What `unwrapUrl` takes in place of a bare unwrapper list.
 export type UnwrapUrlOptions = {
   unwrappers?: ReadonlyArray<UrlUnwrapper>
+  maxUnwrapDepth?: number
   repairUrlFn?: RepairUrlFn
   resolveUrlFn?: ResolveUrlFn
 }
