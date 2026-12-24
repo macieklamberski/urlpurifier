@@ -2191,6 +2191,70 @@ describe('Zara image url', () => {
   })
 })
 
+describe('Glue Up click url', () => {
+  it('should keep the ts its signature covers', () => {
+    const value =
+      'https://app.glueup.com/track/rd?type=campaign&lid=21&tracking_id=[trackingId]&redirect_url=https%3A%2F%2Fexample.com%2F&ts=1729680108&ps=OWVuenR0Rm95Z0tVYjVBOEd0Uk9GTGZ4QVhuQkcrcjM0TG00eS9tRnM1Z2xpdGEvcmFJVWNqU0tvQjN1aDdtaA=='
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep ts on the subdomain of an organization', () => {
+    const value =
+      'https://satsa.glueup.com/track/rd?type=campaign&redirect_url=https%3A%2F%2Fexample.com%2F&ts=1784796402&ps=cGFxNDFBd1RIRGdCNmxyR3pWY09CbjdrTUhGSnhBVDk2M'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip other tracking params', () => {
+    const value =
+      'https://app.glueup.com/track/rd?redirect_url=https%3A%2F%2Fexample.com%2F&ts=1729680108&ps=OWVuenR0Rm95&fbclid=abc'
+    const expected =
+      'https://app.glueup.com/track/rd?redirect_url=https%3A%2F%2Fexample.com%2F&ts=1729680108&ps=OWVuenR0Rm95'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip ts on a host that only ends in the same letters', () => {
+    const value = 'https://notglueup.com/track/rd?ts=1729680108'
+    const expected = 'https://notglueup.com/track/rd'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+})
+
+describe('iContact click url', () => {
+  it('should keep the cfid its signature covers', () => {
+    const value =
+      'https://click.icptrack.com/icp/rclick.php?cid=321494&mid=869021&destination=https%3A%2F%2Fexample.com%2F&cfid=96178&vh=913a3c56c4f1c2a3e6555389a859e6ea6d7b04542b73d1482797d617e16672cc'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep cfid on the numbered host of an account', () => {
+    const value =
+      'https://click-545690.icptrack.com/icp/rclick.php?cid=545690&mid=693944&destination=https%3A%2F%2Fexample.com%2F&cfid=3237&vh=b11b8c0ff57dce384d119efcbaef3dffb627b09fbc68a8392eba164dcc56406d'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip other tracking params', () => {
+    const value =
+      'https://click.icptrack.com/icp/rclick.php?destination=https%3A%2F%2Fexample.com%2F&cfid=96178&vh=913a3c56&fbclid=abc'
+    const expected =
+      'https://click.icptrack.com/icp/rclick.php?destination=https%3A%2F%2Fexample.com%2F&cfid=96178&vh=913a3c56'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip cfid on a host that only ends in the same letters', () => {
+    const value = 'https://noticptrack.com/icp/rclick.php?cfid=96178'
+    const expected = 'https://noticptrack.com/icp/rclick.php'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+})
+
 describe('Alibaba DirectMail click url', () => {
   it('should keep ts on a click url', () => {
     const value =
@@ -2758,7 +2822,14 @@ describe('path params', () => {
     expect(purifyUrl(value)).toBe(value)
   })
 
-  it('should keep a path param whose name only an entry holds', () => {
+  it('should strip a CFID path param', () => {
+    const value = 'https://example.com/page.cfm;CFID=11714;CFTOKEN=34558592?id=7'
+    const expected = 'https://example.com/page.cfm?id=7'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep a path param whose entry tests the value', () => {
     const value = 'https://example.com/page;sid=46a3f0c2e8b1d4f6a9c3e5b7d1f2a4c6'
 
     expect(purifyUrl(value)).toBe(value)

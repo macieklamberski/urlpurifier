@@ -20,19 +20,11 @@ describe('getTrackingMatcher', () => {
     const value: Array<TrackingParam> = ['UTM_Source', utmRegex, { name: 'ref' }]
     const expected: TrackingMatcher = {
       literals: new Set(['utm_source']),
-      sessionLiterals: [],
       patterns: [utmRegex],
       entries: [{ name: 'ref' }],
     }
 
     expect(getTrackingMatcher(value)).toEqual(expected)
-  })
-
-  it('should list the session ids among the literals', () => {
-    const value: Array<TrackingParam> = ['JSESSIONID', 'utm_source']
-    const expected = ['jsessionid']
-
-    expect(getTrackingMatcher(value).sessionLiterals).toEqual(expected)
   })
 
   it('should add the www. form of each host of an entry', () => {
@@ -59,7 +51,6 @@ describe('getTrackingMatcher', () => {
     const value: Array<TrackingParam> = []
     const expected: TrackingMatcher = {
       literals: new Set(),
-      sessionLiterals: [],
       patterns: [],
       entries: [],
     }
@@ -238,6 +229,24 @@ describe('deleteTrackingParams', () => {
     const expected = 'https://example.com/page?q=shoes'
 
     deleteTrackingParams(value, ['jsessionid'])
+
+    expect(value.href).toBe(expected)
+  })
+
+  it('should delete a session id from the path on a host its entry covers', () => {
+    const value = new URL('https://example.com/page;cfid=11714?q=shoes')
+    const expected = 'https://example.com/page?q=shoes'
+
+    deleteTrackingParams(value, [{ name: 'cfid', hosts: ['example.com'] }])
+
+    expect(value.href).toBe(expected)
+  })
+
+  it('should keep a session id in the path on a host its entry does not cover', () => {
+    const value = new URL('https://example.org/page;cfid=11714?q=shoes')
+    const expected = 'https://example.org/page;cfid=11714?q=shoes'
+
+    deleteTrackingParams(value, [{ name: 'cfid', hosts: ['example.com'] }])
 
     expect(value.href).toBe(expected)
   })
