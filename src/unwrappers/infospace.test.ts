@@ -37,6 +37,15 @@ describe('unwrapInfospace', () => {
     expect(unwrapInfospace(value)).toBe(expected)
   })
 
+  it('should extract the target of a Dogpile result on ccs.dogpile.com', () => {
+    const value = new URL(
+      'http://ccs.dogpile.com/ClickHandler.ashx?encp=ld%3d20160810%26app%3d1%26c%3dinfo.dogpl%26ru%3dhttp%253a%252f%252fexample.com%252fbooks%252f&ap=1&cop=main-title',
+    )
+    const expected = 'http://example.com/books/'
+
+    expect(unwrapInfospace(value)).toBe(expected)
+  })
+
   it('should extract the target of a WebCrawler result on ccs.webcrawler.com', () => {
     const value = new URL(
       'http://ccs.webcrawler.com/ClickHandler.ashx?du=example.com%2f%3fNew-Yorks-Good-Samaritan-Law&ru=http%3a%2f%2fexample.com%2f%3fNew-Yorks-Good-Samaritan-Law',
