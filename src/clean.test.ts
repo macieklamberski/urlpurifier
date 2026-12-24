@@ -2076,6 +2076,110 @@ describe('self-referential ref param', () => {
   })
 })
 
+const visitorIdPairs = [
+  '_bta_tid=3.GcU.CCc_fg.GE4b.AifzCw..AowKqQ.b..l.Ai8k.a.VThB3A.VThWaA.eTer8Q',
+  '_cldee=yvVVtw4brY4e4DJnJ8Gm9wrMt06-3_pekXklmtKBi3D4N-JUrXCEzyZ7rIlKPgEH',
+  'adobe_mc=MCMID%3D85381836487430279414202976658903519127%7CTS%3D1593575585',
+  'adobe_mc_ref=https%3A%2F%2Fwww.google.com%2F',
+  'adobe_mc_sdid=SDID%3D5882761C56B77771-20C5EAB9F4A6ED5D%7CTS%3D1708102917',
+  'bbeml=tp-JnbQKmfglEe_obdIa3X7mQ.jh9Xpt_ebFkqw0JQs5iM9uw',
+  'dm_i=7NIQ,X8NW,2Q6L4J,2LCI1,1',
+  'elq=69687cef7ba5480eb01403b67061a523',
+  'ET_RID=50021218',
+  'ml_sub=2685160030524675798',
+  'ml_sub_hash=c3v1',
+  'os_ehash=44@experian:ce90181b0c3c1c3ceab4056c1ed1ff02',
+  'sc_customer=4c273631e5af1de2c2532e76e5ab0234',
+  'sc_eh=dce96511bd4d0f151',
+  'sc_uid=NddwLWGhWM',
+  'spUserID=MTU0NjQwMzQ1NjQxS0',
+  'trk_contact=8T0747KP65NMVFNSLND94PJNEK',
+]
+
+const eloquaHosts = [
+  'app.explore.example.com',
+  'application.example.com',
+  'apps.global.example.com',
+  'clk.example.com',
+  'images.econnect.example.com',
+  'link.e.example.com',
+  'eloqua.com',
+  'now.eloqua.com',
+  's2027422842.t.en25.com',
+]
+
+describe('visitor id params', () => {
+  it.each(visitorIdPairs)('should strip %s', (pair) => {
+    const value = `https://example.com/article?id=42&${pair}`
+    const expected = 'https://example.com/article?id=42'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it.each(eloquaHosts)('should keep elq on the Eloqua host %s', (host) => {
+    const value = `https://${host}/e/es?s=1427524768&e=2572060&elq=69687cef7ba5480eb01403b67061a523`
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip elq on a host that only starts like an Eloqua host', () => {
+    const value = 'https://apply.example.com/?id=42&elq=69687cef7ba5480eb01403b67061a523'
+    const expected = 'https://apply.example.com/?id=42'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip elq on a host that only ends in the same letters', () => {
+    const value = 'https://noten25.com/?id=42&elq=69687cef7ba5480eb01403b67061a523'
+    const expected = 'https://noten25.com/?id=42'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip elq on a host that only starts with an Eloqua domain', () => {
+    const value = 'https://en25.com.example.com/?id=42&elq=69687cef7ba5480eb01403b67061a523'
+    const expected = 'https://en25.com.example.com/?id=42'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip cvid on MSN', () => {
+    const value =
+      'https://www.msn.com/de-de/finanzen/top-stories/neue-regeln-im-supermarkt/ar-AA1qPITh?cvid=3ec114f2f14f4d48ac4aed1ee77d4074&ei=27'
+    const expected =
+      'https://www.msn.com/de-de/finanzen/top-stories/neue-regeln-im-supermarkt/ar-AA1qPITh?ei=27'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep cvid on another host', () => {
+    const value = 'https://example.com/video?cvid=3ec114f2f14f4d48ac4aed1ee77d4074'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip a hashed user_email_address on TED', () => {
+    const value =
+      'https://www.ted.com/talks/richard_reeves_how_to_solve_the_education_crisis_for_boys_and_men/c?user_email_address=261da4b3403e372197fe941147a78e48'
+    const expected =
+      'https://www.ted.com/talks/richard_reeves_how_to_solve_the_education_crisis_for_boys_and_men/c'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep a plain user_email_address on TED', () => {
+    const value = 'https://www.ted.com/newsletter?user_email_address=reader@example.com'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep user_email_address on another host', () => {
+    const value = 'https://example.com/account?user_email_address=261da4b3403e372197fe941147a78e48'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+})
+
 describe('signed query', () => {
   it('should keep the query of a signed file url whole', () => {
     const value =
