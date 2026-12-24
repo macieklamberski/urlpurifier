@@ -1,5 +1,13 @@
 import type { TrackingParam } from '../types.js'
 
+// An Eloqua email opened in the browser, `app.<sender>/e/es`, answers 404 without `elq`. Senders name
+// the host themselves, and these are the first labels they use.
+const exceptEloquaHostRegex =
+  /^(?!(?:app|application|apps|clk|images|link)\.|(?:.+\.)?(?:en25|eloqua)\.com$)/
+
+// An address hashed to hex. A form can carry a plain address under the same name.
+const hexHashRegex = /^[0-9a-f]{32,}$/i
+
 // Ids of one person: a visitor, a session, a browser or an email recipient.
 export const visitorIdParams: Array<TrackingParam> = [
   // Google Analytics / UTM.
@@ -21,6 +29,21 @@ export const visitorIdParams: Array<TrackingParam> = [
   'mc_eid', // Mailchimp subscriber/member ID.
   'mc_tc', // Mailchimp time of click tracking.
   'mkt_tok', // Marketo email tracking token.
+  '_bta_tid', // Bronto email tracking ID.
+  '_cldee', // ClickDimensions recipient token.
+  'bbeml', // Blackbaud recipient token.
+  'dm_i', // Dotdigital recipient tag.
+  { name: 'elq', hosts: exceptEloquaHostRegex }, // Oracle Eloqua recipient ID.
+  'et_rid', // Salesforce Marketing Cloud recipient ID.
+  'ml_sub', // MailerLite subscriber ID, short form.
+  'ml_sub_hash', // MailerLite subscriber hash, short form.
+  'os_ehash', // Recipient email hash.
+  'sc_customer', // Selligent customer ID.
+  'sc_eh', // Selligent email hash.
+  'sc_uid', // Selligent recipient ID.
+  'spUserID', // Silverpop recipient ID.
+  'trk_contact', // Listrak contact ID.
+  { name: 'user_email_address', value: hexHashRegex, hosts: ['ted.com'] }, // TED newsletter.
 
   // Instagram.
   'igshid', // Instagram share ID for tracking shared content.
@@ -33,6 +56,14 @@ export const visitorIdParams: Array<TrackingParam> = [
   '__hstc', // Cross-domain visitor tracking cookie.
   '__hsfp', // Browser fingerprint for cross-domain tracking.
   '__hssc', // Session tracking (view count, session start).
+
+  // Adobe Experience Cloud.
+  'adobe_mc', // Visitor ID passed between domains.
+  'adobe_mc_ref', // Referrer passed between domains.
+  'adobe_mc_sdid', // ID of one page view.
+
+  // Microsoft.
+  { name: 'cvid', hosts: ['msn.com'] }, // MSN session ID.
 
   // Webtrekk / Mapp.
   'wtrid', // Webtrekk/Mapp referrer tracking ID.
