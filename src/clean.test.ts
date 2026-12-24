@@ -2204,6 +2204,215 @@ describe('url signed with st', () => {
   })
 })
 
+const socialSiteLinks: Array<[string, string]> = [
+  ['https://youtu.be/PtFbsZ3pfXY?si=LMIxUtIEVuITFITb&t=90', 'https://youtu.be/PtFbsZ3pfXY?t=90'],
+  [
+    'https://music.youtube.com/watch?v=cOOun1pbkJo&si=j9J5gDSNC2SowgTQ',
+    'https://music.youtube.com/watch?v=cOOun1pbkJo',
+  ],
+  [
+    'https://www.youtube-nocookie.com/embed/cOOun1pbkJo?si=LMIxUtIEVuITFITb&start=90',
+    'https://www.youtube-nocookie.com/embed/cOOun1pbkJo?start=90',
+  ],
+  [
+    'https://www.youtube.com/watch?v=K9ewUzyg7mk&feature=fvwrel',
+    'https://www.youtube.com/watch?v=K9ewUzyg7mk',
+  ],
+  [
+    'https://www.youtube.com/watch?v=cOOun1pbkJo&pp=ygUOemFtYnJhIGVzdGViYW4%3D',
+    'https://www.youtube.com/watch?v=cOOun1pbkJo',
+  ],
+  [
+    'https://www.youtube.com/watch?v=a8RHqN93qfo&source_ve_path=MjE0Mjgz&embeds_referring_euri=https%3A%2F%2Fexample.com%2F',
+    'https://www.youtube.com/watch?v=a8RHqN93qfo',
+  ],
+  [
+    'https://www.youtube.com/watch?time_continue=2&v=04bFaAZuuQM&embeds_referring_origin=https://example.com',
+    'https://www.youtube.com/watch?time_continue=2&v=04bFaAZuuQM',
+  ],
+  [
+    'https://www.youtube.com/watch?v=DwgUQYTimKs&ab_channel=E3D',
+    'https://www.youtube.com/watch?v=DwgUQYTimKs',
+  ],
+  ['https://x.com/looking_smart_?s=21&t=yQIfA7PvmX9KAmvILyLNaA', 'https://x.com/looking_smart_'],
+  [
+    'https://mobile.twitter.com/NoFunnyFacts?t=XwhYg4P2wOC3WTFsaVncaw&s=09',
+    'https://mobile.twitter.com/NoFunnyFacts',
+  ],
+  [
+    'https://x.com/latimes/status/1876312029868204538?s=46%26t=NGp4VPBAgm7IHopoLXIyBA',
+    'https://x.com/latimes/status/1876312029868204538',
+  ],
+  [
+    'https://twitter.com/StarTrek/status/1460714353682833411?t=mUMlhpYdF8O5sHJWY6DzMg%26s=19',
+    'https://twitter.com/StarTrek/status/1460714353682833411',
+  ],
+  [
+    'https://twitter.com/heyitsyogesh/status/1643842468176338944?cxt=HHwWgIDR5f2AjdAtAAAA',
+    'https://twitter.com/heyitsyogesh/status/1643842468176338944',
+  ],
+  [
+    'https://twitter.com/MarciRD?ref_src=twsrc%5Etfw&ref_url=http%3A%2F%2Fexample.com%2F',
+    'https://twitter.com/MarciRD',
+  ],
+  [
+    'https://twitter.com/i/moments/1047149988235661312?cn=ZmxleGlibGVfcmVjc18y',
+    'https://twitter.com/i/moments/1047149988235661312',
+  ],
+  [
+    'https://www.threads.com/@atul.gawande/post/DRSeu6xCXDi?xmt=AQF0mLk33jktg4AnOXqpLyZfIKXX&slof=1',
+    'https://www.threads.com/@atul.gawande/post/DRSeu6xCXDi',
+  ],
+  [
+    'https://www.threads.net/@filmriss_podcast?xmt=AQF0WGfvGrvXupCuVDq6rc2rW05uxOvpgIvwvuedclO4XQ',
+    'https://www.threads.net/@filmriss_podcast',
+  ],
+  [
+    'https://www.facebook.com/chautari24/posts/3018339024951588?__tn__=-R',
+    'https://www.facebook.com/chautari24/posts/3018339024951588',
+  ],
+  [
+    'https://web.facebook.com/groups/e.meta/files/?__cft__[0]=AZXcA5nI6lE1f-Me9qiHd',
+    'https://web.facebook.com/groups/e.meta/files/',
+  ],
+  [
+    'https://www.facebook.com/Kouraphelkythra/posts/1270000673157133?__xts__%5B0%5D=68.ARD1lSRizRDM8M',
+    'https://www.facebook.com/Kouraphelkythra/posts/1270000673157133',
+  ],
+  [
+    'https://www.facebook.com/groups/e.meta/files/?__cft__=AZXcA5nI6lE1f-Me9qiHd',
+    'https://www.facebook.com/groups/e.meta/files/',
+  ],
+  [
+    'https://www.facebook.com/groups/5468249543/permalink/10152121245439544/?comment_tracking=%7B%22tn%22%3A%22O%22%7D',
+    'https://www.facebook.com/groups/5468249543/permalink/10152121245439544/',
+  ],
+  [
+    'https://m.facebook.com/story.php?story_fbid=pfbid02wZPc9CrU4aqd6L7n4zVF7RwoHZXWwtFyaNPuHNjG9B6Q33CjgznxfmqN11trrPHal&id=100064786326428&sfnsn=scwspwa',
+    'https://m.facebook.com/story.php?story_fbid=pfbid02wZPc9CrU4aqd6L7n4zVF7RwoHZXWwtFyaNPuHNjG9B6Q33CjgznxfmqN11trrPHal&id=100064786326428',
+  ],
+  [
+    'https://www.facebook.com/groups/frosinone.italiani.it/permalink/2248253555983976/?rdid=9i4D2sMpXDAieQ5T',
+    'https://www.facebook.com/groups/frosinone.italiani.it/permalink/2248253555983976/',
+  ],
+  [
+    'https://www.facebook.com/watch/?v=583666568738065&extid=CL-UNK-UNK-UNK-AN_GK0T-GK1C',
+    'https://www.facebook.com/watch/?v=583666568738065',
+  ],
+  [
+    'https://www.facebook.com/story.php/?story_fbid=780068357266943&id=100057913576357&paipv=0',
+    'https://www.facebook.com/story.php/?story_fbid=780068357266943&id=100057913576357',
+  ],
+  [
+    'https://www.facebook.com/events/521867388254658/?action_history=%5B%7B%22surface%22%3A%22timeline%22%7D%5D',
+    'https://www.facebook.com/events/521867388254658/',
+  ],
+  [
+    'https://www.facebook.com/milkespresso/?hc_ref=SEARCH&hc_location=group',
+    'https://www.facebook.com/milkespresso/',
+  ],
+  [
+    'https://www.instagram.com/sarahjruthless/?ig_rid=7f8e5e78-1f5b-431e-93c6-2bcd49ade584',
+    'https://www.instagram.com/sarahjruthless/',
+  ],
+  [
+    'https://open.spotify.com/episode/2FenFDzrN4i4nnbEjX8kal?si=gBcQpLyqTo2GklLU_Q5tog&context=spotify%3Ashow%3A6zJHB6NsCIY9ZJo1gd9YvS',
+    'https://open.spotify.com/episode/2FenFDzrN4i4nnbEjX8kal?context=spotify%3Ashow%3A6zJHB6NsCIY9ZJo1gd9YvS',
+  ],
+  [
+    'https://open.spotify.com/episode/30DbWqUjxdo5bQbN9elPEB?go=1&sp_cid=091bbb746af460397ac453129e61ac77&nd=1&dlsi=56ac35edbc8c4504',
+    'https://open.spotify.com/episode/30DbWqUjxdo5bQbN9elPEB?go=1&nd=1',
+  ],
+  [
+    'https://www.linkedin.com/in/chadfoote?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3Bv1X%2Fk5c4RK61fZMfOviTYA%3D%3D',
+    'https://www.linkedin.com/in/chadfoote',
+  ],
+  [
+    'https://www.linkedin.com/jobs/view/4370813142/?eBP=NOT_ELIGIBLE_FOR_CHARGING&refId=Paz%2BD4Ina2h2qu%2BqfqL7rA%3D%3D&trackingId=IVIx4aYIdlcVv6XlV14hXA%3D%3D',
+    'https://www.linkedin.com/jobs/view/4370813142/',
+  ],
+  [
+    'https://uk.linkedin.com/in/marte-cazarez-d/?original_referer=https%3A%2F%2Fwww.google.com%2F',
+    'https://uk.linkedin.com/in/marte-cazarez-d/',
+  ],
+  [
+    'https://www.linkedin.com/authwall?trkInfo=AQHmltVsNZPxPgAAAX0G3p_olyGhNLXG05yd0VuQxOhsRZkou6Db9RJSlMgRPKqS&original_referer=https%3A%2F%2Fwww.google.com%2F&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fchadfoote',
+    'https://www.linkedin.com/authwall?sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fchadfoote',
+  ],
+  [
+    'https://www.linkedin.com/feed/update/urn%3Ali%3Aactivity%3A6796072137842069504/?trkEmail=eml-email_notification_single_mentioned_you_in_this_01-notifications-1',
+    'https://www.linkedin.com/feed/update/urn%3Ali%3Aactivity%3A6796072137842069504/',
+  ],
+  [
+    'https://www.netflix.com/watch/80211499?trackId=13752289&tctx=0%2C0%2Cf6cf8096991db2bf45a87694153a9536bd40ac7d',
+    'https://www.netflix.com/watch/80211499',
+  ],
+  [
+    'https://www.netflix.com/title/80986797?s=i&trkid=13752289',
+    'https://www.netflix.com/title/80986797?s=i',
+  ],
+  [
+    'https://www.reddit.com/r/CrimsonDesert/comments/1rzh79w/pearl_abyss_insider_speaking_out/?share_id=KzAQbXN-e08eisdDGlHe3',
+    'https://www.reddit.com/r/CrimsonDesert/comments/1rzh79w/pearl_abyss_insider_speaking_out/',
+  ],
+  [
+    'https://www.reddit.com/r/PowerShell/comments/kdvthf/new_powershell_version_v720preview2_release_of/?correlation_id=18af22d7-57b1-44c3-9206-79ee30f3c02f',
+    'https://www.reddit.com/r/PowerShell/comments/kdvthf/new_powershell_version_v720preview2_release_of/',
+  ],
+  [
+    'https://old.reddit.com/r/sales/?after=t3_t9nx7h&rdt=46583',
+    'https://old.reddit.com/r/sales/?after=t3_t9nx7h',
+  ],
+]
+
+const socialSiteForeignLinks = [
+  'https://example.com/watch?si=LMIxUtIEVuITFITb&feature=fvwrel&pp=ygUO&ab_channel=E3D&source_ve_path=MjE0Mjgz',
+  'https://example.com/watch?s=21&t=yQIfA7PvmX9KAmvILyLNaA&ref_src=twsrc%5Etfw&cn=news',
+  'https://example.com/watch?xmt=AQF0mLk33jktg4AnOXqpLyZfIKXX&slof=1',
+  'https://example.com/watch?__tn__=-R&hc_ref=SEARCH&rdid=9i4D2sMpXDAieQ5T&extid=CL-UNK',
+  'https://example.com/watch?action_history=opened&comment_tracking=on&paipv=0&sfnsn=mo',
+  'https://example.com/watch?embeds_referring_euri=https%3A%2F%2Fexample.org%2F',
+  'https://example.com/watch?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile&original_referer=news',
+  'https://example.com/watch?trkEmail=eml-email_notification',
+  'https://example.com/watch?ig_rid=7f8e5e78-1f5b-431e-93c6-2bcd49ade584',
+  'https://example.com/watch?sp_cid=091bbb746af460397ac453129e61ac77&dlsi=56ac35edbc8c4504',
+  'https://example.com/watch?trackingId=pP54SWgfGwdK0hKKmIS4qQ%3D%3D&refId=pP54SWgfGwdK0hKKmIS4qQ%3D%3D',
+  'https://example.com/watch?trackId=13752289&trkid=13752289',
+  'https://example.com/watch?share_id=KzAQbXN-e08eisdDGlHe3&correlation_id=18af22d7&rdt=46583',
+  'https://notyoutube.com/watch?v=cOOun1pbkJo&si=LMIxUtIEVuITFITb',
+  'https://youtube.com.example.com/watch?v=cOOun1pbkJo&si=LMIxUtIEVuITFITb',
+  'https://notfacebook.com/groups/e.meta/?rdid=9i4D2sMpXDAieQ5T',
+  'https://facebook.com.example.com/groups/e.meta/?rdid=9i4D2sMpXDAieQ5T',
+  'https://notlinkedin.com/in/chadfoote?refId=Paz%2BD4Ina2h2qu',
+  'https://linkedin.com.example.com/in/chadfoote?refId=Paz%2BD4Ina2h2qu',
+  'https://notnetflix.com/title/80986797?trkid=13752289',
+  'https://netflix.com.example.com/title/80986797?trkid=13752289',
+  'https://notspotify.com/episode/30DbWqUjxdo5bQbN9elPEB?si=gBcQpLyqTo2GklLU_Q5tog',
+  'https://spotify.com.example.com/episode/30DbWqUjxdo5bQbN9elPEB?si=gBcQpLyqTo2GklLU_Q5tog',
+]
+
+describe('social and streaming site params', () => {
+  it.each(socialSiteLinks)('should strip %s', (value, expected) => {
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it.each(socialSiteForeignLinks)('should keep %s', (value) => {
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep s on X when it is no app code', () => {
+    const value = 'https://twitter.com/search?q=feeds&s=typd'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep t on X when it is no share id', () => {
+    const value = 'https://x.com/WhiteHouse/status/2032821840633077851?t=27s'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+})
+
 describe('Zara image url', () => {
   it('should keep ts', () => {
     const value =

@@ -1,3 +1,11 @@
+import {
+  facebookHostRegex,
+  linkedinHostRegex,
+  redditHosts,
+  threadsHosts,
+  xHosts,
+  youtubeHostRegex,
+} from '../constants.js'
 import type { TrackingParam } from '../types.js'
 
 // Ids of one person: a visitor, a session, a browser or an email recipient.
@@ -25,6 +33,17 @@ export const visitorIdParams: Array<TrackingParam> = [
   // Instagram.
   'igshid', // Instagram share ID for tracking shared content.
   'igsh', // Instagram share ID (successor to igshid).
+
+  // Sites that add an id to the links people share.
+  { name: /^(?:extid|rdid)$/, hosts: facebookHostRegex }, // Facebook
+  { name: 'ig_rid', hosts: ['instagram.com'] }, // Instagram
+  { name: 'trkEmail', hosts: linkedinHostRegex }, // LinkedIn, the recipient of an email
+  { name: /^(?:correlation_id|share_id)$/, hosts: redditHosts }, // Reddit
+  { name: /^(?:dlsi|si|sp_cid)$/, hosts: /(?:^|\.)spotify\.com$/ }, // Spotify
+  { name: 'xmt', hosts: threadsHosts }, // Threads
+  { name: 'si', hosts: youtubeHostRegex }, // YouTube
+  // X writes 22 base64url characters. Some links carry `s` inside the value, as `t=<id>%26s=19`.
+  { name: 't', value: /^[\w-]{22}(?:&s=\d*)?$/, hosts: xHosts },
 
   // HubSpot.
   'hsCtaTracking', // CTA click tracking.
