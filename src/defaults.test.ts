@@ -141,6 +141,8 @@ describe('defaultUnwrappers', () => {
       'unwrapPhilpapers',
       'unwrapPinterest',
       'unwrapPocket',
+      'unwrapQqPc',
+      'unwrapQqSupport',
       'unwrapRamblerMail',
       'unwrapRedditOut',
       'unwrapRediffmail',

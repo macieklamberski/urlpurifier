@@ -346,6 +346,8 @@ import { unwrapProofpointV3 } from './unwrappers/proofpointV3.js'
 import { unwrapPrweb } from './unwrappers/prweb.js'
 import { unwrapPrxPlayer } from './unwrappers/prxPlayer.js'
 import { unwrapQqMailReader } from './unwrappers/qqMailReader.js'
+import { unwrapQqPc } from './unwrappers/qqPc.js'
+import { unwrapQqSupport } from './unwrappers/qqSupport.js'
 import { unwrapQualityClick } from './unwrappers/qualityClick.js'
 import { unwrapQzoneShare } from './unwrappers/qzoneShare.js'
 import { unwrapRakutenAffiliate } from './unwrappers/rakutenAffiliate.js'
@@ -620,6 +622,8 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapPhilpapers,
   unwrapPinterest,
   unwrapPocket,
+  unwrapQqPc,
+  unwrapQqSupport,
   unwrapRamblerMail,
   unwrapRedditOut,
   unwrapRediffmail,
