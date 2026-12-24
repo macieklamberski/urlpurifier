@@ -28,4 +28,11 @@ describe('unwrapYoutube', () => {
 
     expect(unwrapYoutube(value)).toBeUndefined()
   })
+
+  it('should extract target from q param on the dead /url path', () => {
+    const value = new URL('https://www.youtube.com/url?q=https://example.com/paito-warna-sydney')
+    const expected = 'https://example.com/paito-warna-sydney'
+
+    expect(unwrapYoutube(value)).toBe(expected)
+  })
 })
