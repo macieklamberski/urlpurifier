@@ -39,6 +39,33 @@ describe('unwrapPartnerize', () => {
     expect(unwrapPartnerize(value)).toBe(expected)
   })
 
+  it('should extract target when the segment colons are encoded', () => {
+    const value = new URL(
+      'https://prf.hn/click/camref%3A1101ljvYv/pubref%3Aalbumuuid%3D6606756D/destination%3Ahttps%3A//example.com/album/161DcuDLXP1MXOhgBIUeqy',
+    )
+    const expected = 'https://example.com/album/161DcuDLXP1MXOhgBIUeqy'
+
+    expect(unwrapPartnerize(value)).toBe(expected)
+  })
+
+  it('should extract target behind a segment holding a raw url', () => {
+    const value = new URL(
+      'https://merchant.prf.hn/click/camref:1101l3IA8x/[subaffiliatedomain:https://example.org/blog/travel.html]/destination:https%3A%2F%2Fwww.example.com%2Fholidays',
+    )
+    const expected = 'https://www.example.com/holidays'
+
+    expect(unwrapPartnerize(value)).toBe(expected)
+  })
+
+  it('should keep a raw slash of an encoded target', () => {
+    const value = new URL(
+      'https://merchant.prf.hn/click/camref:1011l5rSzM/destination:https%3A%2F%2Fwww.example.com%2Fl%2F%3Fsearchinfo%3DSigma%2035mm%20f/1.4%20Lens',
+    )
+    const expected = 'https://www.example.com/l/?searchinfo=Sigma 35mm f/1.4 Lens'
+
+    expect(unwrapPartnerize(value)).toBe(expected)
+  })
+
   it('should keep the query of a raw target', () => {
     const value = new URL(
       'https://prf.hn/click/camref:1100l4nWU/destination:https://www.example.com/search?q=lens&page=2',
@@ -85,6 +112,14 @@ describe('unwrapPartnerize', () => {
   it('should return undefined for another path', () => {
     const value = new URL(
       'https://creative.prf.hn/source/camref:1100l4nWU/destination:https://www.example.com/',
+    )
+
+    expect(unwrapPartnerize(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a segment before the path', () => {
+    const value = new URL(
+      'https://prf.hn/x/click/camref:1100l4nWU/destination:https://www.example.com/',
     )
 
     expect(unwrapPartnerize(value)).toBeUndefined()
