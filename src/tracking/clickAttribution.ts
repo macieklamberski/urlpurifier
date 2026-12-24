@@ -84,6 +84,15 @@ export const clickAttributionParams: Array<TrackingParam> = [
   'fref', // Facebook legacy referral (predecessor to fb_source).
   'gs_l', // Google Search internal logging.
   'rb_clickid', // Unknown click ID.
+  'epik', // Pinterest ad click ID.
+  'k_clickid', // Kenshoo click ID.
+  'li_fat_id', // LinkedIn ad click ID.
+  'mt_click_id', // VK myTarget click ID.
+  'rdt_cid', // Reddit Ads click ID.
+  'syclid', // Shopify click ID.
+  'sznclid', // Seznam click ID.
+  'tgclid', // Ad click ID on Disney+ links.
+  'ymclid', // Yandex Market click ID.
   'spm', // Alibaba/AliExpress on-page click position.
   'trk', // LinkedIn tracking param.
   'wickedid', // Wicked Reports Facebook attribution.
