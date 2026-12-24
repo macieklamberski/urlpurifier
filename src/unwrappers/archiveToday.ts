@@ -5,8 +5,8 @@ const pathRegex = /^\/(?:\d{14}|\d{4}\.\d{2}\.\d{2}-\d{6}|o\/[^/]+|newest)\/(?<t
 const escapedQueryRegex = /%3F/i
 const selectionHashRegex = /^#selection-\d+\.\d+-\d+\.\d+$/i
 
-// archive.today snapshot (archive.ph/<timestamp>/<URL>, archive.ph/o/<id>/<URL> and
-// archive.ph/newest/<URL>, on every archive.today mirror domain).
+// archive.today snapshot (archive.ph/<timestamp>/<target>, archive.ph/o/<id>/<target> and
+// archive.ph/newest/<target>, on every archive.today mirror domain).
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapArchiveToday = createUnwrapper({
   hosts: [

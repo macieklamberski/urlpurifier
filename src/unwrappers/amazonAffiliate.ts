@@ -10,9 +10,9 @@ const storePrefixRegex = /^(?:(?:www|smile|affiliate-program)\.)?amazon\./
 const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
 
 // Amazon affiliate click tracker (aax-<region>.amazon-adsystem.com and aax-us-iad.amazon.com,
-// /x/c/<id>/<URL>) and store redirects on amazon.<tld>:
-// /gp/redirect.html[/ref=<ref>]?location=<URL>, /exec/obidos/redirect?path=<URL>, /gp/r.html and
-// /gp/f.html?U=<URL>, /gp/slredirect/picassoRedirect.html/ref=<ref>?url=<URL>.
+// /x/c/<id>/<target>) and store redirects on amazon.<tld>:
+// /gp/redirect.html[/ref=<ref>]?location=<target>, /exec/obidos/redirect?path=<target>, /gp/r.html
+// and /gp/f.html?U=<target>, /gp/slredirect/picassoRedirect.html/ref=<ref>?url=<target>.
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapAmazonAffiliate = createUnwrapper({
   brands: 'amazon',

@@ -6,6 +6,6 @@ import { readAmpViewerTarget } from '../utils/targets.js'
 export const unwrapGoogleAmpViewer = createUnwrapper({
   brands: 'google',
   match: /^(?:www\.)?google\./,
-  ignoreLinkFragment: true,
+  ignoreLinkFragment: true, // The viewer's own params, such as `amp_tf`
   unwrap: readAmpViewerTarget,
 })
