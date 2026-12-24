@@ -201,6 +201,7 @@ describe('unwrapper categories', () => {
 // A link whose fragment the wrapper's own page reads, or an image, where a fragment means nothing.
 const fragmentOwners: Array<unknown> = [
   ...urlpurifier.imageProxyUnwrappers,
+  urlpurifier.unwrapEmbedly, // The image proxy on i.embed.ly
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapWikiwix, // #federation=
