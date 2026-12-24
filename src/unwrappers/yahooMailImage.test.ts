@@ -57,4 +57,13 @@ describe('unwrapYahooMailImage', () => {
 
     expect(unwrapYahooMailImage(value)).toBe(expected)
   })
+
+  it('should read the last of repeated url params', () => {
+    const value = new URL(
+      'https://ecp.yusercontent.com/mail?url=https%3A%2F%2Fcdn.example.com%2Fthumb.jpg&url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg&t=1554239749',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapYahooMailImage(value)).toBe(expected)
+  })
 })

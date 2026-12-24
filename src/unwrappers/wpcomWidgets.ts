@@ -2,8 +2,6 @@ import { getQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
 import { readParamTarget } from '../utils/targets.js'
 
-const hosts = 'wpcomwidgets.com'
-
 // WordPress.com widget frame around a player its post filter took out, which serves only a
 // "No hotlinking please." page:
 // wpcomwidgets.com/?src=<player>
@@ -11,7 +9,7 @@ const hosts = 'wpcomwidgets.com'
 // from them, so `src` alone is less than the target.
 // Opt-in: unwrapping swaps the site's frame for the provider's player.
 export const unwrapWpcomWidgets = createUnwrapper({
-  hosts,
+  hosts: 'wpcomwidgets.com',
   unwrap: (url, options) => {
     if (!isAnyOf(url.pathname, '/') || getQueryParam(url, 'flashvars')) {
       return

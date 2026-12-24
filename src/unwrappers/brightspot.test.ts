@@ -84,4 +84,13 @@ describe('unwrapBrightspot', () => {
 
     expect(unwrapBrightspot(value)).toBe(expected)
   })
+
+  it('should read the last of repeated url params', () => {
+    const value = new URL(
+      'https://npr.brightspotcdn.com/dims4/default/f008/?url=https%3A%2F%2Fcdn.example.com%2Fthumb.jpg&url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapBrightspot(value)).toBe(expected)
+  })
 })

@@ -125,4 +125,12 @@ describe('unwrapThreadsIntent', () => {
 
     expect(unwrapThreadsIntent(value)).toBe(expected)
   })
+
+  it('should return undefined for the intent path below another path', () => {
+    const value = new URL(
+      'https://www.threads.com/x/intent/post?url=https%3A%2F%2Fexample.com%2Fpost',
+    )
+
+    expect(unwrapThreadsIntent(value)).toBeUndefined()
+  })
 })

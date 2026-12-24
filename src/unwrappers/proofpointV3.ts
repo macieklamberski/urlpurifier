@@ -7,8 +7,6 @@ import { createUnwrapper } from '../utils/factories.js'
 const v3PathRegex = /^\/v3\/__(?<encoded>.+)__(?:;|%3B)(?<replacements>[^!%;]*)(?:!|%21)/i
 const escapedMarkerRegex = /%2A/gi
 
-const v3Hosts = ['urldefense.com', 'urldefense.proofpoint.com', 'urldefense.us']
-
 const utf8Encoder = new TextEncoder()
 
 const getUtf8ByteLength = (value: string): number => {
@@ -89,7 +87,7 @@ const decodeReplacements = (mangled: string, replacementBase64: string): string 
 // `*` and `**X` runs in the mangled URL are restored from the base64 segment.
 // Opt-in: unwrapping skips the gateway's click-time check of the target.
 export const unwrapProofpointV3 = createUnwrapper({
-  hosts: v3Hosts,
+  hosts: ['urldefense.com', 'urldefense.proofpoint.com', 'urldefense.us'],
   unwrap: (url) => {
     const match = v3PathRegex.exec(`${url.pathname}${url.search}`)
     if (!match?.groups) {

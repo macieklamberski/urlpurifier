@@ -5,6 +5,6 @@ import { readAmpViewerTarget } from '../utils/targets.js'
 // /amp/<host>/<path> for http).
 export const unwrapYahooJapanAmpViewer = createUnwrapper({
   hosts: 'search.yahoo.co.jp',
-  ignoreLinkFragment: true,
+  ignoreLinkFragment: true, // The viewer's own params, such as `amp_tf`
   unwrap: readAmpViewerTarget,
 })

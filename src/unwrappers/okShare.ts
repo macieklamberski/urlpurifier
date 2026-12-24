@@ -4,14 +4,13 @@ import { isFoldedHostOf } from '../utils/hosts.js'
 import { readParamTarget } from '../utils/targets.js'
 
 const hosts = ['odnoklassniki.ru', 'ok.ru']
-const connectHosts = ['connect.ok.ru']
 const widgetCommands = ['WidgetShare', 'WidgetSharePreview']
 
 // OK.ru share (ok.ru/dk?st.cmd=addShare&st._surl=<target>, also on odnoklassniki.ru, and
 // connect.ok.ru/offer?url= and /dk?st.cmd=WidgetShare or WidgetSharePreview with st.shareUrl=).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapOkShare = createUnwrapper({
-  hosts: [...hosts, ...connectHosts],
+  hosts: [...hosts, 'connect.ok.ru'],
   ignoreLinkFragment: true,
   unwrap: (url, options) => {
     // `/dk` serves every OK.ru action, such as the `logExternal` link shim, so the command decides.

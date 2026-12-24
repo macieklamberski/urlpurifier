@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // <target>, and wikiwix.com/cache/?url=<target>).
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapWikiwix = createQueryUnwrapper({
-  ignoreLinkFragment: true,
+  ignoreLinkFragment: true, // Wikiwix's own page reads `#federation=`
   shapes: [
     { hosts: ['archive.wikiwix.com', 'wikiwix.com'], path: '/cache/', params: 'url' },
     // wikiwix.com answers /cache/index2.php with a 404.

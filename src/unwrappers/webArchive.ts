@@ -35,15 +35,16 @@ const scholarPathRegex = /^\/work\/[a-z0-9]+\/access\/wayback\/(?<target>.+)$/i
 // snapshot such as `/web/<timestamp>im_/photo.jpg`.
 const schemelessRegex = /^(?![^/]*\.(?:jsp|php|jpg)(?:\/|$))[^/]*\./i
 
-// Web Archive snapshot wrapper (web.archive.org/web/<timestamp>[<modifier>]/<URL>), also served
+// Web Archive snapshot wrapper (web.archive.org/web/<timestamp>[<modifier>]/<target>), also served
 // from wayback, web-beta, web-wp, web-old and classic-web.archive.org, from archive.org itself and
 // from the old www and webcf.waybackmachine.org domain, the latest snapshot
-// (web.archive.org/web/<URL>), the replay path (replay.web.archive.org/<timestamp>/<URL>, also on
-// web.archive.org and replay.waybackmachine.org), the Save Page Now link
-// (web.archive.org/save/[_embed/]<URL>), which redirects to a new snapshot, Archive-It collections
-// (wayback.archive-it.org/<collection or all>/<timestamp>[<modifier>]/<URL>), and the Scholar
-// access link (scholar.archive.org/work/<id>/access/wayback/<URL>), which redirects to a Wayback
-// snapshot. Each may carry an http target with no scheme, as in `/web/<timestamp>/example.com/`.
+// (web.archive.org/web/<target>), the replay path (replay.web.archive.org/<timestamp>/<target>,
+// also on web.archive.org and replay.waybackmachine.org), the Save Page Now link
+// (web.archive.org/save/[_embed/]<target>), which redirects to a new snapshot, Archive-It
+// collections (wayback.archive-it.org/<collection or all>/<timestamp>[<modifier>]/<target>), and
+// the Scholar access link (scholar.archive.org/work/<id>/access/wayback/<target>), which redirects
+// to a Wayback snapshot. Each may carry an http target with no scheme, as in
+// `/web/<timestamp>/example.com/`.
 // Opt-in: unwrapping returns the live page, not the copy. Opt in by passing a custom unwrappers
 // array.
 export const unwrapWebArchive = createUnwrapper({
