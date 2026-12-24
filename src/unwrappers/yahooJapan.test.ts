@@ -147,4 +147,22 @@ describe('unwrapYahooJapan', () => {
 
     expect(targets.some(Boolean)).toBe(false)
   })
+
+  it('should extract target from an image search click', () => {
+    const value = new URL(
+      'https://ord.yahoo.co.jp/o/image/RV=1/RE=1517731280/RH=b3JkLnlhaG9vLmNvLmpw/RB=/RU=aHR0cDovL2V4YW1wbGUuY29tLzIwMTYvMDkvc2NodXItZmVhdHVyZS0xLmpwZz9xdWFsaXR5PTEwMA--/RS=%5EADBsSkS6Nr.',
+    )
+    const expected = 'http://example.com/2016/09/schur-feature-1.jpg?quality=100'
+
+    expect(unwrapYahooJapan(value)).toBe(expected)
+  })
+
+  it('should extract target from an auction search click', () => {
+    const value = new URL(
+      'https://ord.yahoo.co.jp/o/auction/RV=1/RU=aHR0cHM6Ly9hdWN0aW9ucy5leGFtcGxlLmpwL2l0ZW0veDE-;_ylt=A2RhOZENAUdaYgcAl_Lylu',
+    )
+    const expected = 'https://auctions.example.jp/item/x1'
+
+    expect(unwrapYahooJapan(value)).toBe(expected)
+  })
 })

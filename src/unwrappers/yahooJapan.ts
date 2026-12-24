@@ -21,10 +21,10 @@ const findEncodedTarget = (path: string): string | undefined => {
   }
 }
 
-// Yahoo! JAPAN click redirect (rdsig.yahoo.co.jp/.../RV=1/RU=<base64url target>/RS=...). The
-// target ends the path or comes before /RK=, /RS= or ;_ylt=.
+// Yahoo! JAPAN click redirect ({rdsig,ord}.yahoo.co.jp/.../RV=1/RU=<base64url target>/RS=...).
+// The target ends the path or comes before /RK=, /RS= or ;_ylt=.
 export const unwrapYahooJapan = createUnwrapper({
-  hosts: 'rdsig.yahoo.co.jp',
+  hosts: ['rdsig.yahoo.co.jp', 'ord.yahoo.co.jp'],
   unwrap: (url) => {
     const encoded = findEncodedTarget(url.pathname)
 
