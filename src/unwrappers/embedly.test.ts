@@ -66,4 +66,22 @@ describe('unwrapEmbedly', () => {
 
     expect(unwrapEmbedly(value)).toBeUndefined()
   })
+
+  it('should keep the link fragment on the player', () => {
+    const value = new URL(
+      'https://cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fexample.com%2Fembed#t=30',
+    )
+    const expected = 'https://example.com/embed#t=30'
+
+    expect(unwrapEmbedly(value)).toBe(expected)
+  })
+
+  it('should extract the page from the older frame', () => {
+    const value = new URL(
+      'http://media.embed.ly/1/frame?url=http%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D2zuDXzVYZ68&width=854&secure=true&key=d04bfffea46d4aeda930ec88cc64b87c&height=480',
+    )
+    const expected = 'http://www.youtube.com/watch?v=2zuDXzVYZ68'
+
+    expect(unwrapEmbedly(value)).toBe(expected)
+  })
 })
