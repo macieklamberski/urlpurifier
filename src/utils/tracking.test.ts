@@ -13,6 +13,7 @@ type TrackingMatcher = ReturnType<typeof getTrackingMatcher>
 
 const utmRegex = /^utm_/
 const refHostRegex = /^example\.com$/
+const decodedCfidRegex = /^11:714$/
 const numericIdRegex = /^\d+$/
 
 describe('getTrackingMatcher', () => {
@@ -238,6 +239,15 @@ describe('deleteTrackingParams', () => {
     const expected = 'https://example.com/page?q=shoes'
 
     deleteTrackingParams(value, [{ name: 'cfid', hosts: ['example.com'] }])
+
+    expect(value.href).toBe(expected)
+  })
+
+  it('should test the decoded value of a session id in the path', () => {
+    const value = new URL('https://example.com/page;cfid=11%3A714?q=shoes')
+    const expected = 'https://example.com/page?q=shoes'
+
+    deleteTrackingParams(value, [{ name: 'cfid', value: decodedCfidRegex }])
 
     expect(value.href).toBe(expected)
   })

@@ -1,5 +1,6 @@
 import {
   decodeFormPart,
+  decodePercent,
   getQueryPairs,
   getWwwPair,
   isAnyOf,
@@ -201,7 +202,7 @@ const hasSignatureParam = (url: URL): boolean => {
 // path params, as `;ts=1`, address the resource.
 const deleteSessionPairs = (url: URL, isDeleted: PathPairTest): void => {
   const pathname = url.pathname.replace(pathParamRegex, (param, name: string, value: string) => {
-    if (isAnyOf(name, sessionNames) && isDeleted(name.toLowerCase(), value)) {
+    if (isAnyOf(name, sessionNames) && isDeleted(name.toLowerCase(), decodePercent(value))) {
       return ''
     }
 
