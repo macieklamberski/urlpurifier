@@ -15,8 +15,9 @@ const hexValueRegex = /^[a-f]*\d[0-9a-f]*$/i
 const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 
 // `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it,
-// and a Zara image url 404.
-const exceptTsHostRegex = /^(?!(?:www\.)?(?:dm-cn\.aliyuncs\.com|static\.zara\.net)$)/
+// and a Zara image url and a Glue Up click url, which signs it in `ps`, 404.
+const exceptTsHostRegex =
+  /^(?!(?:(?:www\.)?(?:dm-cn\.aliyuncs\.com|static\.zara\.net)|(?:.+\.)?glueup\.com)$)/
 
 // A `ref` holding the URL's own host is Ghost's self-referral, `?ref=example.com` on example.com.
 // With any other value `ref` is often a real referral target.

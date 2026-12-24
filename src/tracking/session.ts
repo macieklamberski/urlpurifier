@@ -7,12 +7,15 @@ const aspSessionIdRegex = /^aspsessionid[a-z]{8}$/
 // label, as CJ's SubID. A value pasted with a second `?` keeps it at the end.
 const sessionIdValueRegex = /^(?=[a-z]*\d)[0-9a-z]{26,}(?:\?|$)/i
 
+// An iContact click url signs `cfid` in `vh` and answers 404 without it.
+const exceptCfidHostRegex = /^(?!(?:.+\.)?icptrack\.com$)/
+
 // Server session ids, which never change what the page shows.
 export const sessionIdParams: Array<TrackingParam> = [
   'phpsessid', // PHP
   'jsessionid', // Java servlet containers
   aspSessionIdRegex, // Classic ASP
-  'cfid', // ColdFusion
+  { name: 'cfid', hosts: exceptCfidHostRegex }, // ColdFusion
   'cftoken', // ColdFusion
   { name: 'sid', value: sessionIdValueRegex }, // Generic session id
 ]

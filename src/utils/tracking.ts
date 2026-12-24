@@ -1,9 +1,11 @@
 import {
   decodeFormPart,
+  decodePercent,
   getQueryPairs,
   getWwwPair,
   isAnyOf,
   isHostOf,
+  isPresent,
   isString,
   stripWww,
 } from 'trousse'
@@ -14,7 +16,6 @@ import { normalizeHost } from './hosts.js'
 
 type TrackingMatcher = {
   literals: Set<string>
-  sessionLiterals: Array<string> // The session ids among `literals`
   patterns: Array<RegExp>
   entries: Array<TrackingEntry>
 }
@@ -29,9 +30,24 @@ export type PairHost = {
 
 type QueryPair = [name: string, value: string]
 
-const pathParamRegex = /;(?<name>[^;/=]+)=[^;/]*/g
+type PathPairTest = (name: string, value: string) => boolean
 
-const sessionLiterals = sessionIdParams.filter(isString).map((param) => param.toLowerCase())
+const pathParamRegex = /;(?<name>[^;/=]+)=(?<value>[^;/]*)/g
+
+// The name of a param that needs no value test. The generic `sid` has one, so `;sid=` stays.
+const getUntestedName = (param: TrackingParam): string | undefined => {
+  if (isString(param)) {
+    return param.toLowerCase()
+  }
+
+  if (param instanceof RegExp || param.value || !isString(param.name)) {
+    return
+  }
+
+  return param.name.toLowerCase()
+}
+
+const sessionNames = sessionIdParams.map(getUntestedName).filter(isPresent)
 
 const trackingMatcherCache = new WeakMap<ReadonlyArray<TrackingParam>, TrackingMatcher>()
 
@@ -65,7 +81,6 @@ export const getTrackingMatcher = (params: ReadonlyArray<TrackingParam>): Tracki
 
     cached = {
       literals,
-      sessionLiterals: sessionLiterals.filter((name) => literals.has(name)),
       patterns,
       entries,
     }
@@ -185,9 +200,9 @@ const hasSignatureParam = (url: URL): boolean => {
 
 // Java servlet containers write the session id into the path, `/page;jsessionid=<id>`. Other
 // path params, as `;ts=1`, address the resource.
-const deletePathParams = (url: URL, names: Array<string>): void => {
-  const pathname = url.pathname.replace(pathParamRegex, (param, name: string) => {
-    if (isAnyOf(name, names)) {
+const deleteSessionPairs = (url: URL, isDeleted: PathPairTest): void => {
+  const pathname = url.pathname.replace(pathParamRegex, (param, name: string, value: string) => {
+    if (isAnyOf(name, sessionNames) && isDeleted(name.toLowerCase(), decodePercent(value))) {
       return ''
     }
 
@@ -211,7 +226,7 @@ export const deleteSessionPathParams = (url: URL): void => {
     return
   }
 
-  deletePathParams(url, sessionLiterals)
+  deleteSessionPairs(url, () => true)
 }
 
 // Delete tracking params in place, from the query, and the session ids among them from
@@ -230,13 +245,13 @@ export const deleteTrackingParams = (
 
   const matcher = getTrackingMatcher(trackingParams)
 
-  deletePathParams(url, matcher.sessionLiterals)
+  const pairHost = getPairHost(url)
+
+  deleteSessionPairs(url, (name, value) => isTrackedPair(matcher, name, value, pairHost))
 
   if (!url.search) {
     return
   }
-
-  const pairHost = getPairHost(url)
 
   // Kept pairs stay byte-for-byte: re-serializing through URLSearchParams turns
   // `%20` into `+`, `flag` into `flag=` and escapes `;`, which servers can read differently.
