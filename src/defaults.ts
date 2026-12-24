@@ -315,6 +315,7 @@ import { unwrapOutlookWebAccess } from './unwrappers/outlookWebAccess.js'
 import { unwrapPageflakes } from './unwrappers/pageflakes.js'
 import { unwrapPagefreezer } from './unwrappers/pagefreezer.js'
 import { unwrapPartnerAds } from './unwrappers/partnerAds.js'
+import { unwrapPartnerize } from './unwrappers/partnerize.js'
 import { unwrapPbs } from './unwrappers/pbs.js'
 import { unwrapPhilpapers } from './unwrappers/philpapers.js'
 import { unwrapPinterest } from './unwrappers/pinterest.js'
@@ -836,6 +837,7 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapNcls,
   unwrapNetaffiliation,
   unwrapPartnerAds,
+  unwrapPartnerize,
   unwrapPostAffiliatePro,
   unwrapPriceGrabber,
   unwrapQualityClick,
