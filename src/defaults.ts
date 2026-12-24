@@ -163,6 +163,7 @@ import { unwrapFeedly } from './unwrappers/feedly.js'
 import { unwrapFeedStatistics } from './unwrappers/feedStatistics.js'
 import { unwrapFeedsportal } from './unwrappers/feedsportal.js'
 import { unwrapFeedValidator } from './unwrappers/feedValidator.js'
+import { unwrapFeishu } from './unwrappers/feishu.js'
 import { unwrapFinalsite } from './unwrappers/finalsite.js'
 import { unwrapFirebaseDynamicLinks } from './unwrappers/firebaseDynamicLinks.js'
 import { unwrapFireeye } from './unwrappers/fireeye.js'
@@ -460,6 +461,7 @@ import { unwrapWebArchive } from './unwrappers/webArchive.js'
 import { unwrapWebcitation } from './unwrappers/webcitation.js'
 import { unwrapWebgains } from './unwrappers/webgains.js'
 import { unwrapWebharvest } from './unwrappers/webharvest.js'
+import { unwrapWeibo } from './unwrappers/weibo.js'
 import { unwrapWeiboShare } from './unwrappers/weiboShare.js'
 import { unwrapWeserv } from './unwrappers/weserv.js'
 import { unwrapWikidot } from './unwrappers/wikidot.js'
@@ -588,6 +590,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapEvernote,
   unwrapFacebook,
   unwrapFeedsportal,
+  unwrapFeishu,
   unwrapFtc,
   unwrapGateSc,
   unwrapGfnLinkProxy,
@@ -648,6 +651,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapVirgool,
   unwrapVisibli,
   unwrapVkAway,
+  unwrapWeibo,
   unwrapWikidot,
   unwrapWpPoczta,
   unwrapXengentr,
