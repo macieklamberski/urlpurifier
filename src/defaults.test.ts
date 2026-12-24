@@ -203,6 +203,7 @@ const fragmentOwners: Array<unknown> = [
   ...urlpurifier.imageProxyUnwrappers,
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
   urlpurifier.unwrapGoogleAmpViewer,
+  urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
   urlpurifier.unwrapWikiwix, // #federation=
   urlpurifier.unwrapYahooJapanAmpViewer,
 ]
