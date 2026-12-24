@@ -144,6 +144,7 @@ import { unwrapEffiliation } from './unwrappers/effiliation.js'
 import { unwrapEhub } from './unwrappers/ehub.js'
 import { unwrapElasticEmail } from './unwrappers/elasticEmail.js'
 import { unwrapEmbedly } from './unwrappers/embedly.js'
+import { unwrapEmbedlyImage } from './unwrappers/embedlyImage.js'
 import { unwrapEpn } from './unwrappers/epn.js'
 import { unwrapEsva } from './unwrappers/esva.js'
 import { unwrapEulerian } from './unwrappers/eulerian.js'
@@ -984,6 +985,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapDevToImage,
   unwrapDisqusImage,
   unwrapDuckduckgoImage,
+  unwrapEmbedlyImage,
   unwrapGmailImage,
   unwrapHatenaImage,
   unwrapImagekit,
