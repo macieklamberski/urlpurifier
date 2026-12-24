@@ -73,4 +73,13 @@ describe('unwrapNextImage', () => {
 
     expect(unwrapNextImage(value)).toBe(expected)
   })
+
+  it('should read the last of repeated url params', () => {
+    const value = new URL(
+      'https://example.com/_next/image?url=https%3A%2F%2Fcdn.example.com%2Fthumb.jpg&url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg&w=640&q=75',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapNextImage(value)).toBe(expected)
+  })
 })

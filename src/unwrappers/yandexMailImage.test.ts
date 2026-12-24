@@ -66,4 +66,13 @@ describe('unwrapYandexMailImage', () => {
 
     expect(unwrapYandexMailImage(value)).toBe(expected)
   })
+
+  it('should read the last of repeated url params', () => {
+    const value = new URL(
+      'https://resize.yandex.net/mailservice?url=https%3A%2F%2Fcdn.example.com%2Fthumb.jpg&url=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg&proxy=yes',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapYandexMailImage(value)).toBe(expected)
+  })
 })
