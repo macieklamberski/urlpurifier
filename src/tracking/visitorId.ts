@@ -1,7 +1,7 @@
 import type { TrackingParam } from '../types.js'
 
-// An Eloqua email opened in the browser, `app.<sender>/e/es`, answers 404 without `elq`. Senders name
-// the host themselves, and these are the first labels they use.
+// An Eloqua email opened in the browser, `app.<sender>/e/es`, answers 404 without `elq`. Senders
+// name the host themselves, and these are the first labels they use.
 const exceptEloquaHostRegex =
   /^(?!(?:app|application|apps|clk|images|link)\.|(?:.+\.)?(?:en25|eloqua)\.com$)/
 

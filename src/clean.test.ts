@@ -2103,6 +2103,7 @@ const eloquaHosts = [
   'clk.example.com',
   'images.econnect.example.com',
   'link.e.example.com',
+  'eloqua.com',
   'now.eloqua.com',
   's2027422842.t.en25.com',
 ]
@@ -2131,6 +2132,13 @@ describe('visitor id params', () => {
   it('should strip elq on a host that only ends in the same letters', () => {
     const value = 'https://noten25.com/?id=42&elq=69687cef7ba5480eb01403b67061a523'
     const expected = 'https://noten25.com/?id=42'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip elq on a host that only starts with an Eloqua domain', () => {
+    const value = 'https://en25.com.example.com/?id=42&elq=69687cef7ba5480eb01403b67061a523'
+    const expected = 'https://en25.com.example.com/?id=42'
 
     expect(purifyUrl(value)).toBe(expected)
   })
