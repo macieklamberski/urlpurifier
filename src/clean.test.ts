@@ -3175,13 +3175,19 @@ describe('tracking paths', () => {
     'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=shop-20', // Tag as the ref
     'https://www.amazon.co.jp/exec/obidos/ASIN/B0EXAMPLE1/ref=ase_shop-22/503-5509953-3335906',
     'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=ase_shopexample', // Tag with no number
+    'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=shopexample', // Tag with no number
+    'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=shop20', // Tag with its hyphen lost
+    'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=shop_example-20',
     'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1&tag=shop-20', // Query glued on with `&`
     'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/ref=sr_1_1',
     'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/188-0656598-0612201/ref=nosim',
+    'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/188-0656598-0612201//ref=nosim',
     'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/reviews',
     'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/188-0656598-061',
     'https://www.amazon.com/dp/B0EXAMPLE1/xref=sr_1_1',
   ]
+
+  const amazonNames = ['nosim', 'dp-kindle-redirect', 'mes-dp', 'olp-opf-redir', 'sr', 'sr11']
 
   const keptHostLinks = [
     'https://assoc-redirect.amazon.com/g/r/http://amzn.to/2AH6I8A/ref=as_at?linkCode=w61',
@@ -3215,6 +3221,13 @@ describe('tracking paths', () => {
   it('should keep the publisher tag before the ref segment', () => {
     const value = 'https://www.amazon.co.jp/exec/obidos/ASIN/B0EXAMPLE1/shop-22/ref=nosim'
     const expected = 'https://www.amazon.co.jp/exec/obidos/ASIN/B0EXAMPLE1/shop-22'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it.each(amazonNames)('should cut the Amazon ref name %s, which holds no underscore', (name) => {
+    const value = `https://www.amazon.com/dp/B0EXAMPLE1/ref=${name}`
+    const expected = 'https://www.amazon.com/dp/B0EXAMPLE1'
 
     expect(purifyUrl(value)).toBe(expected)
   })
@@ -3322,6 +3335,12 @@ describe('tracking paths', () => {
 
   it('should scan a long run of ref segments in linear time', () => {
     const value = `https://www.amazon.com/${'ref=a/'.repeat(120_000)}x`
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should scan a long run of underscores in linear time', () => {
+    const value = `https://www.amazon.com/ref=${'_'.repeat(300_000)}!`
 
     expect(purifyUrl(value)).toBe(value)
   })

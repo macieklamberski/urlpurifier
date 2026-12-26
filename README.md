@@ -90,7 +90,7 @@ Some sites write the list or search a link was copied from into its path. `purif
 
 | Site | Cut | Kept |
 | --- | --- | --- |
-| Amazon stores | `/ref=<source>` at the end of the path, alone or with the session id after it | A publisher's tag, which earns the commission: `/ref=nosim/shop-20`, `/ref=ase_shop-20` and `?tag=shop-20` |
+| Amazon stores | `/ref=<source>` at the end of the path, alone or with the session id after it | A publisher's tag, which earns the commission: `/ref=nosim/shop-20`, `/ref=shop-20`, `/ref=shop` and `?tag=shop-20` |
 
 ## API
 
