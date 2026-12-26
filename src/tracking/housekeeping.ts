@@ -54,6 +54,7 @@ export const housekeepingParams: Array<TrackingParam> = [
   'preview_id', // Post ID for preview. Feeds never include drafts.
   'preview_nonce', // Security token for preview. Feeds never include drafts.
   'replytocom', // Comment reply form positioning. Feeds have no comments.
+  'cn-reloaded', // Page reload after the consent notice of the Cookie Notice plugin.
 
   // Cache busters.
   { name: '_', value: cacheBusterValueRegex }, // jQuery/generic timestamp cache buster.
