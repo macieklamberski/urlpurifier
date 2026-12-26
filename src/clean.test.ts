@@ -19,6 +19,7 @@ import type {
   RepairUrlFn,
   ResolveUrlFn,
   TrackingParam,
+  TrackingPath,
   TrackingValueTest,
   UrlUnwrapper,
 } from './types.js'
@@ -40,6 +41,8 @@ import {
 const defangedSchemeRegex = /^hxxps:/i
 const protocolRelativeRegex = /^\/\//
 const httpSchemeRegex = /^http:/
+const sentPathRegex = /sent\/$/
+const exampleHostRegex = /^[a-z]{2}\.example\.com$/
 
 const exampleUnwrapper = createQueryUnwrapper({
   hosts: 'redirect.example.com',
@@ -3161,5 +3164,171 @@ describe('purifyUrl with a custom resolveUrlFn', () => {
     })
 
     expect(purified).toBe(expected)
+  })
+})
+
+describe('tracking paths', () => {
+  const keptAmazonLinks = [
+    'https://www.amazon.co.jp/exec/obidos/ASIN/B0EXAMPLE1/ref=nosim/shop-22', // Tag after the ref
+    'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=nosim/shopexample', // Tag with no number
+    'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=nosim/shop-20/188-0656598-0612201',
+    'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=shop-20', // Tag as the ref
+    'https://www.amazon.co.jp/exec/obidos/ASIN/B0EXAMPLE1/ref=ase_shop-22/503-5509953-3335906',
+    'https://www.amazon.com/exec/obidos/ASIN/B0EXAMPLE1/ref=ase_shopexample', // Tag with no number
+    'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1&tag=shop-20', // Query glued on with `&`
+    'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/ref=sr_1_1',
+    'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/188-0656598-0612201/ref=nosim',
+    'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/reviews',
+    'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_1/188-0656598-061',
+    'https://www.amazon.com/dp/B0EXAMPLE1/xref=sr_1_1',
+  ]
+
+  const keptHostLinks = [
+    'https://assoc-redirect.amazon.com/g/r/http://amzn.to/2AH6I8A/ref=as_at?linkCode=w61',
+    'https://www.amazon.example.com/dp/B0EXAMPLE1/ref=sr_1_9',
+    'https://exampleamazon.com/dp/B0EXAMPLE1/ref=sr_1_9',
+    'https://example.com/dp/B0EXAMPLE1/ref=sr_1_9',
+  ]
+
+  it('should cut the ref segment that ends an Amazon path', () => {
+    const value = 'https://www.amazon.com/Example-Book/dp/B0EXAMPLE1/ref=sr_1_9?th=1'
+    const expected = 'https://www.amazon.com/Example-Book/dp/B0EXAMPLE1?th=1'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should cut the ref segment and the session id after it', () => {
+    const value =
+      'https://www.amazon.com/gp/voting/cast/B0EXAMPLE1/ref=cm_cr_x/188-0656598-0612201?ie=UTF8'
+    const expected = 'https://www.amazon.com/gp/voting/cast/B0EXAMPLE1?ie=UTF8'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should cut the ref segment with a trailing slash', () => {
+    const value = 'https://www.amazon.com/dp/B0EXAMPLE1/ref=asc_df_B0EXAMPLE1/?tag=shop-20'
+    const expected = 'https://www.amazon.com/dp/B0EXAMPLE1?tag=shop-20'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep the publisher tag before the ref segment', () => {
+    const value = 'https://www.amazon.co.jp/exec/obidos/ASIN/B0EXAMPLE1/shop-22/ref=nosim'
+    const expected = 'https://www.amazon.co.jp/exec/obidos/ASIN/B0EXAMPLE1/shop-22'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should cut a share ref holding a dot', () => {
+    const value = 'https://www.amazon.es/dp/B0EXAMPLE1/ref=cm_sw_r_cp_apa_i_s.QeDb828Y6J2'
+    const expected = 'https://www.amazon.es/dp/B0EXAMPLE1'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should cut a ref segment holding two digits before more of the name', () => {
+    const value = 'https://www.amazon.com/dp/B0EXAMPLE1/ref=pd-10_img'
+    const expected = 'https://www.amazon.com/dp/B0EXAMPLE1'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should cut a ref segment that is the whole path', () => {
+    const value = 'https://smile.amazon.co.uk/ref=smi_se_saas'
+    const expected = 'https://smile.amazon.co.uk/'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep the spelling of the rest of the link', () => {
+    const value =
+      'https://us.amazon.com/-/de/Caf%c3%a9-(Buch)/dp/B0EXAMPLE1/ref=sr_1_3?k=a%20b+c&flag&x=%fc#Top'
+    const expected =
+      'https://us.amazon.com/-/de/Caf%c3%a9-(Buch)/dp/B0EXAMPLE1?k=a%20b+c&flag&x=%fc#Top'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it.each(keptAmazonLinks)('should keep the path of %s', (value) => {
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it.each(keptHostLinks)('should keep the path of a link off the Amazon stores: %s', (value) => {
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should cut the ref segment of an unwrapped target', () => {
+    const value =
+      'https://www.google.com/url?q=https%3A%2F%2Fwww.amazon.de%2Fdp%2FB0EXAMPLE1%2Fref%3Dsr_1_9'
+    const expected = 'https://www.amazon.de/dp/B0EXAMPLE1'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should unwrap an Amazon redirect with a ref segment', () => {
+    const value =
+      'https://www.amazon.com/gp/slredirect/picassoRedirect.html/ref=pa_sp_atf_aps_sr_pg1_1?url=https%3A%2F%2Fexample.com%2Fpage'
+    const expected = 'https://example.com/page'
+
+    expect(purifyUrl(value, { unwrappers: affiliateUnwrappers })).toBe(expected)
+  })
+
+  it('should unwrap an Amazon redirect whose ref segment an earlier run cut', () => {
+    const value =
+      'https://www.amazon.com/gp/slredirect/picassoRedirect.html/ref=pa_sp_atf_aps_sr_pg1_1?url=https%3A%2F%2Fexample.com%2Fpage'
+    const expected = 'https://example.com/page'
+    const cleaned = purifyUrl(value)
+
+    expect(purifyUrl(cleaned, { unwrappers: affiliateUnwrappers })).toBe(expected)
+  })
+
+  it('should keep the path with no tracking paths', () => {
+    const value = 'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_9'
+
+    expect(purifyUrl(value, { trackingPaths: [] })).toBe(value)
+  })
+
+  it('should keep the path of a signed url whole', () => {
+    const value = 'https://www.amazon.com/dp/B0EXAMPLE1/ref=sr_1_9?signature=abc'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should cut what a custom rule matches on its host and the www. form', () => {
+    const value = 'https://www.example.com/pin/42/sent/?id=7'
+    const expected = 'https://www.example.com/pin/42/?id=7'
+    const trackingPaths: Array<TrackingPath> = [{ hosts: ['example.com'], path: sentPathRegex }]
+
+    expect(purifyUrl(value, { trackingPaths })).toBe(expected)
+  })
+
+  it('should cut what a custom rule matches on a host its regex takes', () => {
+    const value = 'https://de.example.com/pin/42/sent/'
+    const expected = 'https://de.example.com/pin/42/'
+    const trackingPaths: Array<TrackingPath> = [{ hosts: exampleHostRegex, path: sentPathRegex }]
+
+    expect(purifyUrl(value, { trackingPaths })).toBe(expected)
+  })
+
+  it('should cut what a custom rule matches on a host beside its brands', () => {
+    const value = 'https://pin.test/pin/42/sent/'
+    const expected = 'https://pin.test/pin/42/'
+    const trackingPaths: Array<TrackingPath> = [
+      { brands: 'example', hosts: ['pin.test'], path: sentPathRegex },
+    ]
+
+    expect(purifyUrl(value, { trackingPaths })).toBe(expected)
+  })
+
+  it('should scan a long run of ref segments in linear time', () => {
+    const value = `https://www.amazon.com/${'ref=a/'.repeat(120_000)}x`
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should scan a long run of slashes in linear time', () => {
+    const value = `https://www.amazon.com/dp${'/'.repeat(300_000)}x`
+
+    expect(purifyUrl(value)).toBe(value)
   })
 })

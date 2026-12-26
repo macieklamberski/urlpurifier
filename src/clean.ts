@@ -11,7 +11,7 @@ import {
   toRawUrl,
 } from 'trousse'
 import { controlCharactersRegex } from './constants.js'
-import { defaultTrackingParams, defaultUnwrappers } from './defaults.js'
+import { defaultTrackingParams, defaultTrackingPaths, defaultUnwrappers } from './defaults.js'
 import type {
   PurifyUrlOptions,
   TrackingParam,
@@ -25,6 +25,7 @@ import { repairTarget } from './utils/targets.js'
 import {
   deleteSessionPathParams,
   deleteTrackingParams,
+  deleteTrackingPaths,
   getPairHost,
   getTrackingMatcher,
   isTrackedPair,
@@ -371,11 +372,12 @@ export const isTrackingParam = (
   return isTrackedPair(matcher, name.toLowerCase(), value ?? '', pairHost)
 }
 
-// Unwrap redirect/affiliate wrappers, then strip tracking params, and return the result in the
-// URL Standard serialization. Input that is no http(s) url is returned unchanged.
+// Unwrap redirect/affiliate wrappers, then strip tracking params and tracking parts of the path, and
+// return the result in the URL Standard serialization. Input that is no http(s) url is returned unchanged.
 export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
   const unwrappers = options?.unwrappers ?? defaultUnwrappers
   const trackingParams = options?.trackingParams ?? defaultTrackingParams
+  const trackingPaths = options?.trackingPaths ?? defaultTrackingPaths
   const maxUnwrapDepth = options?.maxUnwrapDepth ?? 12
   const unwrapOptions: UrlUnwrapperOptions = {
     repairUrlFn: options?.repairUrlFn,
@@ -418,6 +420,7 @@ export const purifyUrl = (url: string, options?: PurifyUrlOptions): string => {
     const { href } = current
 
     deleteTrackingParams(current, trackingParams)
+    deleteTrackingPaths(current, trackingPaths)
 
     if (current.href === href) {
       return href

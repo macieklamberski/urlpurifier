@@ -4,6 +4,7 @@ import {
   getQueryPairs,
   getWwwPair,
   isAnyOf,
+  isBrandDomainOf,
   isHostOf,
   isPresent,
   isString,
@@ -11,7 +12,7 @@ import {
 } from 'trousse'
 import { sessionIdParams } from '../tracking/session.js'
 import { signatureParams } from '../tracking/signature.js'
-import type { TrackingEntry, TrackingParam } from '../types.js'
+import type { TrackingEntry, TrackingParam, TrackingPath } from '../types.js'
 import { normalizeHost } from './hosts.js'
 
 type TrackingMatcher = {
@@ -275,4 +276,40 @@ export const deleteTrackingParams = (
   }
 
   url.search = keptPairs.join('&')
+}
+
+const isOnPathHost = (pairHost: PairHost, rule: TrackingPath): boolean => {
+  if (!pairHost.url || (rule.match && !isHostOf(pairHost.url, rule.match))) {
+    return false
+  }
+
+  if (rule.brands !== undefined && isBrandDomainOf(pairHost.url, rule.brands)) {
+    return true
+  }
+
+  if (!rule.hosts) {
+    return false
+  }
+
+  const hosts = Array.isArray(rule.hosts) ? rule.hosts.flatMap(getWwwPair) : rule.hosts
+
+  return isPairHostOf(pairHost, hosts)
+}
+
+// Cut what each rule on the url's host matches in the path, in place. A url whose query carries a
+// signature param is kept whole.
+export const deleteTrackingPaths = (url: URL, trackingPaths: ReadonlyArray<TrackingPath>): void => {
+  const pairHost = getPairHost(url)
+
+  for (const rule of trackingPaths) {
+    if (!isOnPathHost(pairHost, rule)) {
+      continue
+    }
+
+    const pathname = url.pathname.replace(rule.path, '')
+
+    if (pathname !== url.pathname && !hasSignatureParam(url)) {
+      url.pathname = pathname
+    }
+  }
 }
