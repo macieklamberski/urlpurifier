@@ -175,6 +175,7 @@ import { unwrapFlattrSubmit } from './unwrappers/flattrSubmit.js'
 import { unwrapFlexoffers } from './unwrappers/flexoffers.js'
 import { unwrapFlipboard } from './unwrappers/flipboard.js'
 import { unwrapFlipboardShare } from './unwrappers/flipboardShare.js'
+import { unwrapForocoches } from './unwrappers/forocoches.js'
 import { unwrapFortimail } from './unwrappers/fortimail.js'
 import { unwrapFriendFeed } from './unwrappers/friendFeed.js'
 import { unwrapFtc } from './unwrappers/ftc.js'
@@ -827,6 +828,7 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapExpediaAffiliate,
   unwrapFiverr,
   unwrapFlexoffers,
+  unwrapForocoches,
   unwrapGeoriot,
   unwrapGroupon,
   unwrapGurunavi,
