@@ -18,18 +18,18 @@ describe('unwrapAmpCache', () => {
 
   it('should extract HTTPS target from publisher subdomain', () => {
     const value = new URL(
-      'https://www-bbc-com.cdn.ampproject.org/c/s/www.bbc.com/news/amp/business-48879976',
+      'https://www-example-com.cdn.ampproject.org/c/s/www.example.com/news/amp/business-48879976',
     )
-    const expected = 'https://www.bbc.com/news/amp/business-48879976'
+    const expected = 'https://www.example.com/news/amp/business-48879976'
 
     expect(unwrapAmpCache(value)).toBe(expected)
   })
 
   it('should extract HTTP target when /s/ prefix is missing', () => {
     const value = new URL(
-      'https://www-bbc-co-uk.cdn.ampproject.org/c/www.bbc.co.uk/news/amp/technology-40932487',
+      'https://www-example-org.cdn.ampproject.org/c/www.example.org/news/amp/technology-40932487',
     )
-    const expected = 'http://www.bbc.co.uk/news/amp/technology-40932487'
+    const expected = 'http://www.example.org/news/amp/technology-40932487'
 
     expect(unwrapAmpCache(value)).toBe(expected)
   })

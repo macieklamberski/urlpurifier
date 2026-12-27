@@ -73,8 +73,8 @@ describe('unwrapSurly', () => {
   })
 
   it('should drop the scheme of a target that keeps it', () => {
-    const value = new URL('https://www.sur.ly/o/http://www.flipadvisor101.com')
-    const expected = 'https://www.flipadvisor101.com'
+    const value = new URL('https://www.sur.ly/o/http://www.example.com')
+    const expected = 'https://www.example.com'
 
     expect(unwrapSurly(value)).toBe(expected)
   })

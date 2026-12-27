@@ -4,9 +4,9 @@ import { unwrapCaLegislature } from './caLegislature.js'
 describe('unwrapCaLegislature', () => {
   it('should extract target from url param', () => {
     const value = new URL(
-      'https://lcmspubcontact.lc.ca.gov/PublicLCMS/LinkTracking.php?id=1015399&eaid=113280&url=https%3A%2F%2Fwww.sacbee.com%2Fnews%2Flocal%2Farticle311843404.html&tid=AD1C965837823',
+      'https://lcmspubcontact.lc.ca.gov/PublicLCMS/LinkTracking.php?id=1015399&eaid=113280&url=https%3A%2F%2Fwww.example.com%2Fnews%2Flocal%2Farticle311843404.html&tid=AD1C965837823',
     )
-    const expected = 'https://www.sacbee.com/news/local/article311843404.html'
+    const expected = 'https://www.example.com/news/local/article311843404.html'
 
     expect(unwrapCaLegislature(value)).toBe(expected)
   })
@@ -23,9 +23,9 @@ describe('unwrapCaLegislature', () => {
 
   it('should extract a raw target with no other params', () => {
     const value = new URL(
-      'https://lcmspubcontact.lc.ca.gov/PublicLCMS/LinkTracking.php?url=https://bdfep22.xyz',
+      'https://lcmspubcontact.lc.ca.gov/PublicLCMS/LinkTracking.php?url=https://example.com',
     )
-    const expected = 'https://bdfep22.xyz'
+    const expected = 'https://example.com'
 
     expect(unwrapCaLegislature(value)).toBe(expected)
   })

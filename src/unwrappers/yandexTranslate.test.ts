@@ -22,9 +22,9 @@ describe('unwrapYandexTranslate', () => {
 
   it('should extract an http target when the scheme segment is missing', () => {
     const value = new URL(
-      'https://translated.turbopages.org/proxy_u/ru-en.en.44506f2b-65c7e6e8-0bdcbce6-74722d776562/kremlin.ru/events/president/news/70565',
+      'https://translated.turbopages.org/proxy_u/ru-en.en.44506f2b-65c7e6e8-0bdcbce6-74722d776562/example.com/events/president/news/70565',
     )
-    const expected = 'http://kremlin.ru/events/president/news/70565'
+    const expected = 'http://example.com/events/president/news/70565'
 
     expect(unwrapYandexTranslate(value)).toBe(expected)
   })
