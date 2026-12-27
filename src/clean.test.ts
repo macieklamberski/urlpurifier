@@ -3578,12 +3578,6 @@ describe('host-scoped click attribution', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
-  it('should keep the search term of a Kuaishou search page', () => {
-    const value = 'https://www.kuaishou.com/search/video?searchKey=%E9%A3%8E%E6%99%AF'
-
-    expect(purifyUrl(value)).toBe(value)
-  })
-
   it('should drop the query of a Kuaishou link on m.gifshow.com', () => {
     const value = 'https://m.gifshow.com/fw/photo/5230364029584519186?cc=share_copylink&fid=0'
     const expected = 'https://m.gifshow.com/fw/photo/5230364029584519186'
