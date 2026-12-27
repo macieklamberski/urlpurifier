@@ -40,9 +40,21 @@ export type TrackingEntry = {
 // param name, or an entry. Patterns should be anchored (^...$).
 export type TrackingParam = string | RegExp | TrackingEntry
 
+type TrackingPathHosts =
+  | { hosts: Array<string> | RegExp; brands?: string | ReadonlyArray<string> }
+  | { brands: string | ReadonlyArray<string>; hosts?: Array<string> | RegExp }
+
+// A part of the path that is tracking on some hosts: whatever `path` matches in the pathname is cut.
+// `hosts` matches as a tracking entry's does, and `brands` and `match` as an unwrapper's do.
+export type TrackingPath = TrackingPathHosts & {
+  path: RegExp
+  match?: RegExp // Narrows the hosts above to those it takes
+}
+
 export type PurifyUrlOptions = {
   unwrappers?: ReadonlyArray<UrlUnwrapper>
   trackingParams?: ReadonlyArray<TrackingParam>
+  trackingPaths?: ReadonlyArray<TrackingPath>
   maxUnwrapDepth?: number
   repairUrlFn?: RepairUrlFn
   resolveUrlFn?: ResolveUrlFn

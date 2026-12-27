@@ -3,9 +3,10 @@ import { affiliateParams } from './tracking/affiliate.js'
 import { campaignParams } from './tracking/campaign.js'
 import { clickAttributionParams } from './tracking/clickAttribution.js'
 import { housekeepingParams } from './tracking/housekeeping.js'
+import { clickAttributionPaths } from './tracking/paths.js'
 import { sessionIdParams } from './tracking/session.js'
 import { visitorIdParams } from './tracking/visitorId.js'
-import type { TrackingParam, UrlUnwrapper } from './types.js'
+import type { TrackingParam, TrackingPath, UrlUnwrapper } from './types.js'
 import { unwrap2performant } from './unwrappers/2performant.js'
 import { unwrap4pda } from './unwrappers/4pda.js'
 import { unwrap12ft } from './unwrappers/12ft.js'
@@ -523,6 +524,9 @@ export const defaultTrackingParams: Array<TrackingParam> = [
   ...sessionIdParams,
   ...housekeepingParams,
 ]
+
+// Applied by purifyUrl to the path.
+export const defaultTrackingPaths: Array<TrackingPath> = [...clickAttributionPaths]
 
 // Every known param, opt-in categories included.
 export const knownTrackingParams: Array<TrackingParam> = [

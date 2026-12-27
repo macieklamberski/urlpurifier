@@ -4,7 +4,7 @@ import { readParamTarget, resolvePathTarget } from '../utils/targets.js'
 
 const amazonPathRegex = /^\/x\/c\/[^/]+\/(?<target>https?:\/\/.+)$/i
 const storeRedirectPathRegex = /^\/gp\/redirect\.html(?:\/ref=.+)?$/i
-const sponsoredRedirectPathRegex = /^\/gp\/slredirect\/picassoRedirect\.html\/ref=.+$/i
+const sponsoredRedirectPathRegex = /^\/gp\/slredirect\/picassoRedirect\.html(?:\/ref=.+)?$/i
 
 const storePrefixRegex = /^(?:(?:www|smile|affiliate-program)\.)?amazon\./
 const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
@@ -12,7 +12,7 @@ const emailRedirectPaths = ['/gp/r.html', '/gp/f.html']
 // Amazon affiliate click tracker (aax-<region>.amazon-adsystem.com and aax-us-iad.amazon.com,
 // /x/c/<id>/<target>) and store redirects on amazon.<tld>:
 // /gp/redirect.html[/ref=<ref>]?location=<target>, /exec/obidos/redirect?path=<target>, /gp/r.html
-// and /gp/f.html?U=<target>, /gp/slredirect/picassoRedirect.html/ref=<ref>?url=<target>.
+// and /gp/f.html?U=<target>, /gp/slredirect/picassoRedirect.html[/ref=<ref>]?url=<target>.
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapAmazonAffiliate = createUnwrapper({
   brands: 'amazon',

@@ -84,15 +84,29 @@ Tracking params are grouped like the unwrappers, by what stripping them takes aw
 
 To strip more, see [Choosing tracking params](#choosing-tracking-params).
 
+### Tracking paths
+
+Some sites write the list or search a link was copied from into its path. `purifyUrl` cuts it with the rules in `defaultTrackingPaths`, on by default:
+
+| Site | Cut | Kept |
+| --- | --- | --- |
+| Amazon stores | `/ref=<source>` at the end of the path, alone or with the session id after it | A publisher's tag, which earns the commission: `/ref=nosim/shop-20`, `/ref=shop-20`, `/ref=shop` and `?tag=shop-20` |
+
 ## API
 
 ### `purifyUrl(url, options?)`
 
-Unwraps wrappers, repeatedly since they nest, then strips tracking params. The result is serialized per the URL Standard, and input that can't be parsed comes back unchanged, so the result is always safe to display.
+Unwraps wrappers, repeatedly since they nest, then strips tracking params and cuts tracking paths. The result is serialized per the URL Standard, and input that can't be parsed comes back unchanged, so the result is always safe to display.
 
 ```typescript
 import { repairUrl, resolveUrl } from 'trousse'
-import { defaultTrackingParams, defaultUnwrappers, purifyUrl, unwrapWebArchive } from 'urlpurifier'
+import {
+  defaultTrackingParams,
+  defaultTrackingPaths,
+  defaultUnwrappers,
+  purifyUrl,
+  unwrapWebArchive,
+} from 'urlpurifier'
 
 purifyUrl(url, {
   // First match wins per pass.
@@ -107,6 +121,8 @@ purifyUrl(url, {
     // Only on these hosts, and `/^/` matches every name.
     { name: /^/, hosts: ['share.example.com', 'go.example.com'] },
   ],
+  // What `path` matches in the path is cut, on the rule's hosts only. Pass `[]` to turn it off.
+  trackingPaths: [...defaultTrackingPaths, { hosts: ['example.com'], path: /\/sent\/?$/ }],
   // The default.
   maxUnwrapDepth: 12,
   // Repairs each unwrapped target before it is parsed. Defaults to trousse's `repairUrl`.
@@ -117,6 +133,8 @@ purifyUrl(url, {
 ```
 
 An unwrapped target that isn't a usable URL is ignored, and the wrapper is kept.
+
+A `trackingPaths` rule names its hosts with `hosts`, matched as a tracking entry's are, with `brands`, as `brands: 'amazon'` for a brand on any country domain, or with both. `match` narrows them to the hosts it matches. A url with a signature keeps its path whole. `stripTrackingParams` never cuts a tracking path.
 
 `repairUrlFn` takes the target string and, for a target that is a path on the wrapper's site, the wrapper's origin as `baseUrl`, and returns the repaired string. It replaces trousse's `repairUrl`, which trims blank edges, decodes HTML entities, reads a feed scheme, and fixes a malformed scheme or host and escaped ampersands. Pass `(url) => url` to turn it off. It never runs on the url you pass in, only on the targets unwrapped from it. `purifyUrl` and `unwrapUrl` don't repair their input: only trousse's url hooks do, repairing, then resolving, then matching, so pass in a url that `resolveUrl` from `composeUrlHooks` already returned.
 
