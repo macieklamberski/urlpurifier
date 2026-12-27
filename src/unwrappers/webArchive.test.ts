@@ -238,6 +238,15 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(new URL(value))).toBeUndefined()
   })
 
+  it('should unwrap a calendar whose target is another calendar', () => {
+    const value = new URL(
+      'https://web.archive.org/web/*/https://web.archive.org/web/*/https://example.com/page',
+    )
+    const expected = 'https://web.archive.org/web/*/https://example.com/page'
+
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
   it('should keep the closing star of a target outside a calendar', () => {
     const value = new URL('https://web.archive.org/web/2024/https://example.com/wiki/*')
     const expected = 'https://example.com/wiki/*'

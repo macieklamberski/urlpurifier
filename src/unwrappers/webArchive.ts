@@ -95,7 +95,8 @@ export const unwrapWebArchive = createUnwrapper({
       : decodePercent(match.groups.target)
     const target = isEncoded ? path : `${path}${url.search}`
 
-    // A calendar's target that holds a star lists every address under it and names no page.
+    // A star in a calendar's target lists every address under it and names no page, unless a slash
+    // follows it, as in a nested calendar.
     if (prefixListRegex.test(target) && calendarPathRegex.test(url.pathname)) {
       return
     }
