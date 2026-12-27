@@ -44,7 +44,7 @@ There are more than 400 unwrappers, each in its own file in [src/unwrappers](src
 | Link shims | `linkShimUnwrappers` | Nothing, or a platform's click count | ☑️ |
 | Press releases | `pressReleaseUnwrappers` | The issuer's click stats from the wire | |
 | Sign-in shims | `signInShimUnwrappers` | Nothing, but the shim's page needs a sign-in | |
-| Consent pages | `consentPageUnwrappers` | Nothing: the consent page sends the visitor on to the same target | |
+| Consent pages | `consentPageUnwrappers` | The page where a visitor sets their consent | |
 | Security gateways | `securityGatewayUnwrappers` | The gateway's click-time check of the target | |
 | Email tracking | `emailTrackingUnwrappers` | The sender's click stats | |
 | Affiliate links | `affiliateUnwrappers` | The publisher's commission | |

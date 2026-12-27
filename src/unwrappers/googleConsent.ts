@@ -4,7 +4,7 @@ import { readParamTarget, repairTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/(?:m|ml|dl)\/?$/i
 
-// YouTube adds these to the target on its way to the consent page and back.
+// Google and YouTube add these to the target on its way to the consent page and back.
 const consentParams = ['cbrd', 'ucbcb']
 
 // Google and YouTube consent page, whose `/m`, `/ml` and `/dl` links a site owner copies from the
