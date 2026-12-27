@@ -40,6 +40,7 @@ const prefixListUrls = [
   'https://web.archive.org/web/*/example.com/files*',
   'https://web.archive.org/web/*/https://example.com/files?id=*',
   'https://web.archive.org/*/https://example.com/files/*',
+  'https://web.archive.org/web/*/example.com/files/*?utm_source=example.com',
 ]
 
 const archiveItUrls = [

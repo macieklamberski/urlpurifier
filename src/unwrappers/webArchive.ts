@@ -36,6 +36,7 @@ const archiveItPathRegex = new RegExp(`^/${collection}/${snapshot}/(?<target>.+)
 // `_embed/` captures an image or script the page at the url loads.
 const savePathRegex = /^\/save\/(?:_embed\/)?(?<target>.+)$/i
 const scholarPathRegex = /^\/work\/[a-z0-9]+\/access\/wayback\/(?<target>.+)$/i
+const prefixListRegex = /\*(?!\/)/
 const calendarPathRegex = /^\/(?:web\/)?\d*\*\//i
 // A dot in the first segment tells a host from Wayback's own paths, such as `/web/diff/`, except
 // its own pages `/web/form-submit.jsp` and `archive.org/web/web.php`, and a relative image
@@ -47,7 +48,7 @@ const schemelessRegex = /^(?![^/]*\.(?:jsp|php|jpg)(?:\/|$))[^/]*\./i
 // from the old www and webcf.waybackmachine.org domain, the latest snapshot
 // (web.archive.org/web/<target> or web.archive.org/<target>), the snapshot closest to a partial
 // date (web.archive.org/web/<date>/<target>), the capture calendar
-// (web.archive.org/web/[<date>]*/<target>), the replay path
+// (web.archive.org/web/[<date>]*/<target> or web.archive.org/*/<target>), the replay path
 // (replay.web.archive.org/<timestamp>/<target>, also on web.archive.org and
 // replay.waybackmachine.org), the Save Page Now link (web.archive.org/save/[_embed/]<target>),
 // which redirects to a new snapshot, Archive-It collections
@@ -94,8 +95,8 @@ export const unwrapWebArchive = createUnwrapper({
       : decodePercent(match.groups.target)
     const target = isEncoded ? path : `${path}${url.search}`
 
-    // A calendar's target that ends in a star lists every address under it and names no page.
-    if (target.endsWith('*') && calendarPathRegex.test(url.pathname)) {
+    // A calendar's target that holds a star lists every address under it and names no page.
+    if (prefixListRegex.test(target) && calendarPathRegex.test(url.pathname)) {
       return
     }
 
