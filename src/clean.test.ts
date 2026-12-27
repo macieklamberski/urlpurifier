@@ -793,6 +793,20 @@ describe('stripTrackingParams', () => {
     expect(stripTrackingParams(value, [...defaultTrackingParams, ...campaignParams])).toBe(expected)
   })
 
+  it('should strip an internal campaign tag no literal names', () => {
+    const value = 'https://example.com/post?int_position=sidebar&id=42'
+    const expected = 'https://example.com/post?id=42'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
+  })
+
+  it('should keep the interest of a Dreamwidth directory search', () => {
+    const value =
+      'https://www.dreamwidth.org/directorysearch?int_like=cats&opt_format=pics&opt_pagesize=100&start_search=1'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(value)
+  })
+
   it('should keep cid, which carries functional IDs', () => {
     const value = 'https://www.google.com/maps?cid=1234567890'
 
@@ -3294,6 +3308,51 @@ describe('cache busters', () => {
 
     expect(purifyUrl(value)).toBe(expected)
   })
+
+  it('should keep the random=true that picks a page on Bear Blog', () => {
+    const value = 'https://bearblog.dev/discover/?random=true'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep random=yes', () => {
+    const value = 'https://example.com/cards?random=yes&language=fr'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep random=on', () => {
+    const value = 'https://example.com/?random=on&category=AI'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep rand=true', () => {
+    const value = 'https://example.com/watch.php?id=53d5507b99&rand=true'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should strip a numeric random', () => {
+    const value = 'https://example.com/photo.jpg?w=900&random=1798218302'
+    const expected = 'https://example.com/photo.jpg?w=900'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip a random token that starts with a flag word', () => {
+    const value = 'https://example.com/photo.jpg?w=900&random=onife9j834209oim'
+    const expected = 'https://example.com/photo.jpg?w=900'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip a fractional rand', () => {
+    const value = 'https://example.com/photo.jpg?w=900&rand=0.15384303485766682'
+    const expected = 'https://example.com/photo.jpg?w=900'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
 })
 
 describe('path params', () => {
@@ -3519,6 +3578,12 @@ describe('host-scoped click attribution', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should keep the search term of a Kuaishou search page', () => {
+    const value = 'https://www.kuaishou.com/search/video?searchKey=%E9%A3%8E%E6%99%AF'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should drop the query of a Kuaishou link on m.gifshow.com', () => {
     const value = 'https://m.gifshow.com/fw/photo/5230364029584519186?cc=share_copylink&fid=0'
     const expected = 'https://m.gifshow.com/fw/photo/5230364029584519186'
@@ -3557,6 +3622,15 @@ describe('host-scoped click attribution', () => {
       'https://www.xiaohongshu.com/discovery/item/68ac166a000000001d012571?source=webshare&xhsshare=pc_web&xsec_token=CBxtz16cD7hBeyge2T9Q3r5OWhHWYeqpxRhRb2uIoNKxk=&xsec_source=pc_share'
     const expected =
       'https://www.xiaohongshu.com/discovery/item/68ac166a000000001d012571?xsec_token=CBxtz16cD7hBeyge2T9Q3r5OWhHWYeqpxRhRb2uIoNKxk='
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep only the search term on a Xiaohongshu search page', () => {
+    const value =
+      'https://www.xiaohongshu.com/search_result?keyword=%E6%8A%BD%E8%B1%A1%E6%96%87%E6%A1%88&source=web_explore_feed'
+    const expected =
+      'https://www.xiaohongshu.com/search_result?keyword=%E6%8A%BD%E8%B1%A1%E6%96%87%E6%A1%88'
 
     expect(purifyUrl(value)).toBe(expected)
   })

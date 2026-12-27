@@ -14,6 +14,9 @@ const hexValueRegex = /^[a-f]*\d[0-9a-f]*$/i
 // is hex letters only, and `cb=googleTranslateElementInit` names a JSONP callback.
 const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 
+// `random=true` asks for a random pick, such as Bear Blog's Random page. Any other word is a token.
+const exceptFlagRegex = /^(?!(?:true|yes|on)$)/i
+
 // `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it,
 // and a Zara image url and a Glue Up click url, which signs it in `ps`, 404.
 const exceptTsHostRegex =
@@ -65,8 +68,8 @@ export const housekeepingParams: Array<TrackingParam> = [
   'cachebuster', // Generic cache buster.
   // 'cHash', // TYPO3 security hash. Required for TYPO3 pages to render.
   'nocache', // Force bypass cache.
-  'rand', // Random value.
-  'random', // Random value.
+  { name: 'rand', value: exceptFlagRegex }, // Random value.
+  { name: 'random', value: exceptFlagRegex }, // Random value.
   'sbdcrw', // Unknown cache buster.
   'forceByPassCache', // Force cache bypass.
   'sucurianticache', // Sucuri CDN cache bypass.

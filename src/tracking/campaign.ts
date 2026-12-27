@@ -107,7 +107,8 @@ export const campaignParams: Array<TrackingParam> = [
 
   // Internal campaign tracking conventions.
   /^itm_[a-z0-9_]+$/,
-  /^int_[a-z0-9_]+$/,
+  // `int_like` is the interest a LiveJournal or Dreamwidth directory search looks for.
+  /^int_(?!like$)[a-z0-9_]+$/,
 
   // AT Internet (Piano Analytics), including at_custom1..n.
   /^at_[a-z0-9_]+$/,

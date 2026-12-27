@@ -18,7 +18,8 @@ const everyNameRegex = /^/
 const exceptDouyinVideoRegex = /^(?!(?:modal_id|vid)$)/
 const exceptJdProductRegex = /^(?!(?:id|shopid|skuids|suitid|wareid)$)/
 const exceptIdRegex = /^(?!id$)/
-const exceptXsecTokenRegex = /^(?!xsec_token$)/
+const exceptKuaishouSearchRegex = /^(?!searchkey$)/
+const exceptXiaohongshuPageRegex = /^(?!(?:keyword|xsec_token)$)/
 
 const douyinHostRegex = /(?:^|\.)(?:douyin|iesdouyin)\.com$/
 const kuaishouHostRegex = /(?:^|\.)(?:kuaishou\.com|m\.chenzhongtech\.com)$|^m\.gifshow\.com$/
@@ -166,11 +167,11 @@ export const clickAttributionParams: Array<TrackingParam> = [
   /^hsa_[a-z0-9_]+$/,
 
   // Share links whose query only names the sharer and the app. Douyin's `modal_id` and `vid` select
-  // the video a page opens.
+  // the video a page opens. Kuaishou's `searchKey` and Xiaohongshu's `keyword` hold a search term.
   { name: exceptDouyinVideoRegex, hosts: douyinHostRegex }, // Douyin
-  { name: everyNameRegex, hosts: kuaishouHostRegex }, // Kuaishou
+  { name: exceptKuaishouSearchRegex, hosts: kuaishouHostRegex }, // Kuaishou
   { name: everyNameRegex, hosts: ['post.smzdm.com', 'smzdm.com'] }, // SMZDM
   { name: exceptJdProductRegex, hosts: ['item.jd.com', 'item.m.jd.com'] }, // JD product pages
   { name: exceptIdRegex, hosts: ['y.music.163.com'] }, // NetEase Cloud Music
-  { name: exceptXsecTokenRegex, hosts: xiaohongshuHostRegex }, // Xiaohongshu
+  { name: exceptXiaohongshuPageRegex, hosts: xiaohongshuHostRegex }, // Xiaohongshu
 ]
