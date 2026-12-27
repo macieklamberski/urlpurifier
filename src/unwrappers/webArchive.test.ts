@@ -250,6 +250,12 @@ describe('unwrapWebArchive', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
   })
 
+  it('should return undefined for a target without a date whose scheme has one slash', () => {
+    const value = new URL('https://web.archive.org/https:/example.com/page')
+
+    expect(unwrapWebArchive(value)).toBeUndefined()
+  })
+
   it('should return undefined for a target without a date on another Wayback host', () => {
     const value = new URL('https://archive.org/https://example.com/page')
 
