@@ -2,13 +2,24 @@ import { describe, expect, it } from 'bun:test'
 import { purifyUrl } from '../clean.js'
 import { unwrapGoogleConsent } from './googleConsent.js'
 
+const otherPaths: Array<string> = [
+  '/d?continue=https://www.google.com/maps',
+  '/x/m?continue=https://www.google.com/maps',
+  '/m/extra?continue=https://www.google.com/maps',
+]
+
+const otherHosts: Array<string> = [
+  'consent.google.example.com',
+  'my.consent.google.com',
+  'consent.youtube.com.example.com',
+]
+
 describe('unwrapGoogleConsent', () => {
   it('should extract an encoded YouTube target from /m', () => {
     const value = new URL(
       'https://consent.youtube.com/m?continue=https%3A%2F%2Fwww.youtube.com%2Fplaylist%3Flist%3DPLM7E0xpg70rFddUeGYGNYSLGNZORa9Uwo%26cbrd%3D1&gl=DE&m=0&pc=yt&cm=2&hl=de&src=1',
     )
-    const expected =
-      'https://www.youtube.com/playlist?list=PLM7E0xpg70rFddUeGYGNYSLGNZORa9Uwo&cbrd=1'
+    const expected = 'https://www.youtube.com/playlist?list=PLM7E0xpg70rFddUeGYGNYSLGNZORa9Uwo'
 
     expect(unwrapGoogleConsent(value)).toBe(expected)
   })
@@ -26,7 +37,7 @@ describe('unwrapGoogleConsent', () => {
     const value = new URL(
       'https://consent.youtube.com/dl?continue=https://www.youtube.com/user/GeographyNow/?ucbcb%3D1&gl=GB&hl=en-GB&pc=yt&uxe=23983171&src=1',
     )
-    const expected = 'https://www.youtube.com/user/GeographyNow/?ucbcb=1'
+    const expected = 'https://www.youtube.com/user/GeographyNow/'
 
     expect(unwrapGoogleConsent(value)).toBe(expected)
   })
@@ -49,8 +60,29 @@ describe('unwrapGoogleConsent', () => {
     expect(unwrapGoogleConsent(value)).toBe(expected)
   })
 
+  it('should drop the param YouTube added to a target with no other', () => {
+    const value = new URL(
+      'https://consent.youtube.com/m?continue=https%3A%2F%2Fwww.youtube.com%2F%40CrackingTheCryptic%3Fcbrd%3D1&gl=DE&m=0&pc=yt&cm=2&hl=de&src=1',
+    )
+    const expected = 'https://www.youtube.com/@CrackingTheCryptic'
+
+    expect(unwrapGoogleConsent(value)).toBe(expected)
+  })
+
   it('should return undefined without a target', () => {
     const value = new URL('https://consent.youtube.com/m?gl=DE&hl=de')
+
+    expect(unwrapGoogleConsent(value)).toBeUndefined()
+  })
+
+  it.each(otherPaths)('should return undefined for the path %s', (path) => {
+    const value = new URL(path, 'https://consent.google.com')
+
+    expect(unwrapGoogleConsent(value)).toBeUndefined()
+  })
+
+  it.each(otherHosts)('should return undefined for the host %s', (host) => {
+    const value = new URL(`https://${host}/m?continue=https://www.google.com/maps`)
 
     expect(unwrapGoogleConsent(value)).toBeUndefined()
   })

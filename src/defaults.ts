@@ -690,7 +690,7 @@ export const signInShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapOutlookWebAccess,
 ]
 
-// Consent pages in front of a site: unwrapping removes nothing.
+// Consent pages in front of a site: unwrapping skips the page where a visitor sets their consent.
 export const consentPageUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleConsent]
 
 // Security gateways: unwrapping skips the gateway's click-time check.
