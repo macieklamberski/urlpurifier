@@ -18,6 +18,30 @@ const hostUrls = [
   'https://web.archive.org/20240101120000/https://example.com/page',
 ]
 
+const looseDateUrls = [
+  'https://web.archive.org/web/*/https://example.com/page',
+  'https://web.archive.org/web/1/https://example.com/page',
+  'https://web.archive.org/web/2024/https://example.com/page',
+  'https://web.archive.org/web/2024/https%3A%2F%2Fexample.com%2Fpage',
+  'https://web.archive.org/web/2024*/https://example.com/page',
+  'https://web.archive.org/web/2024010112000/https://example.com/page',
+  'https://web.archive.org/*/https://example.com/page',
+]
+
+const rootUrls = [
+  'https://web.archive.org/https://example.com/page',
+  'https://web.archive.org/https%3A%2F%2Fexample.com%2Fpage',
+]
+
+const prefixListUrls = [
+  'https://web.archive.org/web/*/https://example.com/files/*',
+  'https://web.archive.org/web/2024*/https://example.com/files/*',
+  'https://web.archive.org/web/20240101120000*/https://example.com/files/*',
+  'https://web.archive.org/web/*/example.com/files*',
+  'https://web.archive.org/web/*/https://example.com/files?id=*',
+  'https://web.archive.org/*/https://example.com/files/*',
+]
+
 const archiveItUrls = [
   'https://wayback.archive-it.org/23504/20240101120000/https://example.com/page',
   'https://wayback.archive-it.org/org-1234/20240101120000/https://example.com/page',
@@ -29,6 +53,7 @@ const prefixedUrls = [
   'https://web.archive.org/x/web/20240101120000/https://example.com/page',
   'https://replay.web.archive.org/x/20240101120000/https://example.com/page',
   'https://wayback.archive-it.org/x/23504/20240101120000/https://example.com/page',
+  'https://web.archive.org/x/https://example.com/page',
 ]
 
 describe('unwrapWebArchive', () => {
@@ -74,8 +99,8 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(value)).toBe(expected)
   })
 
-  it('should keep the wrapper when timestamp has wrong digit count', () => {
-    const value = 'https://web.archive.org/web/2024/https%3A%2F%2Fexample.com'
+  it('should keep the wrapper when the timestamp has more than 14 digits', () => {
+    const value = 'https://web.archive.org/web/202401011200000/https://example.com/page'
 
     expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
   })
@@ -180,12 +205,6 @@ describe('unwrapWebArchive', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
   })
 
-  it('should keep the wrapper for a partial timestamp before an unencoded target', () => {
-    const value = 'https://web.archive.org/web/2024/https://example.com/page'
-
-    expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
-  })
-
   it('should keep the query string and fragment of an Archive-It target', () => {
     const value = new URL(
       'https://wayback.archive-it.org/23504/20240101120000/https://example.com/a?id=5#section',
@@ -195,10 +214,46 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(value)).toBe(expected)
   })
 
-  it('should keep the wrapper for the calendar wildcard', () => {
-    const value = 'https://web.archive.org/web/*/https://example.com/page'
+  it.each(looseDateUrls)('should extract the target from %s', (value) => {
+    const expected = 'https://example.com/page'
+
+    expect(unwrapWebArchive(new URL(value))).toBe(expected)
+  })
+
+  it.each(rootUrls)('should extract the target from %s', (value) => {
+    const expected = 'https://example.com/page'
+
+    expect(unwrapWebArchive(new URL(value))).toBe(expected)
+  })
+
+  it('should add the http scheme to a partial date target stored without one', () => {
+    const value = new URL('https://web.archive.org/web/2012/www.example.com/news/')
+    const expected = 'http://www.example.com/news/'
+
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
+  it.each(prefixListUrls)('should return undefined for a list of captures: %s', (value) => {
+    expect(unwrapWebArchive(new URL(value))).toBeUndefined()
+  })
+
+  it('should keep the closing star of a target outside a calendar', () => {
+    const value = new URL('https://web.archive.org/web/2024/https://example.com/wiki/*')
+    const expected = 'https://example.com/wiki/*'
+
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
+  it('should keep the wrapper for the calendar path without a target', () => {
+    const value = 'https://web.archive.org/web/*/'
 
     expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
+  })
+
+  it('should return undefined for a target without a date on another Wayback host', () => {
+    const value = new URL('https://archive.org/https://example.com/page')
+
+    expect(unwrapWebArchive(value)).toBeUndefined()
   })
 
   it('should keep the wrapper for a partial timestamp with a modifier', () => {
