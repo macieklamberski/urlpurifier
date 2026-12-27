@@ -225,6 +225,7 @@ import { unwrapIcptrack } from './unwrappers/icptrack.js'
 import { unwrapIframely } from './unwrappers/iframely.js'
 import { unwrapIgafnl } from './unwrappers/igafnl.js'
 import { unwrapImagekit } from './unwrappers/imagekit.js'
+import { unwrapImgix } from './unwrappers/imgix.js'
 import { unwrapImpact } from './unwrappers/impact.js'
 import { unwrapIndexHu } from './unwrappers/indexHu.js'
 import { unwrapInfospace } from './unwrappers/infospace.js'
@@ -1008,6 +1009,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapGmailImage,
   unwrapHatenaImage,
   unwrapImagekit,
+  unwrapImgix,
   unwrapInvisionImageProxy,
   unwrapJetpack,
   unwrapLinkAImage,
