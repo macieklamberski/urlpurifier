@@ -23,6 +23,7 @@ const categories = [
   urlpurifier.linkShimUnwrappers,
   urlpurifier.pressReleaseUnwrappers,
   urlpurifier.signInShimUnwrappers,
+  urlpurifier.consentPageUnwrappers,
   urlpurifier.securityGatewayUnwrappers,
   urlpurifier.emailTrackingUnwrappers,
   urlpurifier.affiliateUnwrappers,

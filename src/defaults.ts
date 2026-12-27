@@ -194,6 +194,7 @@ import { unwrapGoogleAds } from './unwrappers/googleAds.js'
 import { unwrapGoogleAmpViewer } from './unwrappers/googleAmpViewer.js'
 import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
+import { unwrapGoogleConsent } from './unwrappers/googleConsent.js'
 import { unwrapGoogleNews } from './unwrappers/googleNews.js'
 import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
@@ -688,6 +689,9 @@ export const signInShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapOrkut,
   unwrapOutlookWebAccess,
 ]
+
+// Consent pages in front of a site: unwrapping removes nothing.
+export const consentPageUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleConsent]
 
 // Security gateways: unwrapping skips the gateway's click-time check.
 export const securityGatewayUnwrappers: Array<UrlUnwrapper> = [

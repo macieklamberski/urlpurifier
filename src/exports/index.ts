@@ -7,6 +7,7 @@ export {
   campaignParams,
   clickAttributionParams,
   clickCounterUnwrappers,
+  consentPageUnwrappers,
   defaultTrackingParams,
   defaultTrackingPaths,
   defaultUnwrappers,
@@ -250,6 +251,7 @@ export { unwrapGoogleAds } from '../unwrappers/googleAds.js'
 export { unwrapGoogleAmpViewer } from '../unwrappers/googleAmpViewer.js'
 export { unwrapGoogleBookmarks } from '../unwrappers/googleBookmarks.js'
 export { unwrapGoogleBuzz } from '../unwrappers/googleBuzz.js'
+export { unwrapGoogleConsent } from '../unwrappers/googleConsent.js'
 export { unwrapGoogleNews } from '../unwrappers/googleNews.js'
 export { unwrapGoogleNewsModern } from '../unwrappers/googleNewsModern.js'
 export { unwrapGooglePlusShare } from '../unwrappers/googlePlusShare.js'
