@@ -20,12 +20,9 @@ export const unwrapGoogleConsent = createUnwrapper({
     }
 
     const target = readParamTarget(url, 'continue', options)
-
-    if (!target) {
-      return
-    }
-
-    const targetUrl = parseResolvedUrl(repairTarget(toRawUrl(target), undefined, options))
+    const targetUrl = target
+      ? parseResolvedUrl(repairTarget(toRawUrl(target), undefined, options))
+      : undefined
 
     if (!targetUrl) {
       return
