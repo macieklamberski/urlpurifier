@@ -179,6 +179,7 @@ describe('defaultUnwrappers', () => {
       'unwrapYandexMail',
       'unwrapYelp',
       'unwrapYoutube',
+      'unwrapYoutubeEmbed',
       'unwrapZemanta',
       'unwrapZhihu',
     ]
