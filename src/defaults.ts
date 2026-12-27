@@ -499,6 +499,7 @@ import { unwrapYelp } from './unwrappers/yelp.js'
 import { unwrapYesware } from './unwrappers/yesware.js'
 import { unwrapYourMembership } from './unwrappers/yourMembership.js'
 import { unwrapYoutube } from './unwrappers/youtube.js'
+import { unwrapYoutubeEmbed } from './unwrappers/youtubeEmbed.js'
 import { unwrapZanox } from './unwrappers/zanox.js'
 import { unwrapZayads } from './unwrappers/zayads.js'
 import { unwrapZemanta } from './unwrappers/zemanta.js'
@@ -665,6 +666,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapYandexMail,
   unwrapYelp,
   unwrapYoutube,
+  unwrapYoutubeEmbed,
   unwrapZhihu,
 ]
 
