@@ -50,10 +50,10 @@ const schemelessRegex = /^(?![^/]*\.(?:jsp|php|jpg)(?:\/|$))[^/]*\./i
 // (web.archive.org/web/[<date>]*/<target>), the replay path
 // (replay.web.archive.org/<timestamp>/<target>, also on web.archive.org and
 // replay.waybackmachine.org), the Save Page Now link (web.archive.org/save/[_embed/]<target>),
-// which redirects to a new snapshot, Archive-It
-// collections (wayback.archive-it.org/<collection or all>/<timestamp>[<modifier>]/<target>), and
-// the Scholar access link (scholar.archive.org/work/<id>/access/wayback/<target>), which redirects
-// to a Wayback snapshot. Each may carry an http target with no scheme, as in
+// which redirects to a new snapshot, Archive-It collections
+// (wayback.archive-it.org/<collection or all>/<timestamp>[<modifier>]/<target>), and the Scholar
+// access link (scholar.archive.org/work/<id>/access/wayback/<target>), which redirects to a Wayback
+// snapshot. Each but web.archive.org/<target> may carry an http target with no scheme, as in
 // `/web/<timestamp>/example.com/`.
 // Opt-in: unwrapping returns the live page, not the copy. Opt in by passing a custom unwrappers
 // array.
