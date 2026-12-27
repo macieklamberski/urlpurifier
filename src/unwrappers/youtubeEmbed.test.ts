@@ -94,6 +94,14 @@ describe('unwrapYoutubeEmbed', () => {
     expect(unwrapYoutubeEmbed(value)).toBeUndefined()
   })
 
+  it('should return undefined for a thumbnail address on a YouTube subdomain', () => {
+    const value = new URL(
+      'https://www.youtube.com/embed/https://img.youtube.com/vi/E0kcLClTL4w/0.jpg',
+    )
+
+    expect(unwrapYoutubeEmbed(value)).toBeUndefined()
+  })
+
   it('should return undefined for an address of another site', () => {
     const value = new URL('https://www.youtube.com/embed/https://example.com/watch?v=E0kcLClTL4w')
 
