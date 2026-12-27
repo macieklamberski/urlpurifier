@@ -194,6 +194,7 @@ import { unwrapGoogleAds } from './unwrappers/googleAds.js'
 import { unwrapGoogleAmpViewer } from './unwrappers/googleAmpViewer.js'
 import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
+import { unwrapGoogleCache } from './unwrappers/googleCache.js'
 import { unwrapGoogleNews } from './unwrappers/googleNews.js'
 import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
@@ -969,6 +970,7 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapBacLacWebArchive,
   unwrapBig5Gate,
   unwrapExciteTranslate,
+  unwrapGoogleCache,
   unwrapGoogleTranslate,
   unwrapGoogleWebLight,
   unwrapHanweb,
