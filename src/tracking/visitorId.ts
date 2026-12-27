@@ -7,6 +7,12 @@ import {
   youtubeHostRegex,
 } from '../constants.js'
 import type { TrackingParam } from '../types.js'
+import {
+  aliexpressHostRegex,
+  bilibiliHostRegex,
+  taobaoHostRegex,
+  tiktokHosts,
+} from './clickAttribution.js'
 
 // An Eloqua email opened in the browser, `app.<sender>/e/es`, answers 404 without `elq`. Senders
 // name the host themselves, and these are the first labels they use.
@@ -86,6 +92,13 @@ export const visitorIdParams: Array<TrackingParam> = [
 
   // Webtrekk / Mapp.
   'wtrid', // Webtrekk/Mapp referrer tracking ID.
+
+  // Shops and video sites that add an id to the links people share.
+  { name: /^(?:btsid|curpageloguid)$/, hosts: aliexpressHostRegex }, // AliExpress
+  { name: /^(?:buvid|seid|share_session_id|unique_k|vd_source)$/, hosts: bilibiliHostRegex },
+  { name: 'ut_sk', hosts: taobaoHostRegex }, // Taobao and Tmall
+  { name: /^(?:_d|share_link_id|u_code|web_id)$/, hosts: tiktokHosts }, // TikTok
+  { name: 'sec_uid', hosts: ['tiktok.com'] }, // TikTok, the user on `m.tiktok.com/h5/share/usr/`
 
   // Newsletter platforms.
   '_bhlid', // Beehiiv link tracking ID.
