@@ -43,7 +43,37 @@ describe('unwrapGoogleTranslate', () => {
   })
 
   it('should return undefined for non-Translate hosts', () => {
-    const value = new URL('https://www.google.com/translate?u=https%3A%2F%2Fexample.com')
+    const value = new URL('https://example.org/translate?u=https%3A%2F%2Fexample.com')
+
+    expect(unwrapGoogleTranslate(value)).toBeUndefined()
+  })
+
+  it('should extract target from the older translate path on google.com', () => {
+    const value = new URL(
+      'http://google.com/translate?u=http://www.example.org/forum/viewtopic.php?p=130688&sl=hr&tl=en',
+    )
+    const expected = 'http://www.example.org/forum/viewtopic.php?p=130688'
+
+    expect(unwrapGoogleTranslate(value)).toBe(expected)
+  })
+
+  it('should extract target from the older translated frame on google.com', () => {
+    const value = new URL(
+      'http://google.com/translate_c?hl=pt-BR&langpair=pt|en&u=http://www.example.org',
+    )
+    const expected = 'http://www.example.org'
+
+    expect(unwrapGoogleTranslate(value)).toBe(expected)
+  })
+
+  it('should return undefined for the older translate path on another Google host', () => {
+    const value = new URL('https://maps.google.com/translate?u=https%3A%2F%2Fexample.com%2Fpage')
+
+    expect(unwrapGoogleTranslate(value)).toBeUndefined()
+  })
+
+  it('should return undefined for another path on google.com', () => {
+    const value = new URL('https://www.google.com/search?u=https%3A%2F%2Fexample.com%2Fpage')
 
     expect(unwrapGoogleTranslate(value)).toBeUndefined()
   })

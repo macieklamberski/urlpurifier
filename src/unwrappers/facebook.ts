@@ -14,6 +14,7 @@ const hosts = [
   'business.facebook.com',
   '0.facebook.com',
   'l.messenger.com',
+  'l.meta.ai',
   'l.workplace.com',
 ]
 
@@ -24,7 +25,7 @@ const extractLinkPhp = createQueryUnwrapper({
 })
 
 const extractShim = createQueryUnwrapper({
-  hosts: 'l.facebook.com',
+  hosts: ['l.facebook.com', 'l.meta.ai'],
   path: ['/', '/lsr.php'],
   params: ['u'],
 })
@@ -38,9 +39,10 @@ const extractLegacy = createPathUnwrapper({
 })
 
 // Meta link shim (l.facebook.com/l.php?u=<target>, also lm., www., upload., m., web., pt-br.,
-// free., business., 0. and bare facebook.com, l.messenger.com and l.workplace.com), on / and
-// /lsr.php on l.facebook.com, and the legacy /l/<token>/<target> or /l/<token>;<target> on www.,
-// bare and l.facebook.com, where a target without a scheme gets `http://`.
+// free., business., 0. and bare facebook.com, l.messenger.com, l.meta.ai and l.workplace.com), on /
+// and /lsr.php on l.facebook.com and l.meta.ai, and the legacy /l/<token>/<target> or
+// /l/<token>;<target> on www., bare and l.facebook.com, where a target without a scheme gets
+// `http://`.
 export const unwrapFacebook = createUnwrapper({
   hosts,
   unwrap: (url, options) => {
