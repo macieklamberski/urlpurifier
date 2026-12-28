@@ -157,6 +157,7 @@ describe('defaultUnwrappers', () => {
       'unwrapGooglePlusShare',
       'unwrapGooglePodcasts',
       'unwrapGoogleReader',
+      'unwrapGoogleReaderFrame',
       'unwrapGoogleReaderShare',
       'unwrapGoogleScholar',
       'unwrapGoogleWebLight',
