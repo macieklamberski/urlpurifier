@@ -56,6 +56,22 @@ describe('unwrapCloudimg', () => {
     expect(unwrapCloudimg(value)).toBeUndefined()
   })
 
+  it('should return undefined for a copy with several watermarks', () => {
+    const value = new URL(
+      'https://xao7teq50q.cloudimg.io/v7/https://example.com/wp-content/uploads/2026/12/58836955-1.jpg?wat[1]=1&wat[2]=1&wat_url[1]=https%3A%2F%2Fexample.com%2Flayer.png',
+    )
+
+    expect(unwrapCloudimg(value)).toBeUndefined()
+  })
+
+  it('should return undefined for several watermarks with encoded brackets', () => {
+    const value = new URL(
+      'https://xao7teq50q.cloudimg.io/v7/https://example.com/wp-content/uploads/2026/12/58836955-1.jpg?wat%5B1%5D=1&wat%5B2%5D=1',
+    )
+
+    expect(unwrapCloudimg(value)).toBeUndefined()
+  })
+
   it('should return undefined for a source behind an alias', () => {
     const value = new URL(
       'https://heise.cloudimg.io/v7/_www-heise-de_/imgs/18/2/7/1/4/1/0/8/turing-a1a98c1bf3c7a1aa.jpeg?w=610',

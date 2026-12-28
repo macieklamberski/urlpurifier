@@ -1,10 +1,11 @@
-import { hasQueryParam } from 'trousse'
 import { encodedSchemePattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { readPathTarget } from '../utils/targets.js'
 
 const queryOptionsPrefixRegex = new RegExp(`^/(?:v7/)?(?=${encodedSchemePattern})`, 'i')
 const pathOptionsPrefixRegex = new RegExp(`^/.*?(?=${encodedSchemePattern})`, 'i')
+// One watermark is `wat`, and several are `wat[1]`, `wat[2]`.
+const watermarkRegex = /[?&]wat(?:(?:\[|%5b)\d+(?:\]|%5d))?=/i
 
 // Cloudimage CDN, each customer on its own subdomain, with its options in the query
 // (<token>.cloudimg.io/v7/<source>?<options>) or in the older path
@@ -19,7 +20,7 @@ export const unwrapCloudimg = createUnwrapper({
       return readPathTarget(url, pathOptionsPrefixRegex, options)
     }
 
-    if (hasQueryParam(url, 'wat')) {
+    if (watermarkRegex.test(url.search)) {
       return
     }
 
