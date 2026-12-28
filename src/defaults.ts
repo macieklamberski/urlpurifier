@@ -48,6 +48,7 @@ import { unwrapAolImage } from './unwrappers/aolImage.js'
 import { unwrapAppsflyerOnelink } from './unwrappers/appsflyerOnelink.js'
 import { unwrapApptrkr } from './unwrappers/apptrkr.js'
 import { unwrapArchiveToday } from './unwrappers/archiveToday.js'
+import { unwrapArcXp } from './unwrappers/arcXp.js'
 import { unwrapArquivo } from './unwrappers/arquivo.js'
 import { unwrapArtsyImage } from './unwrappers/artsyImage.js'
 import { unwrapArttrack } from './unwrappers/arttrack.js'
@@ -144,6 +145,7 @@ import { unwrapDigidip } from './unwrappers/digidip.js'
 import { unwrapDigikala } from './unwrappers/digikala.js'
 import { unwrapDiigoPost } from './unwrappers/diigoPost.js'
 import { unwrapDirectMail } from './unwrappers/directMail.js'
+import { unwrapDiscordImage } from './unwrappers/discordImage.js'
 import { unwrapDisqus } from './unwrappers/disqus.js'
 import { unwrapDisqusImage } from './unwrappers/disqusImage.js'
 import { unwrapDmmAffiliate } from './unwrappers/dmmAffiliate.js'
@@ -321,6 +323,7 @@ import { unwrapMagellan } from './unwrappers/magellan.js'
 import { unwrapMagnetmail } from './unwrappers/magnetmail.js'
 import { unwrapMail2easy } from './unwrappers/mail2easy.js'
 import { unwrapMailchimp } from './unwrappers/mailchimp.js'
+import { unwrapMailchimpImage } from './unwrappers/mailchimpImage.js'
 import { unwrapMailinblack } from './unwrappers/mailinblack.js'
 import { unwrapMailjet } from './unwrappers/mailjet.js'
 import { unwrapMailpanion } from './unwrappers/mailpanion.js'
@@ -390,6 +393,7 @@ import { unwrapOschina } from './unwrappers/oschina.js'
 import { unwrapOsnova } from './unwrappers/osnova.js'
 import { unwrapOutlookSafelinks } from './unwrappers/outlookSafelinks.js'
 import { unwrapOutlookWebAccess } from './unwrappers/outlookWebAccess.js'
+import { unwrapOverblogImage } from './unwrappers/overblogImage.js'
 import { unwrapPageflakes } from './unwrappers/pageflakes.js'
 import { unwrapPagefreezer } from './unwrappers/pagefreezer.js'
 import { unwrapPartnerAds } from './unwrappers/partnerAds.js'
@@ -489,6 +493,7 @@ import { unwrapSpiegelConsent } from './unwrappers/spiegelConsent.js'
 import { unwrapSquarespaceEmail } from './unwrappers/squarespaceEmail.js'
 import { unwrapSspai } from './unwrappers/sspai.js'
 import { unwrapStartpageImage } from './unwrappers/startpageImage.js'
+import { unwrapStaticallyImage } from './unwrappers/staticallyImage.js'
 import { unwrapStay22 } from './unwrappers/stay22.js'
 import { unwrapSteamLinkfilter } from './unwrappers/steamLinkfilter.js'
 import { unwrapSteemitImage } from './unwrappers/steemitImage.js'
@@ -519,6 +524,7 @@ import { unwrapTelegramShare } from './unwrappers/telegramShare.js'
 import { unwrapTheRegister } from './unwrappers/theRegister.js'
 import { unwrapThreads } from './unwrappers/threads.js'
 import { unwrapThreadsIntent } from './unwrappers/threadsIntent.js'
+import { unwrapThumbor } from './unwrappers/thumbor.js'
 import { unwrapTiktok } from './unwrappers/tiktok.js'
 import { unwrapTimeIncImage } from './unwrappers/timeIncImage.js'
 import { unwrapTitanhqLinklock } from './unwrappers/titanhqLinklock.js'
@@ -1206,6 +1212,7 @@ export const documentViewerUnwrappers: Array<UrlUnwrapper> = [
 export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapAmpCacheImage,
   unwrapAolImage,
+  unwrapArcXp,
   unwrapArtsyImage,
   unwrapAstroImage,
   unwrapBingImage,
@@ -1220,6 +1227,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapCourseraImage,
   unwrapDaumImage,
   unwrapDevToImage,
+  unwrapDiscordImage,
   unwrapDisqusImage,
   unwrapDuckduckgoImage,
   unwrapEmbedlyImage,
@@ -1236,6 +1244,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapLadbibleImage,
   unwrapLemmyImageProxy,
   unwrapLinkAImage,
+  unwrapMailchimpImage,
   unwrapMicroBlogImage,
   unwrapNaverImage,
   unwrapNaverSearchImage,
@@ -1244,6 +1253,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapNotionImage,
   unwrapNuxtImage,
   unwrapOptimole,
+  unwrapOverblogImage,
   unwrapPocketImage,
   unwrapPodigee,
   unwrapQwantImage,
@@ -1254,7 +1264,9 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapSidearmImage,
   unwrapSlackImage,
   unwrapStartpageImage,
+  unwrapStaticallyImage,
   unwrapSteemitImage,
+  unwrapThumbor,
   unwrapTimeIncImage,
   unwrapTmgrupImage,
   unwrapVercelImage,
