@@ -73,6 +73,7 @@ import { unwrapBlinkList } from './unwrappers/blinkList.js'
 import { unwrapBloggerBlogThis } from './unwrappers/bloggerBlogThis.js'
 import { unwrapBloggerImageProxy } from './unwrappers/bloggerImageProxy.js'
 import { unwrapBloglines } from './unwrappers/bloglines.js'
+import { unwrapBloglovin } from './unwrappers/bloglovin.js'
 import { unwrapBlubrry } from './unwrappers/blubrry.js'
 import { unwrapBolPartner } from './unwrappers/bolPartner.js'
 import { unwrapBridgyFed } from './unwrappers/bridgyFed.js'
@@ -122,6 +123,7 @@ import { unwrapDerefMail } from './unwrappers/derefMail.js'
 import { unwrapDeviantartOutgoing } from './unwrappers/deviantartOutgoing.js'
 import { unwrapDevToImage } from './unwrappers/devToImage.js'
 import { unwrapDiasporaShare } from './unwrappers/diasporaShare.js'
+import { unwrapDiggReader } from './unwrappers/diggReader.js'
 import { unwrapDiggSubmit } from './unwrappers/diggSubmit.js'
 import { unwrapDigidip } from './unwrappers/digidip.js'
 import { unwrapDigikala } from './unwrappers/digikala.js'
@@ -165,6 +167,7 @@ import { unwrapFederatedMedia } from './unwrappers/federatedMedia.js'
 import { unwrapFeed2js } from './unwrappers/feed2js.js'
 import { unwrapFeedblitz } from './unwrappers/feedblitz.js'
 import { unwrapFeedburnerEmailFlare } from './unwrappers/feedburnerEmailFlare.js'
+import { unwrapFeedburnerScript } from './unwrappers/feedburnerScript.js'
 import { unwrapFeedland } from './unwrappers/feedland.js'
 import { unwrapFeedly } from './unwrappers/feedly.js'
 import { unwrapFeedStatistics } from './unwrappers/feedStatistics.js'
@@ -181,10 +184,12 @@ import { unwrapFlattrSubmit } from './unwrappers/flattrSubmit.js'
 import { unwrapFlexoffers } from './unwrappers/flexoffers.js'
 import { unwrapFlipboard } from './unwrappers/flipboard.js'
 import { unwrapFlipboardShare } from './unwrappers/flipboardShare.js'
+import { unwrapForbesConsent } from './unwrappers/forbesConsent.js'
 import { unwrapForocoches } from './unwrappers/forocoches.js'
 import { unwrapFortimail } from './unwrappers/fortimail.js'
 import { unwrapFriendFeed } from './unwrappers/friendFeed.js'
 import { unwrapFtc } from './unwrappers/ftc.js'
+import { unwrapFurl } from './unwrappers/furl.js'
 import { unwrapGabCompose } from './unwrappers/gabCompose.js'
 import { unwrapGateSc } from './unwrappers/gateSc.js'
 import { unwrapGenericCarrier } from './unwrappers/genericCarrier.js'
@@ -210,6 +215,7 @@ import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
 import { unwrapGooglePodcasts } from './unwrappers/googlePodcasts.js'
 import { unwrapGoogleReader } from './unwrappers/googleReader.js'
+import { unwrapGoogleReaderShare } from './unwrappers/googleReaderShare.js'
 import { unwrapGoogleScholar } from './unwrappers/googleScholar.js'
 import { unwrapGoogleTranslate } from './unwrappers/googleTranslate.js'
 import { unwrapGoogleTranslateFrame } from './unwrappers/googleTranslateFrame.js'
@@ -238,6 +244,7 @@ import { unwrapIframely } from './unwrappers/iframely.js'
 import { unwrapIgafnl } from './unwrappers/igafnl.js'
 import { unwrapImagekit } from './unwrappers/imagekit.js'
 import { unwrapImgix } from './unwrappers/imgix.js'
+import { unwrapImgproxy } from './unwrappers/imgproxy.js'
 import { unwrapImpact } from './unwrappers/impact.js'
 import { unwrapIndexHu } from './unwrappers/indexHu.js'
 import { unwrapInfospace } from './unwrappers/infospace.js'
@@ -301,6 +308,7 @@ import { unwrapMinistryCloud } from './unwrappers/ministryCloud.js'
 import { unwrapMintDownloads } from './unwrappers/mintDownloads.js'
 import { unwrapMintFeeder } from './unwrappers/mintFeeder.js'
 import { unwrapMixShare } from './unwrappers/mixShare.js'
+import { unwrapMixx } from './unwrappers/mixx.js'
 import { unwrapMoapi } from './unwrappers/moapi.js'
 import { unwrapMohtwize } from './unwrappers/mohtwize.js'
 import { unwrapMorss } from './unwrappers/morss.js'
@@ -318,6 +326,7 @@ import { unwrapNetaffiliation } from './unwrappers/netaffiliation.js'
 import { unwrapNetcentrum } from './unwrappers/netcentrum.js'
 import { unwrapNetvibes } from './unwrappers/netvibes.js'
 import { unwrapNewsGator } from './unwrappers/newsGator.js'
+import { unwrapNewsvine } from './unwrappers/newsvine.js'
 import { unwrapNewswire } from './unwrappers/newswire.js'
 import { unwrapNextImage } from './unwrappers/nextImage.js'
 import { unwrapNicoMs } from './unwrappers/nicoMs.js'
@@ -340,6 +349,7 @@ import { unwrapPartnerAds } from './unwrappers/partnerAds.js'
 import { unwrapPartnerize } from './unwrappers/partnerize.js'
 import { unwrapPbs } from './unwrappers/pbs.js'
 import { unwrapPhilpapers } from './unwrappers/philpapers.js'
+import { unwrapPingFm } from './unwrappers/pingFm.js'
 import { unwrapPinterest } from './unwrappers/pinterest.js'
 import { unwrapPinterestPin } from './unwrappers/pinterestPin.js'
 import { unwrapPipedrive } from './unwrappers/pipedrive.js'
@@ -376,6 +386,7 @@ import { unwrapQualityClick } from './unwrappers/qualityClick.js'
 import { unwrapQzoneShare } from './unwrappers/qzoneShare.js'
 import { unwrapRakutenAffiliate } from './unwrappers/rakutenAffiliate.js'
 import { unwrapRamblerMail } from './unwrappers/ramblerMail.js'
+import { unwrapReadability } from './unwrappers/readability.js'
 import { unwrapRebelmouse } from './unwrappers/rebelmouse.js'
 import { unwrapRecruitics } from './unwrappers/recruitics.js'
 import { unwrapRedditOut } from './unwrappers/redditOut.js'
@@ -412,6 +423,7 @@ import { unwrapSoSearch } from './unwrappers/soSearch.js'
 import { unwrapSoundcloud } from './unwrappers/soundcloud.js'
 import { unwrapSoundOn } from './unwrappers/soundOn.js'
 import { unwrapSoundstack } from './unwrappers/soundstack.js'
+import { unwrapSpiegelConsent } from './unwrappers/spiegelConsent.js'
 import { unwrapSquarespaceEmail } from './unwrappers/squarespaceEmail.js'
 import { unwrapSspai } from './unwrappers/sspai.js'
 import { unwrapStay22 } from './unwrappers/stay22.js'
@@ -454,6 +466,7 @@ import { unwrapTriplelift } from './unwrappers/triplelift.js'
 import { unwrapTrustwaveScanmail } from './unwrappers/trustwaveScanmail.js'
 import { unwrapTrxHub } from './unwrappers/trxHub.js'
 import { unwrapTumblr } from './unwrappers/tumblr.js'
+import { unwrapTumblrConsent } from './unwrappers/tumblrConsent.js'
 import { unwrapTumblrShare } from './unwrappers/tumblrShare.js'
 import { unwrapTwitterIntent } from './unwrappers/twitterIntent.js'
 import { unwrapTwitterRedirect } from './unwrappers/twitterRedirect.js'
@@ -483,6 +496,7 @@ import { unwrapVoxnest } from './unwrappers/voxnest.js'
 import { unwrapVpixl } from './unwrappers/vpixl.js'
 import { unwrapVuture } from './unwrappers/vuture.js'
 import { unwrapW3cFeedValidator } from './unwrappers/w3cFeedValidator.js'
+import { unwrapWashingtonPostConsent } from './unwrappers/washingtonPostConsent.js'
 import { unwrapWebArchive } from './unwrappers/webArchive.js'
 import { unwrapWebcitation } from './unwrappers/webcitation.js'
 import { unwrapWebgains } from './unwrappers/webgains.js'
@@ -495,6 +509,7 @@ import { unwrapWikiwix } from './unwrappers/wikiwix.js'
 import { unwrapWikizero } from './unwrappers/wikizero.js'
 import { unwrapWindowsLive } from './unwrappers/windowsLive.js'
 import { unwrapWindowsLiveFavorites } from './unwrappers/windowsLiveFavorites.js'
+import { unwrapWindowsLiveShare } from './unwrappers/windowsLiveShare.js'
 import { unwrapWordpressEmail } from './unwrappers/wordpressEmail.js'
 import { unwrapWordpressGo2 } from './unwrappers/wordpressGo2.js'
 import { unwrapWordpressOembed } from './unwrappers/wordpressOembed.js'
@@ -605,6 +620,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapBale,
   unwrapBbcGo,
   unwrapBeforeItsNews,
+  unwrapBloglovin,
   unwrapBridgyFed,
   unwrapBsky,
   unwrapBytedance,
@@ -701,11 +717,14 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapAnonymTo,
   unwrapChitika,
   unwrapClosedDereferer,
+  unwrapDiggReader,
   unwrapEbuzzing,
   unwrapFeedburnerEmailFlare,
+  unwrapFeedburnerScript,
   unwrapFeedsportal,
   unwrapFirebaseDynamicLinks,
   unwrapFlattrSubmit,
+  unwrapFurl,
   unwrapGoogleAffiliateNetwork,
   unwrapGoogleBookmarks,
   unwrapGoogleBuzz,
@@ -713,25 +732,37 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapGooglePlusShare,
   unwrapGooglePodcasts,
   unwrapGoogleReader,
+  unwrapGoogleReaderShare,
   unwrapGoogleWebLight,
   unwrapLivedoorReader,
+  unwrapMixx,
   unwrapMyAolFeeds,
   unwrapMyspaceShare,
+  unwrapNewsvine,
   unwrapNytimesAds,
   unwrapOrkut,
   unwrapPageflakes,
+  unwrapPingFm,
   unwrapPocketSave,
+  unwrapReadability,
   unwrapStitcher,
   unwrapStorify,
   unwrapTaringa,
   unwrapTeacup,
   unwrapVisibli,
+  unwrapWindowsLiveShare,
   unwrapYahooBookmarks,
   unwrapZemanta,
 ]
 
 // Consent pages in front of a site: unwrapping skips the page where a visitor sets their consent.
-export const consentPageUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleConsent]
+export const consentPageUnwrappers: Array<UrlUnwrapper> = [
+  unwrapForbesConsent,
+  unwrapGoogleConsent,
+  unwrapSpiegelConsent,
+  unwrapTumblrConsent,
+  unwrapWashingtonPostConsent,
+]
 
 // Press release wire click trackers: unwrapping removes the wire's click stats.
 export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
@@ -1070,6 +1101,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapHatenaImage,
   unwrapImagekit,
   unwrapImgix,
+  unwrapImgproxy,
   unwrapInvisionImageProxy,
   unwrapJetpack,
   unwrapLinkAImage,
