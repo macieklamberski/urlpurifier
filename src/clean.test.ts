@@ -3671,6 +3671,15 @@ describe('host-scoped click attribution', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should keep only the search term on a Xiaohongshu search page', () => {
+    const value =
+      'https://www.xiaohongshu.com/search_result?keyword=%E6%8A%BD%E8%B1%A1%E6%96%87%E6%A1%88&source=web_explore_feed'
+    const expected =
+      'https://www.xiaohongshu.com/search_result?keyword=%E6%8A%BD%E8%B1%A1%E6%96%87%E6%A1%88'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
   it('should keep the query on a host starting with xiaohongshu.com', () => {
     const value =
       'https://xiaohongshu.com.example.com/discovery/item/68ac166a000000001d012571?source=webshare&xhsshare=pc_web'
