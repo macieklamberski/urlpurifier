@@ -29,16 +29,41 @@ describe('unwrapInvolveAsia', () => {
     expect(unwrapInvolveAsia(value)).toBe(expected)
   })
 
+  it('should extract target from url param on a short link', () => {
+    const value = new URL(
+      'https://invol.co/clkz5w3?aff_sub=promo&url=https%3A%2F%2Fwww.example.com%2Fpromo%2F',
+    )
+    const expected = 'https://www.example.com/promo/'
+
+    expect(unwrapInvolveAsia(value)).toBe(expected)
+  })
+
   it('should return undefined when url param is missing on a deep link', () => {
     const value = new URL('https://go.isclix.com/deep_link/4637228581288136910')
 
     expect(unwrapInvolveAsia(value)).toBeUndefined()
   })
 
-  it('should return undefined for a short link on invol.co', () => {
-    const value = new URL(
-      'https://invol.co/cljdrqf?url=https%3A%2F%2Fwww.example.com%2Fproducts%2Fcosmos-seeds',
-    )
+  it('should return undefined for a short link without a url param', () => {
+    const value = new URL('https://invol.co/clkz5w3?aff_sub=promo')
+
+    expect(unwrapInvolveAsia(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a short link under another path', () => {
+    const value = new URL('https://invol.co/x/clkz5w3?url=https%3A%2F%2Fwww.example.com%2F')
+
+    expect(unwrapInvolveAsia(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a path below a short link', () => {
+    const value = new URL('https://invol.co/clkz5w3/x?url=https%3A%2F%2Fwww.example.com%2F')
+
+    expect(unwrapInvolveAsia(value)).toBeUndefined()
+  })
+
+  it('should return undefined for another page of invol.co', () => {
+    const value = new URL('https://invol.co/login?url=https%3A%2F%2Fwww.example.com%2F')
 
     expect(unwrapInvolveAsia(value)).toBeUndefined()
   })
