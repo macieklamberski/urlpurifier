@@ -38,6 +38,15 @@ describe('unwrapAugure', () => {
     expect(unwrapAugure(value)).toBe(expected)
   })
 
+  it('should extract the target on the host of another customer', () => {
+    const value = new URL(
+      'https://web-megapress.engage.augure.com/www/tracking/10517/1.example.com?id1=aHR0cHM6Ly9leGFtcGxlLmNvbS9wb3N0',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapAugure(value)).toBe(expected)
+  })
+
   it('should return undefined for a non-http target', () => {
     const value = new URL(
       'http://web-engage.augure.com/pub/tracking/554725/03393749411762681513331227939-example.com?id1=ZnRwOi8vZXhhbXBsZS5jb20vZmlsZS50eHQ=',

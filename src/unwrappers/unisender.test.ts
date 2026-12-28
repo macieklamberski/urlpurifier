@@ -75,6 +75,15 @@ describe('unwrapUnisender', () => {
     expect(unwrapUnisender(value)).toBe(expected)
   })
 
+  it('should extract the target from a numbered besteml.com host', () => {
+    const value = new URL(
+      'https://us11.besteml.com/ru/mail_link_tracker?hash=1&url=https%3A%2F%2Fexample.com%2Fpost&uid=2&ucs=3',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUnisender(value)).toBe(expected)
+  })
+
   it('should extract the target from a numbered host with www.', () => {
     const value = new URL(
       'https://www.us7-usndr.com/ru/eu1_link_tracker?hash=6dh4q41ohybo4myz4emnf1y6bpgch5k6547m1c&url=aHR0cHM6Ly9leGFtcGxlLm9yZy9uaWtlLXNiLz9xPTE~',

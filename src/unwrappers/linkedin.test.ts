@@ -119,6 +119,15 @@ describe('unwrapLinkedin', () => {
     expect(unwrapLinkedin(value)).toBe(expected)
   })
 
+  it('should extract target from /redir/redirect on a country host', () => {
+    const value = new URL(
+      'https://es.linkedin.com/redir/redirect?url=https%3A%2F%2Fexample.com%2Fpost&urlhash=x',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapLinkedin(value)).toBe(expected)
+  })
+
   it('should return undefined when url param is missing', () => {
     const value = new URL('https://www.linkedin.com/safety/go?trk=flagship-messaging-web')
 

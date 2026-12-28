@@ -33,6 +33,15 @@ describe('unwrapSaleshandy', () => {
     expect(unwrapSaleshandy(value)).toBe(expected)
   })
 
+  it('should extract target on another host of a tracking domain', () => {
+    const value = new URL(
+      'https://l.shetrk.com/r/e/bLWj1hp7QbzT673l4?r=https%3A%2F%2Fexample.com%2Fpost',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapSaleshandy(value)).toBe(expected)
+  })
+
   it('should return undefined when r param is missing', () => {
     const value = new URL('https://go.shztrk.com/r/e/e4zRlTbR7QxSmOMAA')
 
@@ -55,7 +64,7 @@ describe('unwrapSaleshandy', () => {
 
   it('should return undefined for a host that only ends with the domain', () => {
     const value = new URL(
-      'https://examplelc1.shztrk.com/r/e/e4zRlTbR7QxSmOMAA?r=https://www.example.com/',
+      'https://exampleshztrk.com/r/e/e4zRlTbR7QxSmOMAA?r=https://www.example.com/',
     )
 
     expect(unwrapSaleshandy(value)).toBeUndefined()

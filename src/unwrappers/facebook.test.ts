@@ -9,6 +9,15 @@ describe('unwrapFacebook', () => {
     expect(unwrapFacebook(value)).toBe(expected)
   })
 
+  it('should extract target from l.php on a language host', () => {
+    const value = new URL(
+      'https://zh-tw.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2Fpost&h=AT1&s=1',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapFacebook(value)).toBe(expected)
+  })
+
   it('should return undefined for the share intent on www.facebook.com', () => {
     const value = new URL('https://www.facebook.com/sharer.php?u=https%3A%2F%2Fexample.com%2Fpage')
 

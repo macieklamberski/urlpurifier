@@ -5,9 +5,10 @@ const yahooPathRegex = /^(?:\/[^/]+)*\/RU=(?<target>[^/]+)\/RK=/i
 const unencodedTargetRegex = /^(?:\/[^/]+)*\/RU=(?<target>https?:\/\/.+?)\/RK=/i
 
 // Yahoo Search redirect (r.search.yahoo.com/.../RU=<URL-encoded-target>/RK=...), also with the
-// target unencoded (.../RU=<target>/RK=...).
+// target unencoded (.../RU=<target>/RK=...), and on a host per partner such as
+// chicagotribune.search.yahoo.com.
 export const unwrapYahooSearch = createUnwrapper({
-  hosts: ['r.search.yahoo.com', 'ri.search.yahoo.com', 'chicagotribune.search.yahoo.com'],
+  subdomains: 'search.yahoo.com',
   unwrap: (url) => {
     const match = yahooPathRegex.exec(url.pathname)
 

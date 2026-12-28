@@ -11,6 +11,15 @@ describe('unwrapVisibli', () => {
     expect(unwrapVisibli(value)).toBe(expected)
   })
 
+  it('should extract the target on the host of another user', () => {
+    const value = new URL(
+      'https://classroomaid.visibli.com/172417d2dc9ecdc1/?web=1&dst=https%3A%2F%2Fexample.com%2Fpost',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapVisibli(value)).toBe(expected)
+  })
+
   it('should return undefined when the dst param is missing', () => {
     const value = new URL('http://magpiesrecipes.visibli.com/ea4317350a3a0acb/?web=ab25a6')
 

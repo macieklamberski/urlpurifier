@@ -20,6 +20,15 @@ describe('unwrapSymplicity', () => {
     expect(unwrapSymplicity(value)).toBe(expected)
   })
 
+  it('should extract target on the host of another school', () => {
+    const value = new URL(
+      'https://law-nyu-csm.symplicity.com/track/1234567890abcdef1234567890abcdef/3898628629/realurl=https://example.com/post',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapSymplicity(value)).toBe(expected)
+  })
+
   it('should keep the query and fragment of the target', () => {
     const value = new URL(
       'http://ct.symplicity.com/t/crz/15638c7c3741d822ae58cbd793f741ad/2080912420/realurl=http://www.example.gov/record.cfm?id=342974#top',

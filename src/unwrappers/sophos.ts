@@ -6,7 +6,7 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // Opt-in: unwrapping skips the gateway's click-time check of the target.
 export const unwrapSophos = createQueryUnwrapper({
   subdomains: 'protection.sophos.com',
-  match: /^(?:us|eu|ca)-[a-z]+-\d\.protection\.sophos\.com$/,
+  match: /^[a-z]{2}-[a-z]+-\d\.protection\.sophos\.com$/,
   path: '/',
   params: ['u'],
   decode: decodeBase64Url,

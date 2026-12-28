@@ -47,6 +47,15 @@ describe('unwrapSophos', () => {
     expect(unwrapSophos(value)).toBeUndefined()
   })
 
+  it('should decode a u param on an Asian regional host', () => {
+    const value = new URL(
+      'https://ap-southeast-2.protection.sophos.com/?d=example.com&u=aHR0cHM6Ly9leGFtcGxlLmNvbS9wb3N0',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapSophos(value)).toBe(expected)
+  })
+
   it('should return undefined when u param is missing', () => {
     const value = new URL('https://eu-west-1.protection.sophos.com/?d=example.com')
 
