@@ -231,6 +231,7 @@ import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
 import { unwrapGoogleCache } from './unwrappers/googleCache.js'
 import { unwrapGoogleConsent } from './unwrappers/googleConsent.js'
+import { unwrapGoogleDocsViewer } from './unwrappers/googleDocsViewer.js'
 import { unwrapGoogleNews } from './unwrappers/googleNews.js'
 import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
@@ -378,6 +379,7 @@ import { unwrapNodeseek } from './unwrappers/nodeseek.js'
 import { unwrapNotionImage } from './unwrappers/notionImage.js'
 import { unwrapNuxtImage } from './unwrappers/nuxtImage.js'
 import { unwrapNytimesAds } from './unwrappers/nytimesAds.js'
+import { unwrapOfficeViewer } from './unwrappers/officeViewer.js'
 import { unwrapOkRu } from './unwrappers/okRu.js'
 import { unwrapOkShare } from './unwrappers/okShare.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
@@ -602,6 +604,7 @@ import { unwrapYahooMailImage } from './unwrappers/yahooMailImage.js'
 import { unwrapYahooSearch } from './unwrappers/yahooSearch.js'
 import { unwrapYamm } from './unwrappers/yamm.js'
 import { unwrapYandexCache } from './unwrappers/yandexCache.js'
+import { unwrapYandexDocviewer } from './unwrappers/yandexDocviewer.js'
 import { unwrapYandexMail } from './unwrappers/yandexMail.js'
 import { unwrapYandexMailImage } from './unwrappers/yandexMailImage.js'
 import { unwrapYandexTranslate } from './unwrappers/yandexTranslate.js'
@@ -845,6 +848,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapWindowsLiveShare,
   unwrapYahooBookmarks,
   unwrapYandexCache,
+  unwrapYandexDocviewer,
   unwrapZemanta,
 ]
 
@@ -1190,6 +1194,12 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapWikizero,
   unwrapYandexTranslate,
   unwrapYandexTurbo,
+]
+
+// Document viewers: unwrapping returns the document file, not the page that shows it.
+export const documentViewerUnwrappers: Array<UrlUnwrapper> = [
+  unwrapGoogleDocsViewer,
+  unwrapOfficeViewer,
 ]
 
 // Image proxies and resizers: unwrapping swaps the resized or optimized copy for the original image.
