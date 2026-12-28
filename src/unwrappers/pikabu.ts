@@ -4,6 +4,6 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // every external link in a story becomes. An ad link keeps its `erid` marker in the target.
 export const unwrapPikabu = createQueryUnwrapper({
   hosts: 'pikabu.ru',
-  path: /^\/story\/[^/]+\/?$/i,
+  path: /^\/story\/[^/]+$/i,
   params: 'u',
 })

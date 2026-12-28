@@ -42,6 +42,12 @@ describe('unwrapInvidiousRedirect', () => {
     expect(unwrapInvidiousRedirect(value)).toBeUndefined()
   })
 
+  it('should return undefined for the settings page', () => {
+    const value = new URL('https://redirect.invidious.io/preferences')
+
+    expect(unwrapInvidiousRedirect(value)).toBeUndefined()
+  })
+
   it('should return undefined for the chooser itself', () => {
     const value = new URL('https://redirect.invidious.io/')
 

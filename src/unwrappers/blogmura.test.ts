@@ -20,15 +20,6 @@ describe('unwrapBlogmura', () => {
     expect(unwrapBlogmura(value)).toBe(expected)
   })
 
-  it('should extract the target without a trailing slash', () => {
-    const value = new URL(
-      'https://link.blogmura.com/out?ch=01453730&url=http%3A%2F%2Fexample.com%2F',
-    )
-    const expected = 'http://example.com/'
-
-    expect(unwrapBlogmura(value)).toBe(expected)
-  })
-
   it('should return undefined without a target', () => {
     const value = new URL('https://link.blogmura.com/out/?ch=01453730')
 

@@ -1,15 +1,15 @@
-import { getQueryParam } from 'trousse'
+import { getQueryParam, isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
 
-const watchPathRegex = /^\/watch\/?$/i
-const videoPathRegex = /^\/[\w-]{11}$/
+// The settings page, `/preferences`, is as long as a video id.
+const videoPathRegex = /^\/(?!preferences$)[\w-]{11}$/i
 
 // Invidious server chooser (redirect.invidious.io/watch?v=<id>, or /<id>), which names a YouTube
 // video by its id alone. The target is the video on YouTube.
 export const unwrapInvidiousRedirect = createUnwrapper({
   hosts: 'redirect.invidious.io',
   unwrap: (url) => {
-    if (watchPathRegex.test(url.pathname) && getQueryParam(url, 'v')) {
+    if (isAnyOf(url.pathname, '/watch') && getQueryParam(url, 'v')) {
       return `https://www.youtube.com/watch${url.search}`
     }
 

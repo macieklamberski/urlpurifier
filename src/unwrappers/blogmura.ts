@@ -4,6 +4,6 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // Opt-in: unwrapping removes the visit from the blog's score in Blogmura's ranking.
 export const unwrapBlogmura = createQueryUnwrapper({
   hosts: 'link.blogmura.com',
-  path: ['/out/', '/out'],
+  path: '/out/',
   params: 'url',
 })
