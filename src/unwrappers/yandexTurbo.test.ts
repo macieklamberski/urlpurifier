@@ -17,6 +17,13 @@ describe('unwrapYandexTurbo', () => {
     expect(unwrapYandexTurbo(value)).toBe(expected)
   })
 
+  it('should keep the hyphen of a source host the subdomain writes as two dashes', () => {
+    const value = new URL('https://my--example-com.turbopages.org/my-example.com/s/news/119961/')
+    const expected = 'https://my-example.com/news/119961/'
+
+    expect(unwrapYandexTurbo(value)).toBe(expected)
+  })
+
   it('should extract the host from the path on yandex.ru', () => {
     const value = new URL('https://yandex.ru/turbo/example.com/s/society/2020/12/21/1076391.html')
     const expected = 'https://example.com/society/2020/12/21/1076391.html'
