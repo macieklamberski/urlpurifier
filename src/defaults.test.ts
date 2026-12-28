@@ -102,6 +102,7 @@ describe('defaultUnwrappers', () => {
       'unwrap4pda',
       'unwrap5chJump',
       'unwrapAboutCom',
+      'unwrapAffilinet',
       'unwrapAliyun',
       'unwrapAllblog',
       'unwrapAmpCache',
@@ -131,6 +132,7 @@ describe('defaultUnwrappers', () => {
       'unwrapDiggReader',
       'unwrapDisqus',
       'unwrapDouban',
+      'unwrapDpgConsent',
       'unwrapDropbox',
       'unwrapDuckduckgo',
       'unwrapDzen',
@@ -223,6 +225,7 @@ describe('defaultUnwrappers', () => {
       'unwrapRediffmail',
       'unwrapResearchgate',
       'unwrapSapHelp',
+      'unwrapSeesaaAffiliate',
       'unwrapSegmentfault',
       'unwrapShopstyle',
       'unwrapSinaRss',
@@ -238,6 +241,7 @@ describe('defaultUnwrappers', () => {
       'unwrapStumbleupon',
       'unwrapTapatalk',
       'unwrapTaringa',
+      'unwrapTaringaImage',
       'unwrapTeacup',
       'unwrapThreads',
       'unwrapTiktok',
@@ -256,6 +260,7 @@ describe('defaultUnwrappers', () => {
       'unwrapWindowsLiveShare',
       'unwrapWpPoczta',
       'unwrapWumii',
+      'unwrapXenforoLinkProxy',
       'unwrapXengentr',
       'unwrapYahooBookmarks',
       'unwrapYahooClickRedirect',
@@ -297,6 +302,7 @@ const fragmentOwners: Array<unknown> = [
   urlpurifier.unwrapForbesWelcome, // A stamp of the visit, #586e38b4567f
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
+  urlpurifier.unwrapTaringaImage,
   urlpurifier.unwrapWikiwix, // #federation=
   urlpurifier.unwrapYahooJapanAmpViewer,
 ]
