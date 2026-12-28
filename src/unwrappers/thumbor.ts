@@ -11,11 +11,8 @@ const sourcePrefixRegex = new RegExp(
   'i',
 )
 
-// Thumbor image server (<host>/thumbor/<signature>/<options>/<source>). Forbes leaves the signature
-// out, Flixster leaves `thumbor/` out and adds `v2/`, Skoob opens on `local/images//`, and Vox
-// Media drops the scheme of the source.
-// See: https://thumbor.readthedocs.io/en/latest/usage.html.
-// A picture with a filter that draws on it, such as `watermark`, stays wrapped.
+// Thumbor image server (<host>/thumbor/<signature>/<options>/<source>). Forbes has no signature,
+// Flixster and Skoob no `thumbor/`, and Vox Media drops the scheme of the source.
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
 export const unwrapThumbor = createPathUnwrapper({
   domains: ['cache.skoob.com.br', 'flixster.com', 'forbes.com', 'theatlantic.com', 'vox-cdn.com'],
