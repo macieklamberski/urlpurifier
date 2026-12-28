@@ -1,15 +1,21 @@
 import { createUnwrapper } from '../utils/factories.js'
-import { readQueryTarget } from '../utils/targets.js'
+import { readParamTarget, readQueryTarget } from '../utils/targets.js'
 
-// GitHub HTML preview (htmlpreview.github.io/?<target>), which renders an HTML file of a
-// repository. The target is the whole query string, written unencoded, so a raw one is taken
-// verbatim.
+const urlParamRegex = /^\?url=/i
+
+// Pages that render an HTML file of a GitHub repository, in two shapes:
+// - htmlpreview.github.io/?<target>, whose whole query is the target, written unencoded.
+// - html-preview.github.io/?url=<target>.
 // Opt-in: unwrapping returns the file's source on GitHub, not the rendered page.
 export const unwrapHtmlPreview = createUnwrapper({
-  hosts: 'htmlpreview.github.io',
-  unwrap: (url) => {
+  hosts: ['html-preview.github.io', 'htmlpreview.github.io'],
+  unwrap: (url, options) => {
     if (url.pathname !== '/') {
       return
+    }
+
+    if (urlParamRegex.test(url.search)) {
+      return readParamTarget(url, 'url', options)
     }
 
     return readQueryTarget(url)

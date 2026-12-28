@@ -12,6 +12,16 @@ describe('unwrapSteemitImage', () => {
     expect(unwrapSteemitImage(value)).toBe(expected)
   })
 
+  it('should extract the source on a subdomain', () => {
+    const value = new URL(
+      'https://img2.steemitimages.com/400x400/https://cdn.steemitimages.com/DQmeTSoybMnZ5L5x7kT3dvy5ustvX2HFc3Yfa8mKrcCAMZH/photo.jpg',
+    )
+    const expected =
+      'https://cdn.steemitimages.com/DQmeTSoybMnZ5L5x7kT3dvy5ustvX2HFc3Yfa8mKrcCAMZH/photo.jpg'
+
+    expect(unwrapSteemitImage(value)).toBe(expected)
+  })
+
   it('should extract the source on the Hive host', () => {
     const value = new URL('https://images.hive.blog/768x0/https://i.postimg.cc/NfCgjf1Q/5.png')
     const expected = 'https://i.postimg.cc/NfCgjf1Q/5.png'

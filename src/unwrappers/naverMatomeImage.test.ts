@@ -11,6 +11,15 @@ describe('unwrapNaverMatomeImage', () => {
     expect(unwrapNaverMatomeImage(value)).toBe(expected)
   })
 
+  it('should extract the source on rr.img1.naver.jp', () => {
+    const value = new URL(
+      'https://rr.img1.naver.jp/mig?src=http%3A%2F%2Fexample.com%2Fphoto.jpg&twidth=280&theight=0&qlt=80&res_format=jpg&op=r',
+    )
+    const expected = 'http://example.com/photo.jpg'
+
+    expect(unwrapNaverMatomeImage(value)).toBe(expected)
+  })
+
   it('should drop the link fragment', () => {
     const value = new URL(
       'https://rr.img.naver.jp/mig?src=https%3A%2F%2Fc2.staticflickr.com%2F4%2F3607%2F3378513127_da9b342c43.jpg&twidth=1000&theight=0&qlt=80&res_format=jpg&op=r#top',

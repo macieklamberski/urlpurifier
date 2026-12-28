@@ -7,7 +7,7 @@ const sourcePrefixRegex = new RegExp(`^/\\d+x\\d+/+(?=${encodedSchemePattern})`,
 // without a size holds an uploaded image.
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
 export const unwrapSteemitImage = createPathUnwrapper({
-  hosts: ['images.hive.blog', 'steemitimages.com'],
+  domains: ['images.hive.blog', 'steemitimages.com'],
   ignoreLinkFragment: true,
   prefix: sourcePrefixRegex,
 })
