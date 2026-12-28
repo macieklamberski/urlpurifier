@@ -110,6 +110,7 @@ describe('defaultUnwrappers', () => {
       'unwrapArxiv',
       'unwrapAsk',
       'unwrapBabyblog',
+      'unwrapBaiduImage',
       'unwrapBale',
       'unwrapBbcGo',
       'unwrapBeforeItsNews',
@@ -202,6 +203,7 @@ describe('defaultUnwrappers', () => {
       'unwrapMozillaOutgoing',
       'unwrapMyAolFeeds',
       'unwrapMyspaceShare',
+      'unwrapNaverMatomeImage',
       'unwrapNaverOutgoing',
       'unwrapNetcentrum',
       'unwrapNewsvine',
@@ -300,10 +302,12 @@ describe('unwrapper categories', () => {
 const fragmentOwners: Array<unknown> = [
   ...urlpurifier.imageProxyUnwrappers,
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
+  urlpurifier.unwrapBaiduImage,
   urlpurifier.unwrapChimpfeedr, // An image
   urlpurifier.unwrapForbesWelcome, // A stamp of the visit, #586e38b4567f
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
+  urlpurifier.unwrapNaverMatomeImage,
   urlpurifier.unwrapTaringaImage,
   urlpurifier.unwrapWikiwix, // #federation=
   urlpurifier.unwrapYahooJapanAmpViewer,
