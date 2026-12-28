@@ -77,6 +77,7 @@ import { unwrapBloggerBlogThis } from './unwrappers/bloggerBlogThis.js'
 import { unwrapBloggerImageProxy } from './unwrappers/bloggerImageProxy.js'
 import { unwrapBloglines } from './unwrappers/bloglines.js'
 import { unwrapBloglovin } from './unwrappers/bloglovin.js'
+import { unwrapBlogmura } from './unwrappers/blogmura.js'
 import { unwrapBlubrry } from './unwrappers/blubrry.js'
 import { unwrapBolPartner } from './unwrappers/bolPartner.js'
 import { unwrapBridgyFed } from './unwrappers/bridgyFed.js'
@@ -222,6 +223,7 @@ import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
 import { unwrapGoogleCache } from './unwrappers/googleCache.js'
 import { unwrapGoogleConsent } from './unwrappers/googleConsent.js'
+import { unwrapGoogleMeet } from './unwrappers/googleMeet.js'
 import { unwrapGoogleNews } from './unwrappers/googleNews.js'
 import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
@@ -266,6 +268,7 @@ import { unwrapInsiderAffiliate } from './unwrappers/insiderAffiliate.js'
 import { unwrapInstagram } from './unwrappers/instagram.js'
 import { unwrapInstapaperSave } from './unwrappers/instapaperSave.js'
 import { unwrapIntranetQuorum } from './unwrappers/intranetQuorum.js'
+import { unwrapInvidiousRedirect } from './unwrappers/invidiousRedirect.js'
 import { unwrapInvisionEmbed } from './unwrappers/invisionEmbed.js'
 import { unwrapInvisionImageProxy } from './unwrappers/invisionImageProxy.js'
 import { unwrapInvisionNoExternalLinks } from './unwrappers/invisionNoExternalLinks.js'
@@ -276,6 +279,7 @@ import { unwrapJianshuGo } from './unwrappers/jianshuGo.js'
 import { unwrapJive } from './unwrappers/jive.js'
 import { unwrapJuejin } from './unwrappers/juejin.js'
 import { unwrapJustwatch } from './unwrappers/justwatch.js'
+import { unwrapKaskus } from './unwrappers/kaskus.js'
 import { unwrapKlix } from './unwrappers/klix.js'
 import { unwrapKlook } from './unwrappers/klook.js'
 import { unwrapLazada } from './unwrappers/lazada.js'
@@ -365,12 +369,14 @@ import { unwrapOschina } from './unwrappers/oschina.js'
 import { unwrapOsnova } from './unwrappers/osnova.js'
 import { unwrapOutlookSafelinks } from './unwrappers/outlookSafelinks.js'
 import { unwrapOutlookWebAccess } from './unwrappers/outlookWebAccess.js'
+import { unwrapOverblog } from './unwrappers/overblog.js'
 import { unwrapPageflakes } from './unwrappers/pageflakes.js'
 import { unwrapPagefreezer } from './unwrappers/pagefreezer.js'
 import { unwrapPartnerAds } from './unwrappers/partnerAds.js'
 import { unwrapPartnerize } from './unwrappers/partnerize.js'
 import { unwrapPbs } from './unwrappers/pbs.js'
 import { unwrapPhilpapers } from './unwrappers/philpapers.js'
+import { unwrapPikabu } from './unwrappers/pikabu.js'
 import { unwrapPingFm } from './unwrappers/pingFm.js'
 import { unwrapPinterest } from './unwrappers/pinterest.js'
 import { unwrapPinterestPin } from './unwrappers/pinterestPin.js'
@@ -680,17 +686,20 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapGfnLinkProxy,
   unwrapGitee,
   unwrapGoogleAmpViewer,
+  unwrapGoogleMeet,
   unwrapHackerone,
   unwrapHashnode,
   unwrapHearthis,
   unwrapHorde,
   unwrapHrefLi,
   unwrapInstagram,
+  unwrapInvidiousRedirect,
   unwrapInvisionNoExternalLinks,
   unwrapIrs,
   unwrapJianshuGo,
   unwrapJive,
   unwrapJuejin,
+  unwrapKaskus,
   unwrapKlix,
   unwrapLd246,
   unwrapLinkedin,
@@ -708,7 +717,9 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapOkRu,
   unwrapOschina,
   unwrapOsnova,
+  unwrapOverblog,
   unwrapPhilpapers,
+  unwrapPikabu,
   unwrapPinterest,
   unwrapPocket,
   unwrapQqPc,
@@ -1046,6 +1057,7 @@ export const advertisingUnwrappers: Array<UrlUnwrapper> = [
 export const clickCounterUnwrappers: Array<UrlUnwrapper> = [
   unwrapAwesound,
   unwrapBitrix,
+  unwrapBlogmura,
   unwrapDasBlog,
   unwrapFeedblitz,
   unwrapFeedStatistics,
