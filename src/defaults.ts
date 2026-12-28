@@ -30,6 +30,8 @@ import { unwrapAdtraction } from './unwrappers/adtraction.js'
 import { unwrapAffilae } from './unwrappers/affilae.js'
 import { unwrapAffiliateFuture } from './unwrappers/affiliateFuture.js'
 import { unwrapAffiliatesOne } from './unwrappers/affiliatesOne.js'
+import { unwrapAffilinet } from './unwrappers/affilinet.js'
+import { unwrapAffitch } from './unwrappers/affitch.js'
 import { unwrapAliexpress } from './unwrappers/aliexpress.js'
 import { unwrapAliyun } from './unwrappers/aliyun.js'
 import { unwrapAllblog } from './unwrappers/allblog.js'
@@ -274,6 +276,7 @@ import { unwrapLnkam } from './unwrappers/lnkam.js'
 import { unwrapLocaweb } from './unwrappers/locaweb.js'
 import { unwrapLocWebArchive } from './unwrappers/locWebArchive.js'
 import { unwrapLogicboard } from './unwrappers/logicboard.js'
+import { unwrapLoginbereich } from './unwrappers/loginbereich.js'
 import { unwrapMagellan } from './unwrappers/magellan.js'
 import { unwrapMagnetmail } from './unwrappers/magnetmail.js'
 import { unwrapMail2easy } from './unwrappers/mail2easy.js'
@@ -386,8 +389,10 @@ import { unwrapSalesflare } from './unwrappers/salesflare.js'
 import { unwrapSalesforceiq } from './unwrappers/salesforceiq.js'
 import { unwrapSaleshandy } from './unwrappers/saleshandy.js'
 import { unwrapSalsa } from './unwrappers/salsa.js'
+import { unwrapSamuraiClick } from './unwrappers/samuraiClick.js'
 import { unwrapSapHelp } from './unwrappers/sapHelp.js'
 import { unwrapSbsAd } from './unwrappers/sbsAd.js'
+import { unwrapSeesaaAffiliate } from './unwrappers/seesaaAffiliate.js'
 import { unwrapSegmentfault } from './unwrappers/segmentfault.js'
 import { unwrapSerendipity } from './unwrappers/serendipity.js'
 import { unwrapShareaholic } from './unwrappers/shareaholic.js'
@@ -417,6 +422,7 @@ import { unwrapStreak } from './unwrappers/streak.js'
 import { unwrapStreamsend } from './unwrappers/streamsend.js'
 import { unwrapStumbleupon } from './unwrappers/stumbleupon.js'
 import { unwrapStumbleuponSubmit } from './unwrappers/stumbleuponSubmit.js'
+import { unwrapSublimeStore } from './unwrappers/sublimeStore.js'
 import { unwrapSubscribeByEmail } from './unwrappers/subscribeByEmail.js'
 import { unwrapSubscribeOnAndroid } from './unwrappers/subscribeOnAndroid.js'
 import { unwrapSubscribeRu } from './unwrappers/subscribeRu.js'
@@ -693,6 +699,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
 // Services that have shut down: unwrapping loses nothing.
 export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapAboutCom,
+  unwrapAffilinet,
   unwrapAnonymTo,
   unwrapChitika,
   unwrapClosedDereferer,
@@ -714,6 +721,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapOrkut,
   unwrapPageflakes,
   unwrapPocketSave,
+  unwrapSeesaaAffiliate,
   unwrapStitcher,
   unwrapStorify,
   unwrapTaringa,
@@ -850,6 +858,7 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapAffilae,
   unwrapAffiliateFuture,
   unwrapAffiliatesOne,
+  unwrapAffitch,
   unwrapAliexpress,
   unwrapAmazonAffiliate,
   unwrapAvantlink,
@@ -898,6 +907,7 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapLinktrust,
   unwrapLinkwise,
   unwrapLnkam,
+  unwrapLoginbereich,
   unwrapMoshimo,
   unwrapNarrativ,
   unwrapNcls,
@@ -912,6 +922,7 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapRakutenAffiliate,
   unwrapRedirectingat,
   unwrapSalesdoubler,
+  unwrapSamuraiClick,
   unwrapSbsAd,
   unwrapShareasale,
   unwrapShareit,
@@ -919,6 +930,7 @@ export const affiliateUnwrappers: Array<UrlUnwrapper> = [
   unwrapSlickdeals,
   unwrapSmartredirect,
   unwrapStay22,
+  unwrapSublimeStore,
   unwrapSurly,
   unwrapSurugaya,
   unwrapTargetCircle,
