@@ -32,6 +32,7 @@ export const campaignParams: Array<TrackingParam> = [
   'pk_campaign', // Legacy Piwik campaign name.
   'pk_cid', // Legacy Piwik campaign ID.
   'pk_content', // Legacy Piwik content variant.
+  'pk_cpn', // Legacy Piwik campaign name.
   'pk_group', // Legacy Piwik campaign group.
   'pk_keyword', // Legacy Piwik keyword.
   'pk_kwd', // Legacy Piwik keyword.
@@ -124,6 +125,8 @@ export const campaignParams: Array<TrackingParam> = [
   'at_email_send_date', // Email send date.
   'at_send_date', // Email send date.
   'at_send_id', // Email send ID.
+  'at_recipient_list', // Email recipient list.
+  'at_link', // Email link.
   'at_link_id', // Shared link ID.
   'at_link_origin', // Account that shared the link.
   'at_link_title', // Shared link title.
@@ -140,7 +143,12 @@ export const campaignParams: Array<TrackingParam> = [
   /^at_custom_var\d+$/, // Custom tracking fields.
 
   // AddThis.
-  'at_xt', // AddThis share token.
+  'at_xt', // Share token.
+  'at_si', // Session of a recommended link.
+  'at_ab', // Test variant of a recommended link.
+  'at_pos', // Position of a recommended link.
+  'at_tot', // Number of recommended links.
+  'at_pco', // Tool that showed a recommended link.
 
   // Misc tracking.
   'campaign_id', // Generic campaign ID.

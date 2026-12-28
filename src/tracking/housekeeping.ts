@@ -82,6 +82,9 @@ export const housekeepingParams: Array<TrackingParam> = [
 
   // Adobe Target.
   'at_preview_index', // Preview index.
+  'at_preview_token', // Preview token.
+  'at_preview_listed_activities_only', // Preview of the listed activities alone.
+  'at_preview_evaluate_as_true_audience_ids', // Audiences a preview treats as matched.
 
   // Reader apps.
   '__readwiseLocation', // Readwise Reader position tracking.

@@ -2082,6 +2082,7 @@ describe('self-referential ref param', () => {
 })
 
 const visitorIdPairs = [
+  'at_recipient_id=726375-1445943273-3b9dcb0c',
   '_bta_tid=3.GcU.CCc_fg.GE4b.AifzCw..AowKqQ.b..l.Ai8k.a.VThB3A.VThWaA.eTer8Q',
   '_cldee=yvVVtw4brY4e4DJnJ8Gm9wrMt06-3_pekXklmtKBi3D4N-JUrXCEzyZ7rIlKPgEH',
   'adobe_mc=MCMID%3D85381836487430279414202976658903519127%7CTS%3D1593575585',
@@ -2304,11 +2305,14 @@ describe('click id params', () => {
 
 const campaignPairs = [
   'pk_kwd=jandirkvanderburg',
+  'pk_cpn=-ex-talkp-pc',
   'itm_term=Subs',
   'int_cmp=INS-intDLR',
   'at_link_origin=bbcbrasil',
   'at_custom1=%5Bpost+type%5D',
   'at_custom_var5=marque',
+  'at_recipient_list=newsletter',
+  'at_pos=0',
 ]
 
 // Each param picks the page or the feed, and the page without it is another one or none.
