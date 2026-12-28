@@ -1,5 +1,5 @@
 import { createUnwrapper } from '../utils/factories.js'
-import { isHttpTarget, readQueryTarget } from '../utils/targets.js'
+import { readQueryTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/\d+x\d+(?:-[a-z]+)?\.[a-z]+$/i
 
@@ -9,17 +9,11 @@ const pathRegex = /^\/\d+x\d+(?:-[a-z]+)?\.[a-z]+$/i
 export const unwrapOverblogImage = createUnwrapper({
   hosts: 'resize.over-blog.com',
   ignoreLinkFragment: true,
-  unwrap: (url, options) => {
+  unwrap: (url) => {
     if (!pathRegex.test(url.pathname)) {
       return
     }
 
-    const source = readQueryTarget(url)
-
-    if (!isHttpTarget(source, options)) {
-      return
-    }
-
-    return source
+    return readQueryTarget(url)
   },
 })

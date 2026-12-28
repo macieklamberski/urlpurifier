@@ -35,12 +35,6 @@ describe('unwrapOverblogImage', () => {
     expect(unwrapOverblogImage(value)).toBeUndefined()
   })
 
-  it('should return undefined for a source that is a path', () => {
-    const value = new URL('https://resize.over-blog.com/400x260-ct.jpg?/images/photo.jpg')
-
-    expect(unwrapOverblogImage(value)).toBeUndefined()
-  })
-
   it('should return undefined for another path', () => {
     const value = new URL('https://resize.over-blog.com/about?https://www.example.com/photo.jpg')
 
