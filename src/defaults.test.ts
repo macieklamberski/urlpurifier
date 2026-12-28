@@ -229,6 +229,7 @@ describe('defaultUnwrappers', () => {
       'unwrapStumbleupon',
       'unwrapTapatalk',
       'unwrapTaringa',
+      'unwrapTaringaImage',
       'unwrapTeacup',
       'unwrapThreads',
       'unwrapTiktok',
@@ -286,6 +287,7 @@ const fragmentOwners: Array<unknown> = [
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
+  urlpurifier.unwrapTaringaImage,
   urlpurifier.unwrapWikiwix, // #federation=
   urlpurifier.unwrapYahooJapanAmpViewer,
 ]
