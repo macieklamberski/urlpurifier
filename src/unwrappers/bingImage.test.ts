@@ -40,7 +40,7 @@ describe('unwrapBingImage', () => {
 
   it('should extract the image of an image page on a subdomain', () => {
     const value = new URL(
-      'https://cn.bing.com/images/search?view=detailV2&ccid=y88ni8HD&id=A95845AA5926D374124CA788CF12AB4ABA8E341B&mediaurl=https%3a%2f%2fexample.com%2fphoto.png',
+      'https://uk.bing.com/images/search?view=detailV2&ccid=y88ni8HD&id=A95845AA5926D374124CA788CF12AB4ABA8E341B&mediaurl=https%3a%2f%2fexample.com%2fphoto.png',
     )
     const expected = 'https://example.com/photo.png'
 

@@ -76,7 +76,7 @@ describe('unwrapFacebookImage', () => {
 
   it('should extract the source of a newer link preview on another subdomain', () => {
     const value = new URL(
-      'https://external.xx.fbcdn.net/emg1/v/t13/5542758026396085373?url=https%3A%2F%2Fexample.com%2Fphoto.jpg&fb_obo=1',
+      'https://preview.xx.fbcdn.net/emg1/v/t13/5542758026396085373?url=https%3A%2F%2Fexample.com%2Fphoto.jpg&fb_obo=1',
     )
     const expected = 'https://example.com/photo.jpg'
 

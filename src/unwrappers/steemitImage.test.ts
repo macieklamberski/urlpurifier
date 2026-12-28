@@ -14,7 +14,7 @@ describe('unwrapSteemitImage', () => {
 
   it('should extract the source on a subdomain', () => {
     const value = new URL(
-      'https://cdn.steemitimages.com/400x400/https://cdn.steemitimages.com/DQmeTSoybMnZ5L5x7kT3dvy5ustvX2HFc3Yfa8mKrcCAMZH/photo.jpg',
+      'https://img2.steemitimages.com/400x400/https://cdn.steemitimages.com/DQmeTSoybMnZ5L5x7kT3dvy5ustvX2HFc3Yfa8mKrcCAMZH/photo.jpg',
     )
     const expected =
       'https://cdn.steemitimages.com/DQmeTSoybMnZ5L5x7kT3dvy5ustvX2HFc3Yfa8mKrcCAMZH/photo.jpg'
