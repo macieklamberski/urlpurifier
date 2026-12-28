@@ -127,6 +127,7 @@ describe('defaultUnwrappers', () => {
       'unwrapDiggReader',
       'unwrapDisqus',
       'unwrapDouban',
+      'unwrapDpgConsent',
       'unwrapDropbox',
       'unwrapDuckduckgo',
       'unwrapDzen',

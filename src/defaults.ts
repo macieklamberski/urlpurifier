@@ -134,6 +134,7 @@ import { unwrapDisqusImage } from './unwrappers/disqusImage.js'
 import { unwrapDmmAffiliate } from './unwrappers/dmmAffiliate.js'
 import { unwrapDognet } from './unwrappers/dognet.js'
 import { unwrapDouban } from './unwrappers/douban.js'
+import { unwrapDpgConsent } from './unwrappers/dpgConsent.js'
 import { unwrapDropbox } from './unwrappers/dropbox.js'
 import { unwrapDrupalOembed } from './unwrappers/drupalOembed.js'
 import { unwrapDstats } from './unwrappers/dstats.js'
@@ -750,6 +751,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
 
 // Consent pages in front of a site: unwrapping skips the page where a visitor sets their consent.
 export const consentPageUnwrappers: Array<UrlUnwrapper> = [
+  unwrapDpgConsent,
   unwrapForbesConsent,
   unwrapGoogleConsent,
   unwrapSpiegelConsent,
