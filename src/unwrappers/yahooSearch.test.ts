@@ -11,6 +11,15 @@ describe('unwrapYahooSearch', () => {
     expect(unwrapYahooSearch(value)).toBe(expected)
   })
 
+  it('should extract target on the host of a partner paper', () => {
+    const value = new URL(
+      'https://nydailynews.search.yahoo.com/click/_ylt=A0/RV=2/RE=1/RO=10/RU=https%3A%2F%2Fexample.com%2Fpost/RK=0/RS=x',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapYahooSearch(value)).toBe(expected)
+  })
+
   it('should extract unencoded target from RU path segment', () => {
     const value = new URL(
       'https://r.search.yahoo.com/_ylt=AwrJ6SUKtuNeVsAAXDhXNyoA;_ylu=X3oDMTEyOGI4bGNnBGNvbG8DYmYxBHBvcwMxBHZ0aWQDQjg3NDZfMQRzZWMDc3I-/RV=2/RE=1592010379/RO=10/RU=https://www.example.com/en/main.html/RK=2/RS=h9cMUNkezgC.X6SqpQKt',

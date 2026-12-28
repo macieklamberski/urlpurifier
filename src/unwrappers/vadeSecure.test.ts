@@ -29,6 +29,15 @@ describe('unwrapVadeSecure', () => {
     expect(unwrapVadeSecure(value)).toBe(expected)
   })
 
+  it('should extract target on the Office 365 host', () => {
+    const value = new URL(
+      'https://office365.eu.vadesecure.com/safeproxy/v3?f=1&i=2&k=3&r=4&u=https%3A%2F%2Fexample.com%2Fpost',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapVadeSecure(value)).toBe(expected)
+  })
+
   it('should keep the query of the target', () => {
     const value = new URL(
       'https://m365.us.vadesecure.com/safeproxy/v4?f=YUVY-4bEnsQmnIWlGNvB5BymaUTxTq0eL4-IgwXO4WHfGnFgknNoHi7dlIqzdHPj&k=xptE&s=c609d0b816a34db2d30ab9e23e3ad7c20ed3a187ab62b09f0fd9fc3c51721b0d&u=https%3A%2F%2Fexample.com%2F%3Fmc_cid%3Dbdc185a681%26page%3D2',

@@ -9,7 +9,7 @@ const pathRegex = /^\/(?:pub|www)\/tracking\/\d+\/[^/]+$/i
 // percent-encoded target URL in MIME base64, whose line breaks atob skips.
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapAugure = createQueryUnwrapper({
-  hosts: ['web-engage.augure.com', 'web-profilepr.engage.augure.com', 'wpp.engage.augure.com'],
+  subdomains: 'augure.com',
   path: pathRegex,
   params: ['id1'],
   decode: decodeBase64,

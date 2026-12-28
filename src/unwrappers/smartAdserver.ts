@@ -5,7 +5,6 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // Opt-in: unwrapping removes the click attribution.
 export const unwrapSmartAdserver = createQueryUnwrapper({
   subdomains: 'smartadserver.com',
-  match: /^(?:www\d+|ww\d+|euw\d+|diff)\.smartadserver\.com$/,
   path: '/click',
   params: ['go'],
 })

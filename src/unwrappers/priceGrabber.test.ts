@@ -11,6 +11,15 @@ describe('unwrapPriceGrabber', () => {
     expect(unwrapPriceGrabber(value)).toBe(expected)
   })
 
+  it('should extract the target on the host of another partner', () => {
+    const value = new URL(
+      'https://skimlinks.pgpartner.com/rd.php?r=1&k=2&url=https%3A%2F%2Fexample.com%2Fpost',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapPriceGrabber(value)).toBe(expected)
+  })
+
   it('should return undefined when the url param is missing', () => {
     const value = new URL('http://viglink.pgpartner.com/rd.php?r=25405&k=05b57b75d9')
 

@@ -4,14 +4,7 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // (<organization>.glueup.com/track/rd?tracking_id=<id>&redirect_url=<target>&ts=<n>&ps=<signature>).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapGlueUp = createQueryUnwrapper({
-  hosts: [
-    'app.glueup.com',
-    'esp-pathology.glueup.com',
-    'lgbtgreat-members.glueup.com',
-    'sasma.glueup.com',
-    'satsa.glueup.com',
-    'sspi.glueup.com',
-  ],
+  subdomains: 'glueup.com',
   path: '/track/rd',
   params: ['redirect_url'],
 })
