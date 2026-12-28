@@ -4,6 +4,7 @@ export {
   affiliateParams,
   affiliateUnwrappers,
   archiveProxyUnwrappers,
+  assetUnwrappers,
   campaignParams,
   clickAttributionParams,
   clickCounterUnwrappers,
@@ -280,6 +281,7 @@ export { unwrapGoogleBookmarks } from '../unwrappers/googleBookmarks.js'
 export { unwrapGoogleBuzz } from '../unwrappers/googleBuzz.js'
 export { unwrapGoogleCache } from '../unwrappers/googleCache.js'
 export { unwrapGoogleConsent } from '../unwrappers/googleConsent.js'
+export { unwrapGoogleDocsViewer } from '../unwrappers/googleDocsViewer.js'
 export { unwrapGoogleNews } from '../unwrappers/googleNews.js'
 export { unwrapGoogleNewsModern } from '../unwrappers/googleNewsModern.js'
 export { unwrapGooglePlusShare } from '../unwrappers/googlePlusShare.js'
@@ -413,6 +415,7 @@ export { unwrapNlaWebarchive } from '../unwrappers/nlaWebarchive.js'
 export { unwrapNodeseek } from '../unwrappers/nodeseek.js'
 export { unwrapNotionImage } from '../unwrappers/notionImage.js'
 export { unwrapNytimesAds } from '../unwrappers/nytimesAds.js'
+export { unwrapOfficeViewer } from '../unwrappers/officeViewer.js'
 export { unwrapOkRu } from '../unwrappers/okRu.js'
 export { unwrapOkShare } from '../unwrappers/okShare.js'
 export { unwrapOp3 } from '../unwrappers/op3.js'
@@ -625,6 +628,7 @@ export { unwrapYahooJapanAmpViewer } from '../unwrappers/yahooJapanAmpViewer.js'
 export { unwrapYahooMailImage } from '../unwrappers/yahooMailImage.js'
 export { unwrapYahooSearch } from '../unwrappers/yahooSearch.js'
 export { unwrapYamm } from '../unwrappers/yamm.js'
+export { unwrapYandexDocviewer } from '../unwrappers/yandexDocviewer.js'
 export { unwrapYandexMail } from '../unwrappers/yandexMail.js'
 export { unwrapYandexMailImage } from '../unwrappers/yandexMailImage.js'
 export { unwrapYandexTranslate } from '../unwrappers/yandexTranslate.js'
