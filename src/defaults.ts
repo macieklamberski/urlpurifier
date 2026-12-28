@@ -99,6 +99,7 @@ import { unwrapCjNetwork } from './unwrappers/cjNetwork.js'
 import { unwrapClaritas } from './unwrappers/claritas.js'
 import { unwrapCleverbridge } from './unwrappers/cleverbridge.js'
 import { unwrapClevercomm } from './unwrappers/clevercomm.js'
+import { unwrapClosedDereferer } from './unwrappers/closedDereferer.js'
 import { unwrapCloudflareImages } from './unwrappers/cloudflareImages.js'
 import { unwrapCloudhq } from './unwrappers/cloudhq.js'
 import { unwrapCloudinaryFetch } from './unwrappers/cloudinaryFetch.js'
@@ -116,6 +117,7 @@ import { unwrapDasBlog } from './unwrappers/dasBlog.js'
 import { unwrapDatalifeEngine } from './unwrappers/datalifeEngine.js'
 import { unwrapDelicious } from './unwrappers/delicious.js'
 import { unwrapDeployer } from './unwrappers/deployer.js'
+import { unwrapDereferer } from './unwrappers/dereferer.js'
 import { unwrapDerefMail } from './unwrappers/derefMail.js'
 import { unwrapDeviantartOutgoing } from './unwrappers/deviantartOutgoing.js'
 import { unwrapDevToImage } from './unwrappers/devToImage.js'
@@ -295,6 +297,7 @@ import { unwrapMimecast } from './unwrappers/mimecast.js'
 import { unwrapMinistryCloud } from './unwrappers/ministryCloud.js'
 import { unwrapMintDownloads } from './unwrappers/mintDownloads.js'
 import { unwrapMintFeeder } from './unwrappers/mintFeeder.js'
+import { unwrapMoapi } from './unwrappers/moapi.js'
 import { unwrapMohtwize } from './unwrappers/mohtwize.js'
 import { unwrapMorss } from './unwrappers/morss.js'
 import { unwrapMoshimo } from './unwrappers/moshimo.js'
@@ -313,6 +316,7 @@ import { unwrapNewsGator } from './unwrappers/newsGator.js'
 import { unwrapNewswire } from './unwrappers/newswire.js'
 import { unwrapNextImage } from './unwrappers/nextImage.js'
 import { unwrapNicoMs } from './unwrappers/nicoMs.js'
+import { unwrapNiftyClink } from './unwrappers/niftyClink.js'
 import { unwrapNimble } from './unwrappers/nimble.js'
 import { unwrapNlaWebarchive } from './unwrappers/nlaWebarchive.js'
 import { unwrapNodeseek } from './unwrappers/nodeseek.js'
@@ -424,6 +428,7 @@ import { unwrapSymantecClicktime } from './unwrappers/symantecClicktime.js'
 import { unwrapSymplicity } from './unwrappers/symplicity.js'
 import { unwrapTapatalk } from './unwrappers/tapatalk.js'
 import { unwrapTargetCircle } from './unwrappers/targetCircle.js'
+import { unwrapTaringa } from './unwrappers/taringa.js'
 import { unwrapTeacup } from './unwrappers/teacup.js'
 import { unwrapTechnoratiFaves } from './unwrappers/technoratiFaves.js'
 import { unwrapTelegramIv } from './unwrappers/telegramIv.js'
@@ -602,6 +607,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapCanva,
   unwrapCsdn,
   unwrapDatalifeEngine,
+  unwrapDereferer,
   unwrapDerefMail,
   unwrapDeviantartOutgoing,
   unwrapDisqus,
@@ -635,6 +641,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapMailRu,
   unwrapMedium,
   unwrapMintFeeder,
+  unwrapMoapi,
   unwrapMozillaOutgoing,
   unwrapNaverOutgoing,
   unwrapNetcentrum,
@@ -688,6 +695,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapAboutCom,
   unwrapAnonymTo,
   unwrapChitika,
+  unwrapClosedDereferer,
   unwrapEbuzzing,
   unwrapFeedsportal,
   unwrapFirebaseDynamicLinks,
@@ -708,6 +716,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapPocketSave,
   unwrapStitcher,
   unwrapStorify,
+  unwrapTaringa,
   unwrapTeacup,
   unwrapVisibli,
   unwrapYahooBookmarks,
@@ -954,6 +963,7 @@ export const clickCounterUnwrappers: Array<UrlUnwrapper> = [
   unwrapFeedStatistics,
   unwrapFinalsite,
   unwrapIndexHu,
+  unwrapNiftyClink,
   unwrapSerendipity,
   unwrapTheRegister,
   unwrapTrxHub,
