@@ -20,6 +20,15 @@ describe('unwrapAstroImage', () => {
     expect(unwrapAstroImage(value)).toBe(expected)
   })
 
+  it('should extract the source on a site with a base path', () => {
+    const value = new URL(
+      'https://example.com/docs/_image?href=https%3A%2F%2Fcdn.example.com%2Fphoto.jpg&w=600',
+    )
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapAstroImage(value)).toBe(expected)
+  })
+
   it('should return undefined without a source', () => {
     const value = new URL('https://example.com/_image?w=600')
 

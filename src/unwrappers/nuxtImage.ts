@@ -1,9 +1,13 @@
 import { decodePercent } from 'trousse'
 import { encodedSchemePattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
-import { decodeEncodedScheme, isHttpTarget } from '../utils/targets.js'
+import { decodeEncodedScheme, isEncodedPathTarget, isHttpTarget } from '../utils/targets.js'
 
-const ipxPathRegex = new RegExp(`^/_ipx/[^/]+/(?<source>${encodedSchemePattern}.+)$`, 'i')
+// A site with a base path serves the resizer under it.
+const ipxPathRegex = new RegExp(
+  `^(?:/[^/]+)*/_ipx/[^/]+/(?<source>${encodedSchemePattern}.+)$`,
+  'i',
+)
 
 // Nuxt image resizer on any site (<site>/_ipx/<options>/<source>). A source that is a path on the
 // site stays as it is.
@@ -18,9 +22,11 @@ export const unwrapNuxtImage = createUnwrapper({
       return
     }
 
-    // The resizer decodes its path once, so a `%3F` starts the source's own query. It never reads
-    // the link's query.
-    const target = decodeEncodedScheme(decodePercent(source))
+    // An encoded source holds its own query, so the link's is not part of it.
+    const query = isEncodedPathTarget(source) ? '' : url.search
+
+    // The resizer decodes a source once, so its `%3F` starts the source's own query.
+    const target = decodeEncodedScheme(decodePercent(`${source}${query}`))
 
     if (!isHttpTarget(target, options)) {
       return

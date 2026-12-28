@@ -38,8 +38,22 @@ describe('unwrapNuxtImage', () => {
     expect(unwrapNuxtImage(value)).toBe(expected)
   })
 
+  it('should keep the query of the link after a raw source', () => {
+    const value = new URL('https://example.com/_ipx/w_640/https://cdn.example.com/photo.jpg?v=2')
+    const expected = 'https://cdn.example.com/photo.jpg?v=2'
+
+    expect(unwrapNuxtImage(value)).toBe(expected)
+  })
+
+  it('should extract the source on a site with a base path', () => {
+    const value = new URL('https://example.com/docs/_ipx/w_640/https://cdn.example.com/photo.jpg')
+    const expected = 'https://cdn.example.com/photo.jpg'
+
+    expect(unwrapNuxtImage(value)).toBe(expected)
+  })
+
   it('should return undefined for another path', () => {
-    const value = new URL('https://example.com/x/_ipx/w_640/https://cdn.example.com/photo.jpg')
+    const value = new URL('https://example.com/ipx/w_640/https://cdn.example.com/photo.jpg')
 
     expect(unwrapNuxtImage(value)).toBeUndefined()
   })
