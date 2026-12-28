@@ -197,6 +197,7 @@ describe('defaultUnwrappers', () => {
       'unwrapMailRu',
       'unwrapMedium',
       'unwrapMicrosoftDownloads',
+      'unwrapMicrosoftTranslator',
       'unwrapMintFeeder',
       'unwrapMixx',
       'unwrapMoapi',
