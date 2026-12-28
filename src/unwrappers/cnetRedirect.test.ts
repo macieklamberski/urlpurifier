@@ -12,6 +12,15 @@ describe('unwrapCnetRedirect', () => {
     expect(unwrapCnetRedirect(value)).toBe(expected)
   })
 
+  it('should extract the file of a podcast link', () => {
+    const value = new URL(
+      'http://dw.com.com/redir/file.mp4?siteid=139&ctype=rss;podcast&cval=spvideofeed;6360731&destURL=http://www.example.com/video/itunes/12s0430_sd_DL.m4v',
+    )
+    const expected = 'http://www.example.com/video/itunes/12s0430_sd_DL.m4v'
+
+    expect(unwrapCnetRedirect(value)).toBe(expected)
+  })
+
   it('should return undefined for a link without a target', () => {
     const value = new URL('http://dw.com.com/redir?edId=3&siteId=4&oId=3000-2349_4-10547103')
 
@@ -20,6 +29,20 @@ describe('unwrapCnetRedirect', () => {
 
   it('should return undefined for another path on the host', () => {
     const value = new URL('http://dw.com.com/clear/c.gif?destUrl=http%3A%2F%2Fwww.example.com%2F')
+
+    expect(unwrapCnetRedirect(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a path below the file name', () => {
+    const value = new URL(
+      'http://dw.com.com/redir/file.mp4/x?destUrl=http%3A%2F%2Fwww.example.com%2F',
+    )
+
+    expect(unwrapCnetRedirect(value)).toBeUndefined()
+  })
+
+  it('should return undefined for the redirect below another path', () => {
+    const value = new URL('http://dw.com.com/x/redir?destUrl=http%3A%2F%2Fwww.example.com%2F')
 
     expect(unwrapCnetRedirect(value)).toBeUndefined()
   })

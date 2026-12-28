@@ -1,9 +1,11 @@
 import { createQueryUnwrapper } from '../utils/factories.js'
 
-// Google's proxy that rebuilt a page for old phones (www.google.com/gwt/n?u=<target>, also /gwt/x
-// and on gxc.google.com). Its links answer 404.
+const proxyPathRegex = /^\/gwt\/(?:n|x(?:\/e)?)$/i
+
+// Google's proxy that rebuilt a page for old phones (google.<TLD>/gwt/n?u=<target>, also /gwt/x,
+// /gwt/x/e and on gxc.google.com). Its links answer 404.
 export const unwrapGoogleTranscoder = createQueryUnwrapper({
-  hosts: ['www.google.com', 'gxc.google.com'],
-  path: /^\/gwt\/[nx]$/i,
+  brands: 'google',
+  path: proxyPathRegex,
   params: 'u',
 })

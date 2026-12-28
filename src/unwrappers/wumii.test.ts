@@ -20,6 +20,15 @@ describe('unwrapWumii', () => {
     expect(unwrapWumii(value)).toBe(expected)
   })
 
+  it('should extract the target on the main site', () => {
+    const value = new URL(
+      'http://www.wumii.com/ext/redirect.htm?url=http%3A%2F%2Fwww.example.com%2F2009%2F04%2F26%2Foled-wall.html&from=http%3A%2F%2Fwww.example.com%2F2011%2F01%2F29%2Fpost-8.html',
+    )
+    const expected = 'http://www.example.com/2009/04/26/oled-wall.html'
+
+    expect(unwrapWumii(value)).toBe(expected)
+  })
+
   it('should return undefined for a page held only in from', () => {
     const value = new URL(
       'http://app.wumii.com/ext/redirect.htm?from=http%3A%2F%2Fwww.example.com%2F20011.html',

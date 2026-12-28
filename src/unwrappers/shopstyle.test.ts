@@ -11,6 +11,15 @@ describe('unwrapShopstyle', () => {
     expect(unwrapShopstyle(value)).toBe(expected)
   })
 
+  it('should extract the target on the main site', () => {
+    const value = new URL(
+      'https://www.shopstyle.com/action/apiVisitRetailer?url=https%3A%2F%2Fwww.example.com%2Fbowls-set-of-3%2Fs391173&pid=uid7296-45505298-85',
+    )
+    const expected = 'https://www.example.com/bowls-set-of-3/s391173'
+
+    expect(unwrapShopstyle(value)).toBe(expected)
+  })
+
   it('should return undefined for a link without a target', () => {
     const value = new URL(
       'http://api.shopstyle.com/action/apiVisitRetailer?pid=uid3801-25320651-65&id=443512376',

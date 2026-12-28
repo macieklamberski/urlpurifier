@@ -11,6 +11,15 @@ describe('unwrapYandexCache', () => {
     expect(unwrapYandexCache(value)).toBe(expected)
   })
 
+  it('should extract a raw target on hghltd.yandex.ru', () => {
+    const value = new URL(
+      'http://hghltd.yandex.ru/yandbtm?url=http://www.example.com/pipermail/2003-May/001877.html&text=alz&dsn=5&q=1373735797&d=585238',
+    )
+    const expected = 'http://www.example.com/pipermail/2003-May/001877.html'
+
+    expect(unwrapYandexCache(value)).toBe(expected)
+  })
+
   it('should return undefined for a link without a target', () => {
     const value = new URL('http://hghltd.yandex.net/yandbtm?fmode=inject&tld=ru&lang=en')
 

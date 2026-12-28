@@ -1,9 +1,11 @@
 import { createQueryUnwrapper } from '../utils/factories.js'
 
-// CNET click redirect (dw.com.com/redir?destUrl=<target>). The host now sends every link to one
-// Wikipedia address.
+const redirectPathRegex = /^\/redir(?:\/[^/]+)?$/i
+
+// CNET click redirect (dw.com.com/redir?destUrl=<target>, also /redir/<file name> on a podcast or
+// video file). The host now sends every link to one Wikipedia address.
 export const unwrapCnetRedirect = createQueryUnwrapper({
   hosts: 'dw.com.com',
-  path: '/redir',
+  path: redirectPathRegex,
   params: 'destUrl',
 })
