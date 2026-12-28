@@ -580,17 +580,19 @@ describe('unwrapUrl', () => {
     expect(unwrapUrl(value, [exampleUnwrapper])).toBeUndefined()
   })
 
-  it('should return undefined for a target whose repair decodes a line feed entity', () => {
+  it('should drop a line feed entity inside a target', () => {
     const value =
       'https://redirect.example.com/?target=https%3A%2F%2Fexample.com%2Fuploads%26%2310%3B2011%2Fphoto.jpg'
+    const expected = 'https://example.com/uploads2011/photo.jpg'
 
-    expect(unwrapUrl(value, [exampleUnwrapper])).toBeUndefined()
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBe(expected)
   })
 
-  it('should return undefined for a path target whose repair decodes a line feed entity', () => {
+  it('should drop a line feed entity inside a path target', () => {
     const value = 'https://redirect.example.com/?fallback=%2Fuploads%26%2310%3B2011%2Fphoto.jpg'
+    const expected = 'https://redirect.example.com/uploads2011/photo.jpg'
 
-    expect(unwrapUrl(value, [handWrittenFallbackUnwrapper])).toBeUndefined()
+    expect(unwrapUrl(value, [handWrittenFallbackUnwrapper])).toBe(expected)
   })
 
   it('should keep a legacy-charset escape in the target as written', () => {
