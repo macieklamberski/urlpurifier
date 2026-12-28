@@ -45,10 +45,11 @@ describe('unwrapBeforeItsNews', () => {
     expect(unwrapBeforeItsNews(value)).toBe(expected)
   })
 
-  it('should return undefined for a target that is neither a url nor base64', () => {
-    const value = new URL('https://beforeitsnews.com/v3/r2/?url=/politics/index.html')
+  it('should keep a target without a scheme', () => {
+    const value = new URL('https://beforeitsnews.com/v3/r2/?url=www.example.com/page')
+    const expected = 'www.example.com/page'
 
-    expect(unwrapBeforeItsNews(value)).toBeUndefined()
+    expect(unwrapBeforeItsNews(value)).toBe(expected)
   })
 
   it('should return undefined for a link without a target', () => {

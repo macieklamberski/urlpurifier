@@ -21,6 +21,6 @@ export const unwrapBeforeItsNews = createUnwrapper({
       return target
     }
 
-    return decodeBase64(target)
+    return decodeBase64(target) ?? target
   },
 })
