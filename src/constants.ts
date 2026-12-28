@@ -14,9 +14,8 @@ export const hexIdPattern = '[0-9a-f]{32}'
 // hyphens in any order.
 export const uuidPattern = '[0-9a-f-]{36}'
 
-// The parts of a Thumbor image path, regex sources a module joins into its own regex with
-// `new RegExp`: the signature, the options with a slash after each, and the opening of a source
-// with its scheme or, without one, its host. A filter that draws on the picture is no option.
+// The signature, the options and the opening of the source in a Thumbor image path, as regex
+// sources. A filter that draws on the picture, such as `watermark`, is no option.
 // See: https://thumbor.readthedocs.io/en/latest/usage.html.
 export const thumborSignaturePattern = String.raw`[\w-]{27}(?:=|%3d)`
 
