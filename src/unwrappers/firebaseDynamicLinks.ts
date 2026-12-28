@@ -9,7 +9,8 @@ const params = ['link', 'ofl']
 // goo.gl hosts (<name>.app.goo.gl/?link=<canonical> and goo.gl/app/<name>?link=<canonical>).
 // A deeper path on page.link or app.goo.gl is a short link or another service, such as
 // maps.app.goo.gl/<id>, and is left alone.
-// The service closed in 2025, and its links answer 404.
+// The service closed in 2025. Google's own hosts, such as maps.app.goo.gl, still redirect to the
+// target.
 export const unwrapFirebaseDynamicLinks = createQueryUnwrapper({
   shapes: [
     { domains: ['app.goo.gl', 'page.link'], path: '/', params },
