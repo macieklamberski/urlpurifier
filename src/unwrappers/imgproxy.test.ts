@@ -43,9 +43,9 @@ describe('unwrapImgproxy', () => {
 
   it('should cut the extension after a plain source', () => {
     const value = new URL(
-      'https://r.testifier.nl/Acbs8526SDKI/width:1200/plain/https%3A%2F%2Fexample.com%2Fphoto%402x.png@webp',
+      'https://r.testifier.nl/Acbs8526SDKI/width:1200/plain/https%3A%2F%2Fexample.com%2Fimages%2F2026-06%2Fphoto%402x.png@webp',
     )
-    const expected = 'https://example.com/photo@2x.png'
+    const expected = 'https://example.com/images/2026-06/photo@2x.png'
 
     expect(unwrapImgproxy(value)).toBe(expected)
   })
@@ -57,6 +57,22 @@ describe('unwrapImgproxy', () => {
     const expected = 'https://example.com/photo.png?v=2'
 
     expect(unwrapImgproxy(value)).toBe(expected)
+  })
+
+  it('should return undefined for a picture with a watermark', () => {
+    const value = new URL(
+      'https://r.testifier.nl/Acbs8526SDKI/resizing_type:fill/watermark:ANP/width:1200/height:800/plain/https%3A%2F%2Fexample.com%2Fimages%2F2026-06%2Fanp300626182-1@webp',
+    )
+
+    expect(unwrapImgproxy(value)).toBeUndefined()
+  })
+
+  it('should return undefined for a watermark option in its short name', () => {
+    const value = new URL(
+      'https://img.transistorcdn.com/ywoUT7UyweogPvfttnvisJf5SNQfkIeztY27H7EAPM4/w:1400/wm:0.5:ce/aHR0cHM6Ly9leGFt/cGxlLmNvbS9waG90/by5qcGc.jpg',
+    )
+
+    expect(unwrapImgproxy(value)).toBeUndefined()
   })
 
   it('should return undefined for an encrypted source', () => {
