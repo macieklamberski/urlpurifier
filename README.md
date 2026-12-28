@@ -42,6 +42,7 @@ There are more than 400 unwrappers, each in its own file in [src/unwrappers](src
 | --- | --- | --- | :---: |
 | Search clicks | `searchClickUnwrappers` | The search engine's or aggregator's click logging | ☑️ |
 | Link shims | `linkShimUnwrappers` | Nothing, or a platform's click count | ☑️ |
+| Closed services | `closedServiceUnwrappers` | Nothing: the service has shut down and no longer answers | ☑️ |
 | Press releases | `pressReleaseUnwrappers` | The issuer's click stats from the wire | |
 | Sign-in shims | `signInShimUnwrappers` | Nothing, but the shim's page needs a sign-in | |
 | Security gateways | `securityGatewayUnwrappers` | The gateway's click-time check of the target | |

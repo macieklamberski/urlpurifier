@@ -605,7 +605,6 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapGfnLinkProxy,
   unwrapGitee,
   unwrapGoogleAmpViewer,
-  unwrapGoogleCache,
   unwrapHackerone,
   unwrapHashnode,
   unwrapHearthis,
@@ -672,6 +671,9 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapYoutubeEmbed,
   unwrapZhihu,
 ]
+
+// Services that have shut down: unwrapping loses nothing, since the service no longer answers.
+export const closedServiceUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleCache]
 
 // Press release wire click trackers: unwrapping removes the wire's click stats.
 export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
@@ -1135,4 +1137,5 @@ export const genericCarrierUnwrappers: Array<UrlUnwrapper> = [
 export const defaultUnwrappers: Array<UrlUnwrapper> = [
   ...searchClickUnwrappers,
   ...linkShimUnwrappers,
+  ...closedServiceUnwrappers,
 ]

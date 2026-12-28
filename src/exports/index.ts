@@ -7,6 +7,7 @@ export {
   campaignParams,
   clickAttributionParams,
   clickCounterUnwrappers,
+  closedServiceUnwrappers,
   defaultTrackingParams,
   defaultTrackingPaths,
   defaultUnwrappers,
