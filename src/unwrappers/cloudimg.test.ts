@@ -48,6 +48,14 @@ describe('unwrapCloudimg', () => {
     expect(unwrapCloudimg(value)).toBe(expected)
   })
 
+  it('should return undefined for a copy with a watermark', () => {
+    const value = new URL(
+      'https://xao7teq50q.cloudimg.io/https://example.com/wp-content/uploads/2026/12/58836955-1.jpg?wat=1&wat_url=https%3A%2F%2Fexample.com%2Fwp-content%2Fuploads%2F2024%2F01%2Flayer.png',
+    )
+
+    expect(unwrapCloudimg(value)).toBeUndefined()
+  })
+
   it('should return undefined for a source behind an alias', () => {
     const value = new URL(
       'https://heise.cloudimg.io/v7/_www-heise-de_/imgs/18/2/7/1/4/1/0/8/turing-a1a98c1bf3c7a1aa.jpeg?w=610',

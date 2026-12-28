@@ -1,3 +1,4 @@
+import { hasQueryParam } from 'trousse'
 import { encodedSchemePattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { readPathTarget } from '../utils/targets.js'
@@ -8,11 +9,16 @@ const pathOptionsPrefixRegex = new RegExp(`^/.*?(?=${encodedSchemePattern})`, 'i
 // Cloudimage CDN, each customer on its own subdomain, with its options in the query
 // (<token>.cloudimg.io/v7/<source>?<options>) or in the older path
 // (<token>.cloudimg.io/<operation>/<size>/<filters>/<source>), where the query is the source's.
+// A copy with a watermark (`wat`) stays wrapped.
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
 export const unwrapCloudimg = createUnwrapper({
   subdomains: 'cloudimg.io',
   ignoreLinkFragment: true,
   unwrap: (url, options) => {
+    if (hasQueryParam(url, 'wat')) {
+      return
+    }
+
     if (queryOptionsPrefixRegex.test(url.pathname)) {
       return readPathTarget(url, queryOptionsPrefixRegex, { ...options, suffix: '' })
     }
