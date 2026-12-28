@@ -521,16 +521,16 @@ describe('unwrapUrl', () => {
 
   it('should drop a prefixed scheme and the space before the scheme of the target', () => {
     const value =
-      'https://redirect.example.com/?target=http%3A%2F%2F+https%3A%2F%2Fgive.sams-usa.org%2F'
+      'https://redirect.example.com/?target=http%3A%2F%2F+https%3A%2F%2Fgive.example.org%2F'
 
-    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://give.sams-usa.org/')
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://give.example.org/')
   })
 
   it('should drop a no-break space after a prefixed scheme', () => {
     const value =
-      'https://redirect.example.com/?target=http%3A%2F%2F%C2%A0https%3A%2F%2Fwww.theclairco.com%2F'
+      'https://redirect.example.com/?target=http%3A%2F%2F%C2%A0https%3A%2F%2Fwww.example.com%2F'
 
-    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://www.theclairco.com/')
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://www.example.com/')
   })
 
   it('should repair a scheme typo in the target before the http check', () => {
@@ -941,7 +941,7 @@ describe('purifyUrl', () => {
   // Zhihu wraps every outbound link in a post body, not just cards, so the redirector
   // reaches feeds on ordinary anchors.
   it('should unwrap a link.zhihu.com redirect', () => {
-    const target = 'https://finagle.github.io/'
+    const target = 'https://example.com/'
     const value = `https://link.zhihu.com/?target=${encodeURIComponent(target)}`
 
     expect(purifyUrl(value)).toBe(target)
@@ -1380,9 +1380,11 @@ describe('purifyUrl with a malformed target', () => {
   })
 
   it('should unwrap a target whose host has a php label before its last', () => {
-    const value = 'https://redirect.example.com/?target=https://www.php.net/manual/'
+    const value = 'https://redirect.example.com/?target=https://www.php.example/manual/'
 
-    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe('https://www.php.net/manual/')
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(
+      'https://www.php.example/manual/',
+    )
   })
 
   it('should unwrap a target on an IPv4 address', () => {

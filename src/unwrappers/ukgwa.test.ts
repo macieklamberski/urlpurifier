@@ -68,18 +68,18 @@ describe('unwrapUkgwa', () => {
 
   it('should extract target from a tf_ snapshot', () => {
     const value = new URL(
-      'https://webarchive.nationalarchives.gov.uk/20100408105219tf_/http://www.dcsf.gov.uk/byronreview/',
+      'https://webarchive.nationalarchives.gov.uk/20100408105219tf_/http://www.example.org/byronreview/',
     )
-    const expected = 'http://www.dcsf.gov.uk/byronreview/'
+    const expected = 'http://www.example.org/byronreview/'
 
     expect(unwrapUkgwa(value)).toBe(expected)
   })
 
   it('should extract target from a uo_ snapshot', () => {
     const value = new URL(
-      'https://webarchive.nationalarchives.gov.uk/20161104002952uo_/http://artsdigitalrnd.org.uk/wp-content/uploads/2014/06/report.pdf',
+      'https://webarchive.nationalarchives.gov.uk/20161104002952uo_/http://example.org/wp-content/uploads/2014/06/report.pdf',
     )
-    const expected = 'http://artsdigitalrnd.org.uk/wp-content/uploads/2014/06/report.pdf'
+    const expected = 'http://example.org/wp-content/uploads/2014/06/report.pdf'
 
     expect(unwrapUkgwa(value)).toBe(expected)
   })

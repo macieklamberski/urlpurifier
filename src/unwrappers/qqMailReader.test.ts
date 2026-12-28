@@ -11,16 +11,16 @@ describe('unwrapQqMailReader', () => {
 
   it('should keep the query of a raw feed', () => {
     const value = new URL(
-      'https://mail.qq.com/cgi-bin/feed?u=http://www.ket.net.cn/feed/rss.php?mid=13',
+      'https://mail.qq.com/cgi-bin/feed?u=http://www.example.com/feed/rss.php?mid=13',
     )
-    const expected = 'http://www.ket.net.cn/feed/rss.php?mid=13'
+    const expected = 'http://www.example.com/feed/rss.php?mid=13'
 
     expect(unwrapQqMailReader(value)).toBe(expected)
   })
 
   it('should extract an https feed', () => {
-    const value = new URL('http://mail.qq.com/cgi-bin/feed?u=https://www.nbla.cn/feed_php.xml')
-    const expected = 'https://www.nbla.cn/feed_php.xml'
+    const value = new URL('http://mail.qq.com/cgi-bin/feed?u=https://www.example.com/feed_php.xml')
+    const expected = 'https://www.example.com/feed_php.xml'
 
     expect(unwrapQqMailReader(value)).toBe(expected)
   })

@@ -75,9 +75,9 @@ describe('unwrapFeedValidator', () => {
 
     it('should extract a feed from check', () => {
       const value = new URL(
-        'http://www.atomenabled.org/feedvalidator/check?url=http://atomenabled.org/developers/syndication/atombad.xml',
+        'http://www.atomenabled.org/feedvalidator/check?url=http://example.com/developers/syndication/atombad.xml',
       )
-      const expected = 'http://atomenabled.org/developers/syndication/atombad.xml'
+      const expected = 'http://example.com/developers/syndication/atombad.xml'
 
       expect(unwrapFeedValidator(value)).toBe(expected)
     })

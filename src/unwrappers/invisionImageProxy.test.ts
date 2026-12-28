@@ -22,9 +22,9 @@ describe('unwrapInvisionImageProxy', () => {
 
   it('should extract the source under a folder', () => {
     const value = new URL(
-      'https://kiarioclub.ru/forums/applications/core/interface/imageproxy/imageproxy.php?img=http://www.service-asia.ru/images/bg/logotype.png&key=e8ea8d492207df02bbcc6af698afe22843d5926d116e33c22ba84d7a7b6a70fc',
+      'https://kiarioclub.ru/forums/applications/core/interface/imageproxy/imageproxy.php?img=http://www.example.com/images/bg/logotype.png&key=e8ea8d492207df02bbcc6af698afe22843d5926d116e33c22ba84d7a7b6a70fc',
     )
-    const expected = 'http://www.service-asia.ru/images/bg/logotype.png'
+    const expected = 'http://www.example.com/images/bg/logotype.png'
 
     expect(unwrapInvisionImageProxy(value)).toBe(expected)
   })
