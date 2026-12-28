@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import type { ResolveUrlFn } from 'trousse'
 import { purifyUrl } from '../clean.js'
 import { unwrapGoogleConsent } from './googleConsent.js'
 
@@ -69,6 +70,15 @@ describe('unwrapGoogleConsent', () => {
     expect(unwrapGoogleConsent(value)).toBe(expected)
   })
 
+  it('should drop both params and keep the rest of the target', () => {
+    const value = new URL(
+      'https://consent.youtube.com/m?continue=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fcbrd%3D1%26v%3DJdBYVNuky1M%26ucbcb%3D1%23t%3D215&gl=DE',
+    )
+    const expected = 'https://www.youtube.com/watch?v=JdBYVNuky1M#t=215'
+
+    expect(unwrapGoogleConsent(value)).toBe(expected)
+  })
+
   it('should return undefined without a target', () => {
     const value = new URL('https://consent.youtube.com/m?gl=DE&hl=de')
 
@@ -104,5 +114,15 @@ describe('unwrapGoogleConsent', () => {
     const expected = 'https://www.youtube.com/scouttvnl'
 
     expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should resolve the target once with a custom resolveUrlFn', () => {
+    const resolveUrlFn: ResolveUrlFn = (url) => {
+      return `https://proxy.example.com/?u=${encodeURIComponent(url)}`
+    }
+    const value = 'https://consent.youtube.com/m?continue=https://www.youtube.com/scouttvnl'
+    const expected = 'https://proxy.example.com/?u=https%3A%2F%2Fwww.youtube.com%2Fscouttvnl'
+
+    expect(purifyUrl(value, { resolveUrlFn })).toBe(expected)
   })
 })

@@ -1,11 +1,12 @@
-import { filterQuery, isAnyOf, parseResolvedUrl, toRawUrl } from 'trousse'
+import { isAnyOf } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
-import { readParamTarget, repairTarget } from '../utils/targets.js'
+import { readParamTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/(?:m|ml|dl)\/?$/i
 
 // Google and YouTube add these to the target on its way to the consent page and back.
-const consentParams = ['cbrd', 'ucbcb']
+const consentParamsRegex = /(?<=[?&])(?:cbrd|ucbcb)=[^&#]*&?/gi
+const danglingSeparatorRegex = /[?&](?=#|$)/
 
 // Google and YouTube consent page, whose `/m`, `/ml` and `/dl` links a site owner copies from the
 // address bar (consent.youtube.com/m?continue=<target>, consent.google.<TLD>/ml?continue=<target>).
@@ -19,16 +20,7 @@ export const unwrapGoogleConsent = createUnwrapper({
     }
 
     const target = readParamTarget(url, 'continue', options)
-    const targetUrl = target
-      ? parseResolvedUrl(repairTarget(toRawUrl(target), undefined, options))
-      : undefined
 
-    if (!targetUrl) {
-      return
-    }
-
-    targetUrl.search = filterQuery(targetUrl, (name) => !isAnyOf(name, consentParams))
-
-    return targetUrl.href
+    return target?.replace(consentParamsRegex, '').replace(danglingSeparatorRegex, '')
   },
 })
