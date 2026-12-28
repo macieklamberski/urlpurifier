@@ -22,9 +22,9 @@ describe('unwrapIframely', () => {
 
   it('should extract the page on the if-cdn.com host', () => {
     const value = new URL(
-      'https://if-cdn.com/api/iframe?url=https%3A%2F%2Fizc.ba%2Fchat%2Findex.php&key=a68bac8b6624d46b6d0ba46e5b3f8971',
+      'https://if-cdn.com/api/iframe?url=https%3A%2F%2Fexample.com%2Fchat%2Findex.php&key=a68bac8b6624d46b6d0ba46e5b3f8971',
     )
-    const expected = 'https://izc.ba/chat/index.php'
+    const expected = 'https://example.com/chat/index.php'
 
     expect(unwrapIframely(value)).toBe(expected)
   })

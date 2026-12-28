@@ -4,18 +4,18 @@ import { unwrapW3cFeedValidator } from './w3cFeedValidator.js'
 describe('unwrapW3cFeedValidator', () => {
   it('should extract a feed with an encoded scheme', () => {
     const value = new URL(
-      'http://validator.w3.org/feed/check.cgi?url=https%3A//chaerephon.e-monsite.com/medias/files/news.xml',
+      'http://validator.w3.org/feed/check.cgi?url=https%3A//blog.example.com/medias/files/news.xml',
     )
-    const expected = 'https://chaerephon.e-monsite.com/medias/files/news.xml'
+    const expected = 'https://blog.example.com/medias/files/news.xml'
 
     expect(unwrapW3cFeedValidator(value)).toBe(expected)
   })
 
   it('should decode a fully percent-encoded feed', () => {
     const value = new URL(
-      'https://validator.w3.org/feed/check.cgi?url=http%3A%2F%2Flinuxundich.de%2Ffeed',
+      'https://validator.w3.org/feed/check.cgi?url=http%3A%2F%2Fexample.com%2Ffeed',
     )
-    const expected = 'http://linuxundich.de/feed'
+    const expected = 'http://example.com/feed'
 
     expect(unwrapW3cFeedValidator(value)).toBe(expected)
   })
@@ -31,18 +31,18 @@ describe('unwrapW3cFeedValidator', () => {
 
   it('should decode a raw scheme with encoded slashes in the path', () => {
     const value = new URL(
-      'https://validator.w3.org/feed/check.cgi?url=https://kopi.cloud%2Ffeed%2Fblog.atom',
+      'https://validator.w3.org/feed/check.cgi?url=https://example.org%2Ffeed%2Fblog.atom',
     )
-    const expected = 'https://kopi.cloud/feed/blog.atom'
+    const expected = 'https://example.org/feed/blog.atom'
 
     expect(unwrapW3cFeedValidator(value)).toBe(expected)
   })
 
   it('should decode a twice-encoded feed', () => {
     const value = new URL(
-      'https://validator.w3.org/feed/check.cgi?url=http%253A%252F%252Flinuxundich.de%252Ffeed',
+      'https://validator.w3.org/feed/check.cgi?url=http%253A%252F%252Fexample.com%252Ffeed',
     )
-    const expected = 'http://linuxundich.de/feed'
+    const expected = 'http://example.com/feed'
 
     expect(unwrapW3cFeedValidator(value)).toBe(expected)
   })
@@ -58,9 +58,9 @@ describe('unwrapW3cFeedValidator', () => {
 
   it('should match the path in any case', () => {
     const value = new URL(
-      'https://validator.w3.org/Feed/Check.cgi?url=http%3A%2F%2Flinuxundich.de%2Ffeed',
+      'https://validator.w3.org/Feed/Check.cgi?url=http%3A%2F%2Fexample.com%2Ffeed',
     )
-    const expected = 'http://linuxundich.de/feed'
+    const expected = 'http://example.com/feed'
 
     expect(unwrapW3cFeedValidator(value)).toBe(expected)
   })
@@ -96,16 +96,14 @@ describe('unwrapW3cFeedValidator', () => {
   })
 
   it('should return undefined for the url param on another host', () => {
-    const value = new URL(
-      'https://example.com/feed/check.cgi?url=http%3A%2F%2Flinuxundich.de%2Ffeed',
-    )
+    const value = new URL('https://example.com/feed/check.cgi?url=http%3A%2F%2Fexample.com%2Ffeed')
 
     expect(unwrapW3cFeedValidator(value)).toBeUndefined()
   })
 
   it('should return undefined for a lookalike host', () => {
     const value = new URL(
-      'https://examplevalidator.w3.org/feed/check.cgi?url=http%3A%2F%2Flinuxundich.de%2Ffeed',
+      'https://examplevalidator.w3.org/feed/check.cgi?url=http%3A%2F%2Fexample.com%2Ffeed',
     )
 
     expect(unwrapW3cFeedValidator(value)).toBeUndefined()

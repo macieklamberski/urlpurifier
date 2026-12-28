@@ -4,9 +4,9 @@ import { unwrapProofpointV1 } from './proofpointV1.js'
 describe('unwrapProofpointV1', () => {
   it('should return the target of a v1 url', () => {
     const value = new URL(
-      'https://urldefense.proofpoint.com/v1/url?u=http://lists.conlang.org/listinfo.cgi/lcc6-info-conlang.org&k=fnjxfM5VUJirbDP%2B2MM0zg%3D%3D%0A',
+      'https://urldefense.proofpoint.com/v1/url?u=http://lists.example.org/listinfo.cgi/lcc6-info-example.org&k=fnjxfM5VUJirbDP%2B2MM0zg%3D%3D%0A',
     )
-    const expected = 'http://lists.conlang.org/listinfo.cgi/lcc6-info-conlang.org'
+    const expected = 'http://lists.example.org/listinfo.cgi/lcc6-info-example.org'
 
     expect(unwrapProofpointV1(value)).toBe(expected)
   })

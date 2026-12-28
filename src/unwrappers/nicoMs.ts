@@ -3,7 +3,8 @@ import { createUnwrapper } from '../utils/factories.js'
 const nicoMsRegex = /^\/(?<id>(?:sm|nm|so|im|lv)\w+)$/i
 
 // nico.ms short link. `/sm`, `/nm` and `/so` route to the watch page, `/im` to the seiga
-// illustration page, `/lv` to the live broadcast page.
+// illustration page, `/lv` to the live broadcast page. The redirect passes the query on, such as
+// the start time in `?from=83`.
 export const unwrapNicoMs = createUnwrapper({
   hosts: 'nico.ms',
   unwrap: (url) => {
@@ -15,13 +16,13 @@ export const unwrapNicoMs = createUnwrapper({
     const id = match.groups.id
 
     if (id.startsWith('im')) {
-      return `https://seiga.nicovideo.jp/seiga/${id}`
+      return `https://seiga.nicovideo.jp/seiga/${id}${url.search}`
     }
 
     if (id.startsWith('lv')) {
-      return `https://live.nicovideo.jp/watch/${id}`
+      return `https://live.nicovideo.jp/watch/${id}${url.search}`
     }
 
-    return `https://www.nicovideo.jp/watch/${id}`
+    return `https://www.nicovideo.jp/watch/${id}${url.search}`
   },
 })

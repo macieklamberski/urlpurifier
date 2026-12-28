@@ -26,10 +26,12 @@ const lightmailerHosts = ['lightmailer.mail.com', 'lightmailer-bs.gmx.net']
 
 // The optional segment is a session token, such as `12XJ9x8ZdSA`.
 const pathRegex = /^\/mail\/client\/(?:[\w-]+\/)?dereferrer\/$/i
+const mobilePathRegex = /^\/mail\/mobile\/[\w-]+\/deref\/$/i
 const lightmailerPathRegex = /^\/[\w-]+\/deref\/$/i
 
 // GMX, WEB.DE, mail.com and 1&1 webmail dereferrer (deref-gmx.net/mail/client/[<token>/]
-// dereferrer/?redirectUrl=<target>, slashless on the 3c client hosts, and
+// dereferrer/?redirectUrl=<target>, slashless on the 3c client hosts, on GMX's mobile webmail
+// deref-gmx.net/mail/mobile/<token>/deref/?redirectUrl=<target>, and
 // lightmailer.mail.com/<token>/deref/?redirectUrl=<target>), the older GMX dereferrer
 // (service.gmx.net/de/cgi/derefer?TYPE=3&DEST=<target>), the leaving page on mail.com and GMX
 // (service.mail.com/dereferrer/?target=<target>, also on [www.]gmx.com and [www.]gmx.es), the
@@ -38,6 +40,7 @@ const lightmailerPathRegex = /^\/[\w-]+\/deref\/$/i
 export const unwrapDerefMail = createQueryUnwrapper({
   shapes: [
     { hosts, path: pathRegex, params: 'redirectUrl' },
+    { hosts: 'deref-gmx.net', path: mobilePathRegex, params: 'redirectUrl' },
     { hosts: clientHosts, path: '/mail/client/dereferrer', params: 'redirectUrl' },
     { hosts: lightmailerHosts, path: lightmailerPathRegex, params: 'redirectUrl' },
     { hosts: 'service.gmx.net', path: '/de/cgi/derefer', params: 'DEST' },

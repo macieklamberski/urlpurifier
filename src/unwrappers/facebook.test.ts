@@ -100,9 +100,9 @@ describe('unwrapFacebook', () => {
 
   it('should extract a target without a scheme from the legacy path on www.facebook.com', () => {
     const value = new URL(
-      'http://www.facebook.com/l/5AQHGK4rxAQGL-AEL93wViymSpBqLhKkJJR0sSF1hMP-V6w/rapidcityjournal.com/news/article_46a1b9aa',
+      'http://www.facebook.com/l/5AQHGK4rxAQGL-AEL93wViymSpBqLhKkJJR0sSF1hMP-V6w/example.com/news/article_46a1b9aa',
     )
-    const expected = 'http://rapidcityjournal.com/news/article_46a1b9aa'
+    const expected = 'http://example.com/news/article_46a1b9aa'
 
     expect(unwrapFacebook(value)).toBe(expected)
   })
@@ -174,18 +174,18 @@ describe('unwrapFacebook', () => {
 
   it('should decode a half-encoded target in the legacy path', () => {
     const value = new URL(
-      'https://www.facebook.com/l/sAQEFF71-AQGl56XZDFE3_XOX8b7wicBJuJHRag8_CrzStA/https%3A//www.youcaring.com/help-a-neighbor/165331',
+      'https://www.facebook.com/l/sAQEFF71-AQGl56XZDFE3_XOX8b7wicBJuJHRag8_CrzStA/https%3A//www.example.org/help-a-neighbor/165331',
     )
-    const expected = 'https://www.youcaring.com/help-a-neighbor/165331'
+    const expected = 'https://www.example.org/help-a-neighbor/165331'
 
     expect(unwrapFacebook(value)).toBe(expected)
   })
 
   it('should decode a twice-encoded target in the legacy path', () => {
     const value = new URL(
-      'https://l.facebook.com/l/jAQEpUZL6/https%253A%252F%252Fwww.poets.org%252Fpoet%252Fdavid-lehman',
+      'https://l.facebook.com/l/jAQEpUZL6/https%253A%252F%252Fwww.example.org%252Fpoet%252Fdavid-lehman',
     )
-    const expected = 'https://www.poets.org/poet/david-lehman'
+    const expected = 'https://www.example.org/poet/david-lehman'
 
     expect(unwrapFacebook(value)).toBe(expected)
   })

@@ -37,6 +37,27 @@ describe('unwrapNicoMs', () => {
     expect(unwrapNicoMs(value)).toBe(expected)
   })
 
+  it('should keep the start time of a video', () => {
+    const value = new URL('https://nico.ms/sm23204114?from=265')
+    const expected = 'https://www.nicovideo.jp/watch/sm23204114?from=265'
+
+    expect(unwrapNicoMs(value)).toBe(expected)
+  })
+
+  it('should keep the query on the seiga illustration URL', () => {
+    const value = new URL('https://nico.ms/im9999999?from=83')
+    const expected = 'https://seiga.nicovideo.jp/seiga/im9999999?from=83'
+
+    expect(unwrapNicoMs(value)).toBe(expected)
+  })
+
+  it('should keep the query on the live broadcast URL', () => {
+    const value = new URL('http://nico.ms/lv187388398?from=83')
+    const expected = 'https://live.nicovideo.jp/watch/lv187388398?from=83'
+
+    expect(unwrapNicoMs(value)).toBe(expected)
+  })
+
   it('should return undefined for an id below another path segment', () => {
     const value = new URL('https://nico.ms/watch/lv187388398')
 

@@ -21,6 +21,7 @@ const getNames = (unwrappers: Array<unknown>): Array<string> => {
 const categories = [
   urlpurifier.searchClickUnwrappers,
   urlpurifier.linkShimUnwrappers,
+  urlpurifier.closedServiceUnwrappers,
   urlpurifier.pressReleaseUnwrappers,
   urlpurifier.signInShimUnwrappers,
   urlpurifier.consentPageUnwrappers,
@@ -40,8 +41,24 @@ const categories = [
   urlpurifier.genericCarrierUnwrappers,
 ]
 
+// The share and subscribe links among the services that have shut down.
+const closedIntentUnwrappers = [
+  urlpurifier.unwrapFlattrSubmit,
+  urlpurifier.unwrapGoogleBookmarks,
+  urlpurifier.unwrapGoogleBuzz,
+  urlpurifier.unwrapGooglePlusShare,
+  urlpurifier.unwrapGooglePodcasts,
+  urlpurifier.unwrapGoogleReader,
+  urlpurifier.unwrapLivedoorReader,
+  urlpurifier.unwrapMyAolFeeds,
+  urlpurifier.unwrapPageflakes,
+  urlpurifier.unwrapPocketSave,
+  urlpurifier.unwrapYahooBookmarks,
+]
+
 // A share, subscribe or feed tool link opens a page that reads only the query.
 const intentCategories = [
+  closedIntentUnwrappers,
   urlpurifier.shareIntentUnwrappers,
   urlpurifier.subscribeIntentUnwrappers,
   urlpurifier.feedToolUnwrappers,
@@ -89,6 +106,7 @@ describe('defaultUnwrappers', () => {
       'unwrapBytedance',
       'unwrapCalendly',
       'unwrapCanva',
+      'unwrapChitika',
       'unwrapCsdn',
       'unwrapDatalifeEngine',
       'unwrapDerefMail',
@@ -98,10 +116,13 @@ describe('defaultUnwrappers', () => {
       'unwrapDropbox',
       'unwrapDuckduckgo',
       'unwrapDzen',
+      'unwrapEbuzzing',
       'unwrapEvernote',
       'unwrapFacebook',
       'unwrapFeedsportal',
       'unwrapFeishu',
+      'unwrapFirebaseDynamicLinks',
+      'unwrapFlattrSubmit',
       'unwrapFlipboard',
       'unwrapFtc',
       'unwrapGateSc',
@@ -109,9 +130,16 @@ describe('defaultUnwrappers', () => {
       'unwrapGitee',
       'unwrapGoogle',
       'unwrapGoogleAmpViewer',
+      'unwrapGoogleBookmarks',
+      'unwrapGoogleBuzz',
+      'unwrapGoogleCache',
       'unwrapGoogleNews',
       'unwrapGoogleNewsModern',
+      'unwrapGooglePlusShare',
+      'unwrapGooglePodcasts',
+      'unwrapGoogleReader',
       'unwrapGoogleScholar',
+      'unwrapGoogleWebLight',
       'unwrapHackerone',
       'unwrapHashnode',
       'unwrapHearthis',
@@ -127,22 +155,27 @@ describe('defaultUnwrappers', () => {
       'unwrapJuejin',
       'unwrapLd246',
       'unwrapLinkedin',
+      'unwrapLivedoorReader',
       'unwrapLivejournal',
       'unwrapLogicboard',
       'unwrapMailRu',
       'unwrapMedium',
       'unwrapMintFeeder',
       'unwrapMozillaOutgoing',
+      'unwrapMyAolFeeds',
       'unwrapNaverOutgoing',
       'unwrapNetcentrum',
       'unwrapNicoMs',
       'unwrapNodeseek',
       'unwrapOkRu',
+      'unwrapOrkut',
       'unwrapOschina',
       'unwrapOsnova',
+      'unwrapPageflakes',
       'unwrapPhilpapers',
       'unwrapPinterest',
       'unwrapPocket',
+      'unwrapPocketSave',
       'unwrapQqPc',
       'unwrapQqSupport',
       'unwrapRamblerMail',
@@ -174,6 +207,8 @@ describe('defaultUnwrappers', () => {
       'unwrapWikidot',
       'unwrapWpPoczta',
       'unwrapXengentr',
+      'unwrapYahooBookmarks',
+      'unwrapYahooClickRedirect',
       'unwrapYahooJapan',
       'unwrapYahooJapanAmpViewer',
       'unwrapYahooSearch',
@@ -215,13 +250,12 @@ const fragmentOwners: Array<unknown> = [
 ]
 
 describe('redirect and proxy unwrappers', () => {
-  const redirectCategories = categories.filter((category) => {
-    return !intentCategories.includes(category)
-  })
+  const intents = intentCategories.flat()
+  const redirects = categories.flat().filter((unwrapper) => !intents.includes(unwrapper))
   const redirectUnwrappers: Array<[string, UrlUnwrapper]> = []
 
   for (const [name, unwrapper] of exportedUnwrappers) {
-    const entry = redirectCategories.flat().find((candidate) => candidate === unwrapper)
+    const entry = redirects.find((candidate) => candidate === unwrapper)
 
     if (entry) {
       redirectUnwrappers.push([name, entry])

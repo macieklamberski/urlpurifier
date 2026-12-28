@@ -17,6 +17,13 @@ describe('unwrapYandexTurbo', () => {
     expect(unwrapYandexTurbo(value)).toBe(expected)
   })
 
+  it('should keep the hyphen of a source host the subdomain writes as two dashes', () => {
+    const value = new URL('https://my--example-com.turbopages.org/my-example.com/s/news/119961/')
+    const expected = 'https://my-example.com/news/119961/'
+
+    expect(unwrapYandexTurbo(value)).toBe(expected)
+  })
+
   it('should extract the host from the path on yandex.ru', () => {
     const value = new URL('https://yandex.ru/turbo/example.com/s/society/2020/12/21/1076391.html')
     const expected = 'https://example.com/society/2020/12/21/1076391.html'
@@ -130,6 +137,30 @@ describe('unwrapYandexTurbo', () => {
     const expected = 'https://example.com/article/053551fc'
 
     expect(unwrapYandexTurbo(value)).toBe(expected)
+  })
+
+  it('should extract the target of a turbopages.org page with /turbo/s/ before the host', () => {
+    const value = new URL(
+      'https://example-com.turbopages.org/turbo/s/example.com/article/053551fc?parent-reqid=1652314211633181',
+    )
+    const expected = 'https://example.com/article/053551fc'
+
+    expect(unwrapYandexTurbo(value)).toBe(expected)
+  })
+
+  it('should extract the home page of a turbopages.org page with /turbo/s/ before the host', () => {
+    const value = new URL('https://example-com.turbopages.org/turbo/s/example.com/')
+    const expected = 'https://example.com/'
+
+    expect(unwrapYandexTurbo(value)).toBe(expected)
+  })
+
+  it('should return undefined for /turbo/s/ under another path on turbopages.org', () => {
+    const value = new URL(
+      'https://example-com.turbopages.org/news/turbo/s/example.com/1106993.html',
+    )
+
+    expect(unwrapYandexTurbo(value)).toBeUndefined()
   })
 
   it('should return undefined for /s/ before the host on Yandex without /turbo', () => {

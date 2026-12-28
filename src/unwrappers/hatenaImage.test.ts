@@ -29,6 +29,15 @@ describe('unwrapHatenaImage', () => {
     expect(unwrapHatenaImage(value)).toBe(expected)
   })
 
+  it('should extract the source of a Hatena Bookmark thumbnail', () => {
+    const value = new URL(
+      'https://cdn-ak-scissors.b.st-hatena.com/image/square/936c3632d6363449725ce621170528b51a360d44/backend=imagemagick;height=90;version=1;width=120/https%3A%2F%2Fcdn.example.com%2Fassets%2FOGP.png',
+    )
+    const expected = 'https://cdn.example.com/assets/OGP.png'
+
+    expect(unwrapHatenaImage(value)).toBe(expected)
+  })
+
   it('should drop the query of the link after an encoded source', () => {
     const value = new URL(
       'https://cdn.image.st-hatena.com/image/scale/abc/width=1300/https%3A%2F%2Fcdn.example.com%2Fphoto.jpg?resize=640%2C360',
