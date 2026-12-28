@@ -20,6 +20,15 @@ describe('unwrapTmgrupImage', () => {
     expect(unwrapTmgrupImage(value)).toBe(expected)
   })
 
+  it('should extract a source on a subdomain of another site', () => {
+    const value = new URL(
+      'https://iaexample.tmgrup.com.tr/f9d1e9/0/0/0/0/0/0?u=https://isbh.tmgrup.com.tr/sb/album/2025/04/04/1743737747324.jpg&mw=752&mh=700&l=1',
+    )
+    const expected = 'https://isbh.tmgrup.com.tr/sb/album/2025/04/04/1743737747324.jpg'
+
+    expect(unwrapTmgrupImage(value)).toBe(expected)
+  })
+
   it('should return undefined for another path', () => {
     const value = new URL(
       'https://iasbh.tmgrup.com.tr/album/2025?u=https://isbh.tmgrup.com.tr/sb/album/2025/04/04/1743737747324.jpg',
