@@ -5,7 +5,7 @@ import { restoreScheme } from '../utils/targets.js'
 
 // The optional segment is the id of the copy, such as `D5otmZNe-wMJ`. The searched words follow the
 // target after a space.
-const cacheRegex = /^cache:(?:(?!https?:)[\w-]+:)?(?<target>\S+)/i
+const cacheRegex = /^cache:(?:[\w-]+:(?!\/))?(?<target>\S+)/i
 
 // Google's cached copy of a page (webcache.googleusercontent.com/search?q=cache:[<id>:]<target>
 // [+<searched words>]), where Google leaves out the scheme of an http target. The copies are gone.

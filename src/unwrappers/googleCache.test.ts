@@ -101,6 +101,13 @@ describe('unwrapGoogleCache', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapGoogleCache] })).toBe(value)
   })
 
+  it('should keep the wrapper for a non-http target without an id', () => {
+    const value =
+      'https://webcache.googleusercontent.com/search?q=cache:ftp://www.example.com/pub/FAQ.html'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapGoogleCache] })).toBe(value)
+  })
+
   it('should return undefined for another path on the host', () => {
     const value = new URL(
       'https://webcache.googleusercontent.com/url?q=cache:http://www.example.com/post',
