@@ -153,4 +153,25 @@ describe('unwrapYandexMail', () => {
 
     expect(unwrapYandexMail(value)).toBeUndefined()
   })
+
+  it('should extract target from the url param on the /r path', () => {
+    const value = new URL(
+      'http://mail.yandex.ru/r?url=http%3A%2F%2Fwww.example.com%2Findex.php%3Fss%3D2%26id%3D8892&fs=inbox',
+    )
+    const expected = 'http://www.example.com/index.php?ss=2&id=8892'
+
+    expect(unwrapYandexMail(value)).toBe(expected)
+  })
+
+  it('should return undefined for a url param on another path', () => {
+    const value = new URL('http://mail.yandex.ru/lite?url=http%3A%2F%2Fwww.example.com%2F')
+
+    expect(unwrapYandexMail(value)).toBeUndefined()
+  })
+
+  it('should return undefined for the /r path on another yandex host', () => {
+    const value = new URL('http://disk.yandex.ru/r?url=http%3A%2F%2Fwww.example.com%2F')
+
+    expect(unwrapYandexMail(value)).toBeUndefined()
+  })
 })
