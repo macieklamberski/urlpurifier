@@ -32,7 +32,7 @@ const categories = [
   urlpurifier.clickCounterUnwrappers,
   urlpurifier.downloadMeasurementUnwrappers,
   urlpurifier.archiveProxyUnwrappers,
-  urlpurifier.assetUnwrappers,
+  urlpurifier.documentViewerUnwrappers,
   urlpurifier.imageProxyUnwrappers,
   urlpurifier.embedProxyUnwrappers,
   urlpurifier.embedApiUnwrappers,
@@ -300,7 +300,7 @@ describe('unwrapper categories', () => {
 
 // A link whose fragment the wrapper's own page reads, or an image, where a fragment means nothing.
 const fragmentOwners: Array<unknown> = [
-  ...urlpurifier.assetUnwrappers, // The viewer's own page position
+  ...urlpurifier.documentViewerUnwrappers, // The viewer's own page position
   ...urlpurifier.imageProxyUnwrappers,
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
   urlpurifier.unwrapChimpfeedr, // An image

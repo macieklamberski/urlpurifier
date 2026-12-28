@@ -1166,7 +1166,10 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
 ]
 
 // Document viewers: unwrapping returns the document file, not the page that shows it.
-export const assetUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleDocsViewer, unwrapOfficeViewer]
+export const documentViewerUnwrappers: Array<UrlUnwrapper> = [
+  unwrapGoogleDocsViewer,
+  unwrapOfficeViewer,
+]
 
 // Image proxies and resizers: unwrapping swaps the resized or optimized copy for the original image.
 export const imageProxyUnwrappers: Array<UrlUnwrapper> = [

@@ -53,7 +53,7 @@ There are more than 400 unwrappers, each in its own file in [src/unwrappers](src
 | Click counters | `clickCounterUnwrappers` | A site's or feed's count of which links get clicked | |
 | Download measurement | `downloadMeasurementUnwrappers` | A podcast measurement prefix's download counts, or a site's download counts | |
 | Archives and proxies | `archiveProxyUnwrappers` | The archived or translated copy: you get the live page | |
-| Document viewers | `assetUnwrappers` | The page that shows a document: you get the document file | |
+| Document viewers | `documentViewerUnwrappers` | The page that shows a document: you get the document file | |
 | Image proxies | `imageProxyUnwrappers` | The resized or optimized copy: you get the original image | |
 | Embed proxies | `embedProxyUnwrappers` | The site's frame around another provider's embed: you get the provider's page | |
 | Embed APIs | `embedApiUnwrappers` | The endpoint that returns data about a page: you get the page | |
