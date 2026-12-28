@@ -16,9 +16,9 @@ const hosts = [
 const mailDomains = ['gmx.net', 'gmx.com', 'gmx.es', 'web.de', 'mail.com']
 
 // The suffix names a data center, such as `-bs` or `-bap`.
-const clientHostRegex = /^3c(?:-[a-z]+)?\.(?:gmx\.(?:net|com|es)|web\.de|mail\.com)$/
+const clientHostRegex = /^(?:www\.)?3c(?:-[a-z]+)?\.(?:gmx\.(?:net|com|es)|web\.de|mail\.com)$/
 const mailerHostRegex =
-  /^(?:light|mobile)mailer(?:-[a-z]+)?\.(?:gmx\.(?:net|com|es)|web\.de|mail\.com)$/
+  /^(?:www\.)?(?:light|mobile)mailer(?:-[a-z]+)?\.(?:gmx\.(?:net|com|es)|web\.de|mail\.com)$/
 
 // The optional segment is a session token, such as `12XJ9x8ZdSA`.
 const pathRegex = /^\/mail\/client\/(?:[\w-]+\/)?dereferrer\/$/i

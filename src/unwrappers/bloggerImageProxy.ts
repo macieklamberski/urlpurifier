@@ -7,7 +7,7 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
 export const unwrapBloggerImageProxy = createQueryUnwrapper({
   domains: ['gmodules.com', 'googleusercontent.com'],
-  // Every gmodules.com host proxies, but on googleusercontent.com only the two gadget hosts do.
+  // Every gmodules.com host proxies, but on googleusercontent.com only the gadget hosts do.
   match:
     /(?:^|\.)gmodules\.com$|^images-[a-z]+-opensocial\.googleusercontent\.com$|^(?:images)?\d-focus-opensocial\.googleusercontent\.com$/,
   path: '/gadgets/proxy',

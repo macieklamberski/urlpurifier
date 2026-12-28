@@ -334,4 +334,22 @@ describe('unwrapDerefMail', () => {
 
     expect(unwrapDerefMail(value)).toBe(expected)
   })
+
+  it('should extract target on the www. form of a client host', () => {
+    const value = new URL(
+      'https://www.3c.gmx.net/mail/client/dereferrer?redirectUrl=https%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'https://www.example.com/news'
+
+    expect(unwrapDerefMail(value)).toBe(expected)
+  })
+
+  it('should extract target on the www. form of a light mailer host', () => {
+    const value = new URL(
+      'https://www.lightmailer.mail.com/12XJ9x8ZdSA/deref/?redirectUrl=https%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'https://www.example.com/news'
+
+    expect(unwrapDerefMail(value)).toBe(expected)
+  })
 })

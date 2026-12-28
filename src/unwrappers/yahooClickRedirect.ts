@@ -5,10 +5,10 @@ const prefixRegex = /^\/(?!my(?:yahoo)?\/)[^*]*\*{1,2}-?(?=https?(?::|%3A))/i
 
 // Yahoo's portal hosts, such as it.yahoo.com, serve pages of their own, so each group is named.
 const hostRegexes = [
-  /^(?:[a-z0-9]+\.)?(?:l?rd|rds|wrs|ard)(?:\.(?:ss|sp1))?\.yahoo\.com$/,
+  /^(?:www\.)?(?:[a-z0-9]+\.)?(?:l?rd|rds|wrs|ard)(?:\.(?:ss|sp1))?\.yahoo\.com$/,
   /^(?:[a-z0-9-]+\.)*search\.yahoo\.com$/,
-  /^(?:(?:m\.)?www|br|clicks\.beap\.bc|red\.clientapps)\.yahoo\.com$/,
-  /^(?:[a-z]*rd|(?:wrs\.)?search|brd\.dailynews)\.yahoo\.co\.jp$/,
+  /^(?:www\.)?(?:(?:m\.www|br|clicks\.beap\.bc|red\.clientapps)\.)?yahoo\.com$/,
+  /^(?:www\.)?(?:(?:s|ks|ps|o|a)?rd|(?:wrs\.)?search|brd\.dailynews)\.yahoo\.co\.jp$/,
 ]
 
 // Yahoo's click redirect (rd.yahoo.com/<section>/.../*<target>, also on its country hosts and on

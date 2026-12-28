@@ -29,6 +29,24 @@ const claimedLinks: Array<[string, string]> = [
   ],
 ]
 
+const redirectHosts: Array<string> = [
+  'yahoo.com',
+  'www.yahoo.com',
+  'm.www.yahoo.com',
+  'br.yahoo.com',
+  'www.us.rd.yahoo.com',
+  'rd.ss.yahoo.com',
+  'p2.ard.sp1.yahoo.com',
+  'rds.yahoo.com',
+  'uk.wrs.yahoo.com',
+  'clicks.beap.bc.yahoo.com',
+  'red.clientapps.yahoo.com',
+  'www.rd.yahoo.co.jp',
+  'psrd.yahoo.co.jp',
+  'wrs.search.yahoo.co.jp',
+  'brd.dailynews.yahoo.co.jp',
+]
+
 const subscribeLinks: Array<string> = [
   'http://us.rd.yahoo.com/my/atm/News/*http://add.my.yahoo.com/rss?url=http://example.com/rss',
   'http://rd.yahoo.co.jp/myyahoo/rss/addtomy/users/*http://add.my.yahoo.co.jp/rss?url=http%3A//example.com/index.rdf',
@@ -119,6 +137,19 @@ describe('unwrapYahooClickRedirect', () => {
 
   it('should return undefined on a portal host', () => {
     const value = new URL('http://it.yahoo.com/SIG=11j7e02qi/*http%3A//www.example.com/news')
+
+    expect(unwrapYahooClickRedirect(value)).toBeUndefined()
+  })
+
+  it.each(redirectHosts)('should extract target on %s', (host) => {
+    const value = new URL(`http://${host}/SIG=11j7e02qi/*http%3A//www.example.com/news`)
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapYahooClickRedirect(value)).toBe(expected)
+  })
+
+  it('should return undefined on a host that only ends in rd', () => {
+    const value = new URL('http://card.yahoo.co.jp/SIG=11j7e02qi/*http%3A//www.example.com/news')
 
     expect(unwrapYahooClickRedirect(value)).toBeUndefined()
   })
