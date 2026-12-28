@@ -151,7 +151,7 @@ export const campaignParams: Array<TrackingParam> = [
   'at_pco', // Tool that showed a recommended link.
 
   // Misc tracking.
-  'campaign_id', // Generic campaign ID.
+  // 'campaign_id', // Often functional: it picks the ad of a go2cloud.org frame.
   'hmb_campaign', // Unknown campaign tracking.
   'hmb_medium', // Unknown medium tracking.
   'hmb_source', // Unknown source tracking.
