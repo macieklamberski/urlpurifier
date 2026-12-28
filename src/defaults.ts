@@ -520,6 +520,8 @@ import { unwrapWorldNomads } from './unwrappers/worldNomads.js'
 import { unwrapWpcomWidgets } from './unwrappers/wpcomWidgets.js'
 import { unwrapWpPoczta } from './unwrappers/wpPoczta.js'
 import { unwrapWykop } from './unwrappers/wykop.js'
+import { unwrapXenforoImageProxy } from './unwrappers/xenforoImageProxy.js'
+import { unwrapXenforoLinkProxy } from './unwrappers/xenforoLinkProxy.js'
 import { unwrapXengentr } from './unwrappers/xengentr.js'
 import { unwrapXianguo } from './unwrappers/xianguo.js'
 import { unwrapXiaoyuzhou } from './unwrappers/xiaoyuzhou.js'
@@ -704,6 +706,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapWeibo,
   unwrapWikidot,
   unwrapWpPoczta,
+  unwrapXenforoLinkProxy,
   unwrapXengentr,
   unwrapYahooClickRedirect,
   unwrapYahooJapanAmpViewer,
@@ -1113,6 +1116,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapNextImage,
   unwrapPodigee,
   unwrapWeserv,
+  unwrapXenforoImageProxy,
   unwrapYahooImage,
   unwrapYahooMailImage,
   unwrapYandexMailImage,

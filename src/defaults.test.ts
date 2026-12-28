@@ -246,6 +246,7 @@ describe('defaultUnwrappers', () => {
       'unwrapWikidot',
       'unwrapWindowsLiveShare',
       'unwrapWpPoczta',
+      'unwrapXenforoLinkProxy',
       'unwrapXengentr',
       'unwrapYahooBookmarks',
       'unwrapYahooClickRedirect',
