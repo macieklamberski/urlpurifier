@@ -9,11 +9,11 @@ const doiPathRegex = /^\/10\.\d{4,9}\/./
 // Opt-in: unwrapping returns the publisher's page, not the copy.
 export const unwrapSciHub = createUnwrapper({
   hosts: ['sci-hub.cc', 'sci-hub.do', 'sci-hub.ru', 'sci-hub.se', 'sci-hub.st', 'sci-hub.tw'],
-  unwrap: (url, options) => {
+  unwrap: (url) => {
     if (doiPathRegex.test(url.pathname)) {
       return `https://doi.org${url.pathname}`
     }
 
-    return readPathTarget(url, prefixRegex, options)
+    return readPathTarget(url, prefixRegex)
   },
 })

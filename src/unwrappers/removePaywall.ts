@@ -14,6 +14,6 @@ export const unwrapRemovePaywall = createUnwrapper({
       return readParamTarget(url, 'url', options)
     }
 
-    return readPathTarget(url, prefixRegex, options)
+    return readPathTarget(url, prefixRegex)
   },
 })
