@@ -61,6 +61,7 @@ import { unwrapBacLacWebArchive } from './unwrappers/bacLacWebArchive.js'
 import { unwrapBale } from './unwrappers/bale.js'
 import { unwrapBananatag } from './unwrappers/bananatag.js'
 import { unwrapBarracudaLinkProtect } from './unwrappers/barracudaLinkProtect.js'
+import { unwrapBeforeItsNews } from './unwrappers/beforeItsNews.js'
 import { unwrapBig5Gate } from './unwrappers/big5Gate.js'
 import { unwrapBing } from './unwrappers/bing.js'
 import { unwrapBingAds } from './unwrappers/bingAds.js'
@@ -248,6 +249,7 @@ import { unwrapJianshuGo } from './unwrappers/jianshuGo.js'
 import { unwrapJive } from './unwrappers/jive.js'
 import { unwrapJuejin } from './unwrappers/juejin.js'
 import { unwrapJustwatch } from './unwrappers/justwatch.js'
+import { unwrapKlix } from './unwrappers/klix.js'
 import { unwrapKlook } from './unwrappers/klook.js'
 import { unwrapLazada } from './unwrappers/lazada.js'
 import { unwrapLd246 } from './unwrappers/ld246.js'
@@ -312,6 +314,7 @@ import { unwrapNicoMs } from './unwrappers/nicoMs.js'
 import { unwrapNimble } from './unwrappers/nimble.js'
 import { unwrapNlaWebarchive } from './unwrappers/nlaWebarchive.js'
 import { unwrapNodeseek } from './unwrappers/nodeseek.js'
+import { unwrapNytimesAds } from './unwrappers/nytimesAds.js'
 import { unwrapOkRu } from './unwrappers/okRu.js'
 import { unwrapOkShare } from './unwrappers/okShare.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
@@ -417,6 +420,7 @@ import { unwrapSurugaya } from './unwrappers/surugaya.js'
 import { unwrapSwap } from './unwrappers/swap.js'
 import { unwrapSymantecClicktime } from './unwrappers/symantecClicktime.js'
 import { unwrapSymplicity } from './unwrappers/symplicity.js'
+import { unwrapTapatalk } from './unwrappers/tapatalk.js'
 import { unwrapTargetCircle } from './unwrappers/targetCircle.js'
 import { unwrapTeacup } from './unwrappers/teacup.js'
 import { unwrapTechnoratiFaves } from './unwrappers/technoratiFaves.js'
@@ -587,6 +591,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapArxiv,
   unwrapBabyblog,
   unwrapBale,
+  unwrapBeforeItsNews,
   unwrapBridgyFed,
   unwrapBsky,
   unwrapBytedance,
@@ -619,6 +624,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapJianshuGo,
   unwrapJive,
   unwrapJuejin,
+  unwrapKlix,
   unwrapLd246,
   unwrapLinkedin,
   unwrapLivejournal,
@@ -651,6 +657,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapSspai,
   unwrapSteamLinkfilter,
   unwrapStumbleupon,
+  unwrapTapatalk,
   unwrapThreads,
   unwrapTiktok,
   unwrapTumblr,
@@ -692,6 +699,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapGoogleWebLight,
   unwrapLivedoorReader,
   unwrapMyAolFeeds,
+  unwrapNytimesAds,
   unwrapOrkut,
   unwrapPageflakes,
   unwrapPocketSave,
