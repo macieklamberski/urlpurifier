@@ -5,7 +5,7 @@ import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 const turbopagesPathRegex = /^\/(?<host>[^/]+)\/s\/(?<path>.+)$/i
 const hostInPathRegex = /^\/turbo\/(?<host>[^/]+)\/s\/(?<path>.+)$/i
 const yandexSlashSFirstRegex = /^\/turbo\/s\/(?<host>[^/]+)\/(?<path>.*)$/i
-const turbopagesSlashSFirstRegex = /^\/s\/(?<host>[^/]+)\/(?<path>.*)$/i
+const turbopagesSlashSFirstRegex = /^(?:\/turbo)?\/s\/(?<host>[^/]+)\/(?<path>.*)$/i
 
 const extractTurboTarget = createQueryUnwrapper({
   brands: 'yandex',
@@ -18,7 +18,7 @@ const extractTurboTarget = createQueryUnwrapper({
 // for `-`; the path after `/s/` is the original path. Also the same page with the host in the path
 // (yandex.<tld>/turbo/<host>/s/<path> and <dashed-host>.turbopages.org/turbo/<host>/s/<path>), with
 // `/s/` before the host (yandex.<tld>/turbo/s/<host>/<path> and
-// <dashed-host>.turbopages.org/s/<host>/<path>), and
+// <dashed-host>.turbopages.org/[turbo/]s/<host>/<path>), and
 // the Turbo view on Yandex (yandex.<tld>/turbo?text=<target>, also on www.yandex.<tld>).
 // Opt-in: unwrapping returns the live page, not the copy. Opt in by passing a custom unwrappers
 // array.
