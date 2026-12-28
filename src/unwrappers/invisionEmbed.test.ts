@@ -29,6 +29,24 @@ describe('unwrapInvisionEmbed', () => {
     expect(unwrapInvisionEmbed(value)).toBe(expected)
   })
 
+  it('should extract the page under a folder without the script name', () => {
+    const value = new URL(
+      'https://www.example.com/community/?app=core&module=system&controller=embed&url=https://twitter.com/example/status/1354767803472089088',
+    )
+    const expected = 'https://twitter.com/example/status/1354767803472089088'
+
+    expect(unwrapInvisionEmbed(value)).toBe(expected)
+  })
+
+  it('should extract the page under a forum folder without the script name', () => {
+    const value = new URL(
+      'https://www.example.com/forum/?app=core&module=system&controller=embed&url=https://www.facebook.com/example/videos/248186328697710/',
+    )
+    const expected = 'https://www.facebook.com/example/videos/248186328697710/'
+
+    expect(unwrapInvisionEmbed(value)).toBe(expected)
+  })
+
   it('should decode an encoded ampersand of the page', () => {
     const value = new URL(
       'https://example.com/index.php?app=core&module=system&controller=embed&url=https://x.com/example/status/1937390631250190738?t=bcEFsHnonVm7Vl9kj4fiZw%26s=19',
