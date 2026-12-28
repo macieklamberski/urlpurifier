@@ -26,4 +26,11 @@ describe('unwrapVkAway', () => {
 
     expect(unwrapVkAway(value)).toBeUndefined()
   })
+
+  it('should extract target from vkvideo.ru', () => {
+    const value = new URL('https://vkvideo.ru/away.php?to=https%3A%2F%2Fexample.com%2Fpage&cc_key=')
+    const expected = 'https://example.com/page'
+
+    expect(unwrapVkAway(value)).toBe(expected)
+  })
 })

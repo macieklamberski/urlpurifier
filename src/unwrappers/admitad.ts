@@ -10,6 +10,7 @@ export const unwrapAdmitad = createQueryUnwrapper({
   hosts: [
     'ad.admitad.com',
     'aflink.ru',
+    'alitems.co',
     'alitems.com',
     'alitems.site',
     'allgrad.site',
