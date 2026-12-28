@@ -641,7 +641,6 @@ export { unwrapYahooSearch } from '../unwrappers/yahooSearch.js'
 export { unwrapYamm } from '../unwrappers/yamm.js'
 export { unwrapYandexCache } from '../unwrappers/yandexCache.js'
 export { unwrapYandexDocviewer } from '../unwrappers/yandexDocviewer.js'
-
 export { unwrapYandexMail } from '../unwrappers/yandexMail.js'
 export { unwrapYandexMailImage } from '../unwrappers/yandexMailImage.js'
 export { unwrapYandexTranslate } from '../unwrappers/yandexTranslate.js'
