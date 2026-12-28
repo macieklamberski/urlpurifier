@@ -14,9 +14,6 @@ const hexValueRegex = /^[a-f]*\d[0-9a-f]*$/i
 // is hex letters only, and `cb=googleTranslateElementInit` names a JSONP callback.
 const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 
-// `random=true` asks for a random pick, such as Bear Blog's Random page. Any other word is a token.
-const exceptFlagRegex = /^(?!(?:true|yes|on)$)/i
-
 // A `timestamp` of up to six digits, as `timestamp=2493.0`, is the second a video starts at.
 const timestampValueRegex = /^(?!\d{1,6}(?:\.\d+)?$)/
 
@@ -71,8 +68,8 @@ export const housekeepingParams: Array<TrackingParam> = [
   'cachebuster', // Generic cache buster.
   // 'cHash', // TYPO3 security hash. Required for TYPO3 pages to render.
   'nocache', // Force bypass cache.
-  { name: 'rand', value: exceptFlagRegex }, // Random value.
-  { name: 'random', value: exceptFlagRegex }, // Random value.
+  'rand', // Random value.
+  'random', // Random value.
   'sbdcrw', // Unknown cache buster.
   'forceByPassCache', // Force cache bypass.
   'sucurianticache', // Sucuri CDN cache bypass.

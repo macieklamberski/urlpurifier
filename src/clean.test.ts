@@ -3398,51 +3398,6 @@ describe('cache busters', () => {
 
     expect(purifyUrl(value)).toBe(expected)
   })
-
-  it('should keep the random=true that picks a page on Bear Blog', () => {
-    const value = 'https://bearblog.dev/discover/?random=true'
-
-    expect(purifyUrl(value)).toBe(value)
-  })
-
-  it('should keep random=yes', () => {
-    const value = 'https://example.com/cards?random=yes&language=fr'
-
-    expect(purifyUrl(value)).toBe(value)
-  })
-
-  it('should keep random=on', () => {
-    const value = 'https://example.com/?random=on&category=AI'
-
-    expect(purifyUrl(value)).toBe(value)
-  })
-
-  it('should keep rand=true', () => {
-    const value = 'https://example.com/watch.php?id=53d5507b99&rand=true'
-
-    expect(purifyUrl(value)).toBe(value)
-  })
-
-  it('should strip a numeric random', () => {
-    const value = 'https://example.com/photo.jpg?w=900&random=1798218302'
-    const expected = 'https://example.com/photo.jpg?w=900'
-
-    expect(purifyUrl(value)).toBe(expected)
-  })
-
-  it('should strip a random token that starts with a flag word', () => {
-    const value = 'https://example.com/photo.jpg?w=900&random=onife9j834209oim'
-    const expected = 'https://example.com/photo.jpg?w=900'
-
-    expect(purifyUrl(value)).toBe(expected)
-  })
-
-  it('should strip a fractional rand', () => {
-    const value = 'https://example.com/photo.jpg?w=900&rand=0.15384303485766682'
-    const expected = 'https://example.com/photo.jpg?w=900'
-
-    expect(purifyUrl(value)).toBe(expected)
-  })
 })
 
 describe('path params', () => {
