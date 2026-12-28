@@ -9,6 +9,7 @@ import { visitorIdParams } from './tracking/visitorId.js'
 import type { TrackingParam, TrackingPath, UrlUnwrapper } from './types.js'
 import { unwrap2performant } from './unwrappers/2performant.js'
 import { unwrap4pda } from './unwrappers/4pda.js'
+import { unwrap5chJump } from './unwrappers/5chJump.js'
 import { unwrap12ft } from './unwrappers/12ft.js'
 import { unwrapA8Net } from './unwrappers/a8Net.js'
 import { unwrapAboutCom } from './unwrappers/aboutCom.js'
@@ -577,6 +578,7 @@ export const searchClickUnwrappers: Array<UrlUnwrapper> = [
 // Link shims and leaving pages: unwrapping removes at most a platform's click count.
 export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrap4pda,
+  unwrap5chJump,
   unwrapAliyun,
   unwrapAmpCache,
   unwrapArxiv,

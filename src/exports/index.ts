@@ -66,6 +66,7 @@ export type {
 } from '../types.js'
 export { unwrap2performant } from '../unwrappers/2performant.js'
 export { unwrap4pda } from '../unwrappers/4pda.js'
+export { unwrap5chJump } from '../unwrappers/5chJump.js'
 export { unwrap12ft } from '../unwrappers/12ft.js'
 export { unwrapA8Net } from '../unwrappers/a8Net.js'
 export { unwrapAboutCom } from '../unwrappers/aboutCom.js'

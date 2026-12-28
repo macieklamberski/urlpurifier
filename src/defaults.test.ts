@@ -90,6 +90,7 @@ describe('defaultUnwrappers', () => {
   it('should hold exactly the default set', () => {
     const expected = [
       'unwrap4pda',
+      'unwrap5chJump',
       'unwrapAboutCom',
       'unwrapAliyun',
       'unwrapAllblog',
