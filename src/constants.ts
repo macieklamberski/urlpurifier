@@ -14,6 +14,18 @@ export const hexIdPattern = '[0-9a-f]{32}'
 // hyphens in any order.
 export const uuidPattern = '[0-9a-f-]{36}'
 
+// The parts of a Thumbor image path, regex sources a module joins into its own regex with
+// `new RegExp`: the signature, the options with a slash after each, and the opening of a source
+// with its scheme or, without one, its host. A filter that draws on the picture is no option.
+// See: https://thumbor.readthedocs.io/en/latest/usage.html.
+export const thumborSignaturePattern = String.raw`[\w-]{27}(?:=|%3d)`
+
+const thumborSizePattern = String.raw`(?:-?\d*|orig)x(?:-?\d*|orig)(?:(?::|%3a)\d+x\d+)?`
+const thumborFiltersPattern = String.raw`filters(?::|%3a)(?![^/]*(?:watermark|text|frame)(?:\(|%28))[^/]*`
+
+export const thumborOptionsPattern = `(?:(?:trim[^/]*|(?:adaptive-)?(?:full-)?fit-in|${thumborSizePattern}|top|middle|bottom|left|center|right|smart|${thumborFiltersPattern})/)*`
+export const thumborSourcePattern = String.raw`(?:${encodedSchemePattern}|(?:[a-z\d-]+\.)+[a-z]{2,}/)`
+
 export const httpSchemeRegex = /^https?:/i
 export const httpTargetRegex = /^https?:\/\//i
 export const controlCharactersRegex = /[\p{Cc}\u2028\u2029]/u
