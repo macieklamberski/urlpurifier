@@ -202,6 +202,7 @@ import { unwrapForbesConsent } from './unwrappers/forbesConsent.js'
 import { unwrapForbesWelcome } from './unwrappers/forbesWelcome.js'
 import { unwrapForocoches } from './unwrappers/forocoches.js'
 import { unwrapFortimail } from './unwrappers/fortimail.js'
+import { unwrapFreedium } from './unwrappers/freedium.js'
 import { unwrapFriendFeed } from './unwrappers/friendFeed.js'
 import { unwrapFtc } from './unwrappers/ftc.js'
 import { unwrapFtImage } from './unwrappers/ftImage.js'
@@ -256,7 +257,9 @@ import { unwrapHirkereso } from './unwrappers/hirkereso.js'
 import { unwrapHorde } from './unwrappers/horde.js'
 import { unwrapHornetsecurity } from './unwrappers/hornetsecurity.js'
 import { unwrapHrefLi } from './unwrappers/hrefLi.js'
+import { unwrapHtmlPreview } from './unwrappers/htmlPreview.js'
 import { unwrapHubspotSidekick } from './unwrappers/hubspotSidekick.js'
+import { unwrapHypothesisVia } from './unwrappers/hypothesisVia.js'
 import { unwrapIcptrack } from './unwrappers/icptrack.js'
 import { unwrapIframely } from './unwrappers/iframely.js'
 import { unwrapIgafnl } from './unwrappers/igafnl.js'
@@ -329,6 +332,7 @@ import { unwrapMeneameSubmit } from './unwrappers/meneameSubmit.js'
 import { unwrapMeweShare } from './unwrappers/meweShare.js'
 import { unwrapMicroBlogImage } from './unwrappers/microBlogImage.js'
 import { unwrapMicrosoftDownloads } from './unwrappers/microsoftDownloads.js'
+import { unwrapMicrosoftTranslator } from './unwrappers/microsoftTranslator.js'
 import { unwrapMimecast } from './unwrappers/mimecast.js'
 import { unwrapMinistryCloud } from './unwrappers/ministryCloud.js'
 import { unwrapMintDownloads } from './unwrappers/mintDownloads.js'
@@ -426,6 +430,7 @@ import { unwrapRedditOut } from './unwrappers/redditOut.js'
 import { unwrapRedditSubmit } from './unwrappers/redditSubmit.js'
 import { unwrapRediffmail } from './unwrappers/rediffmail.js'
 import { unwrapRedirectingat } from './unwrappers/redirectingat.js'
+import { unwrapRemovePaywall } from './unwrappers/removePaywall.js'
 import { unwrapResearchgate } from './unwrappers/researchgate.js'
 import { unwrapReverbnation } from './unwrappers/reverbnation.js'
 import { unwrapReviveAdserver } from './unwrappers/reviveAdserver.js'
@@ -438,6 +443,7 @@ import { unwrapSalsa } from './unwrappers/salsa.js'
 import { unwrapSamuraiClick } from './unwrappers/samuraiClick.js'
 import { unwrapSapHelp } from './unwrappers/sapHelp.js'
 import { unwrapSbsAd } from './unwrappers/sbsAd.js'
+import { unwrapSciHub } from './unwrappers/sciHub.js'
 import { unwrapSeesaaAffiliate } from './unwrappers/seesaaAffiliate.js'
 import { unwrapSeesaaDownload } from './unwrappers/seesaaDownload.js'
 import { unwrapSegmentfault } from './unwrappers/segmentfault.js'
@@ -797,6 +803,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapLivedoorBlogLink,
   unwrapLivedoorReader,
   unwrapMicrosoftDownloads,
+  unwrapMicrosoftTranslator,
   unwrapMixx,
   unwrapMyAolFeeds,
   unwrapMyspaceShare,
@@ -1136,15 +1143,20 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapBacLacWebArchive,
   unwrapBig5Gate,
   unwrapExciteTranslate,
+  unwrapFreedium,
   unwrapGoogleTranslate,
   unwrapGoogleTranslateFrame,
   unwrapHanweb,
+  unwrapHtmlPreview,
+  unwrapHypothesisVia,
   unwrapLocWebArchive,
   unwrapMegalodon,
   unwrapNatlibNz,
   unwrapNdlWarp,
   unwrapNlaWebarchive,
   unwrapPagefreezer,
+  unwrapRemovePaywall,
+  unwrapSciHub,
   unwrapSmry,
   unwrapTelegramIv,
   unwrapUkgwa,
