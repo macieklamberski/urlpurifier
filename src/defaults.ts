@@ -204,6 +204,7 @@ import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
 import { unwrapGooglePodcasts } from './unwrappers/googlePodcasts.js'
 import { unwrapGoogleReader } from './unwrappers/googleReader.js'
+import { unwrapGoogleReaderFrame } from './unwrappers/googleReaderFrame.js'
 import { unwrapGoogleScholar } from './unwrappers/googleScholar.js'
 import { unwrapGoogleTranslate } from './unwrappers/googleTranslate.js'
 import { unwrapGoogleTranslateFrame } from './unwrappers/googleTranslateFrame.js'
@@ -240,6 +241,7 @@ import { unwrapInsiderAffiliate } from './unwrappers/insiderAffiliate.js'
 import { unwrapInstagram } from './unwrappers/instagram.js'
 import { unwrapInstapaperSave } from './unwrappers/instapaperSave.js'
 import { unwrapIntranetQuorum } from './unwrappers/intranetQuorum.js'
+import { unwrapInvisionEmbed } from './unwrappers/invisionEmbed.js'
 import { unwrapInvisionImageProxy } from './unwrappers/invisionImageProxy.js'
 import { unwrapInvisionNoExternalLinks } from './unwrappers/invisionNoExternalLinks.js'
 import { unwrapInvolveAsia } from './unwrappers/involveAsia.js'
@@ -696,6 +698,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapGooglePlusShare,
   unwrapGooglePodcasts,
   unwrapGoogleReader,
+  unwrapGoogleReaderFrame,
   unwrapGoogleWebLight,
   unwrapLivedoorReader,
   unwrapMyAolFeeds,
@@ -1063,6 +1066,7 @@ export const embedProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapDrupalOembed,
   unwrapEmbedly,
   unwrapIframely,
+  unwrapInvisionEmbed,
   unwrapRebelmouse,
   unwrapWpcomWidgets,
 ]
