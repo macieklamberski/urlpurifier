@@ -7,10 +7,11 @@ const pathPrefixRegex = new RegExp(`^/image/(?=${encodedSchemePattern})`, 'i')
 const privateSourceRegex =
   /^https?:\/\/(?:prod-files-secure\.s3\.|s3[^/]*\/secure\.notion-static\.com\/)/i
 
-// Notion image proxy, on notion.so and every published site (<name>.notion.site/image/<source>).
+// Notion image proxy, on Notion's app and every published site
+// ({www.notion.so,app.notion.com,<name>.notion.site}/image/<source>).
 // Opt-in: unwrapping swaps the resized copy for the original image.
 export const unwrapNotionImage = createUnwrapper({
-  domains: ['notion.site', 'notion.so'],
+  domains: ['app.notion.com', 'notion.site', 'notion.so'],
   ignoreLinkFragment: true,
   unwrap: (url) => {
     const source = readPathTarget(url, pathPrefixRegex)

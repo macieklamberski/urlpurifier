@@ -20,6 +20,15 @@ describe('unwrapNotionImage', () => {
     expect(unwrapNotionImage(value)).toBe(expected)
   })
 
+  it('should extract the source on the app host', () => {
+    const value = new URL(
+      'https://app.notion.com/image/https%3A%2F%2Fgithub.com%2Ffluidicon.png?table=block&id=28879a05-4b88-80a8-9806-ce3a18202b91',
+    )
+    const expected = 'https://github.com/fluidicon.png'
+
+    expect(unwrapNotionImage(value)).toBe(expected)
+  })
+
   it('should keep the query of the source', () => {
     const value = new URL(
       'https://www.notion.so/image/https%3A%2F%2Fimages.unsplash.com%2Fphoto-1564419320603-628d868a193f%3Fq%3D50%26fm%3Djpg?table=block&id=15a53ece-2228-817e-879a-f26aef6c2323',
