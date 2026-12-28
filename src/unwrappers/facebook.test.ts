@@ -230,4 +230,17 @@ describe('unwrapFacebook', () => {
 
     expect(unwrapFacebook(value)).toBe(expected)
   })
+
+  it('should extract target from the root path on l.meta.ai', () => {
+    const value = new URL('https://l.meta.ai/?u=https%3A%2F%2Fexample.com%2Fpage&h=AUCe-qd')
+    const expected = 'https://example.com/page'
+
+    expect(unwrapFacebook(value)).toBe(expected)
+  })
+
+  it('should return undefined for another path on l.meta.ai', () => {
+    const value = new URL('https://l.meta.ai/share?u=https%3A%2F%2Fexample.com%2Fpage')
+
+    expect(unwrapFacebook(value)).toBeUndefined()
+  })
 })

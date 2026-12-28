@@ -15,7 +15,7 @@ const googleTranslatePaths = ['/translate', '/website']
 
 const proxyDomains = 'translate.goog'
 // googleusercontent.com gives third parties subdomains, such as Apps Script web apps.
-const frameHosts = 'translate.googleusercontent.com'
+const frameHosts = ['translate.googleusercontent.com', 'google.com']
 const proxyParamPrefix = '_x_tr_'
 
 const proxyLabelRegex = /^[a-z0-9-]+$/
@@ -57,16 +57,19 @@ const extractWebsiteProxy: UrlUnwrapper = (url) => {
 }
 
 // Google Translate ([www.]translate.google.<TLD>/translate?u=<target> and /website?u=<target>),
-// its translated frame (translate.googleusercontent.com/translate_c?u=<target>), and its website
-// proxy (<dashed host>.translate.goog/<path>?_x_tr_sl=<lang>), rebuilt without the _x_tr_ params.
+// its translated frame (translate.googleusercontent.com/translate_c?u=<target>), the older
+// google.com/translate?u=<target> and google.com/translate_c?u=<target>, and its website proxy
+// (<dashed host>.translate.goog/<path>?_x_tr_sl=<lang>), rebuilt without the _x_tr_ params.
 // Opt-in: unwrapping returns the live page, not the copy.
 export const unwrapGoogleTranslate = createUnwrapper({
   brands: 'google',
   hosts: frameHosts,
   subdomains: proxyDomains,
-  // translate.google.<TLD> and its www. host as the walk shows them, the frame host and the proxy.
+  // translate.google.<TLD> and its www. host as the walk shows them, the older google.com, the
+  // frame host and the proxy.
   match: [
     /^(?:www\.)?translate\.google\./,
+    /^(?:www\.)?google\.com$/,
     /^(?:translate\.googleusercontent\.com|.+\.translate\.goog)$/,
   ],
   unwrap: (url, options) => {
