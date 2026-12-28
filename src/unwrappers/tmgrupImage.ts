@@ -13,7 +13,7 @@ const hosts = [
 ]
 
 // Turkuvaz Media image resizer, one host per site, such as Sabah's
-// (iasbh.tmgrup.com.tr/<hash>/<width>/<height>/<x>/<y>/<width>/<height>?u=<source>).
+// (iasbh.tmgrup.com.tr/<hash>/<six numbers for size and crop>?u=<source>).
 // Opt-in: unwrapping swaps the resized or optimized copy for the original image.
 export const unwrapTmgrupImage = createQueryUnwrapper({
   hosts,
