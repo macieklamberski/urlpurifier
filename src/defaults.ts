@@ -228,6 +228,7 @@ import { unwrapIframely } from './unwrappers/iframely.js'
 import { unwrapIgafnl } from './unwrappers/igafnl.js'
 import { unwrapImagekit } from './unwrappers/imagekit.js'
 import { unwrapImgix } from './unwrappers/imgix.js'
+import { unwrapImgproxy } from './unwrappers/imgproxy.js'
 import { unwrapImpact } from './unwrappers/impact.js'
 import { unwrapIndexHu } from './unwrappers/indexHu.js'
 import { unwrapInfospace } from './unwrappers/infospace.js'
@@ -1031,6 +1032,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapHatenaImage,
   unwrapImagekit,
   unwrapImgix,
+  unwrapImgproxy,
   unwrapInvisionImageProxy,
   unwrapJetpack,
   unwrapLinkAImage,
