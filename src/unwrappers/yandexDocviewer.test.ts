@@ -20,6 +20,15 @@ describe('unwrapYandexDocviewer', () => {
     expect(unwrapYandexDocviewer(value)).toBe(expected)
   })
 
+  it('should extract the target on docviewer.yandex.com', () => {
+    const value = new URL(
+      'https://docviewer.yandex.com/r.xml?sk=y0123456789abcdef0123456789abcdef&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DVxW9YAqo610',
+    )
+    const expected = 'https://www.youtube.com/watch?v=VxW9YAqo610'
+
+    expect(unwrapYandexDocviewer(value)).toBe(expected)
+  })
+
   it('should return undefined when the url param is missing', () => {
     const value = new URL('https://docviewer.yandex.ru/r.xml?sk=0123456789abcdef0123456789abcdef')
 
