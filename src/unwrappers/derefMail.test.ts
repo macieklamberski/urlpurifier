@@ -9,6 +9,12 @@ const unclaimedLightmailerPaths: Array<string> = [
   '/mail/WJID20DIzrg/deref/',
 ]
 
+const unclaimedMobilePaths: Array<string> = [
+  '/mail/mobile/deref/',
+  '/mail/mobile/1qeKSMrzSQA/deref/below/',
+  '/x/mail/mobile/1qeKSMrzSQA/deref/',
+]
+
 describe('unwrapDerefMail', () => {
   it('should give https to a target without a scheme', () => {
     const value = 'https://deref-gmx.net/mail/client/dereferrer/?redirectUrl=www.example.com%2Fpost'
@@ -119,6 +125,23 @@ describe('unwrapDerefMail', () => {
   it.each(unclaimedLightmailerPaths)('should return undefined for light mailer path %s', (path) => {
     const value = new URL(
       `https://lightmailer.mail.com${path}?redirectUrl=https%3A%2F%2Fwww.example.com%2F`,
+    )
+
+    expect(unwrapDerefMail(value)).toBeUndefined()
+  })
+
+  it('should extract target on the mobile path with a session token', () => {
+    const value = new URL(
+      'https://deref-gmx.net/mail/mobile/1qeKSMrzSQA/deref/?redirectUrl=https%3A%2F%2Fwww.example.com%2Fnews%2FInvestorenschreck-5063670.html',
+    )
+    const expected = 'https://www.example.com/news/Investorenschreck-5063670.html'
+
+    expect(unwrapDerefMail(value)).toBe(expected)
+  })
+
+  it.each(unclaimedMobilePaths)('should return undefined for mobile path %s', (path) => {
+    const value = new URL(
+      `https://deref-gmx.net${path}?redirectUrl=https%3A%2F%2Fwww.example.com%2F`,
     )
 
     expect(unwrapDerefMail(value)).toBeUndefined()
