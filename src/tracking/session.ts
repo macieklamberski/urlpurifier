@@ -3,9 +3,10 @@ import type { TrackingParam } from '../types.js'
 // Classic ASP names its session cookie with eight random letters after the prefix.
 const aspSessionIdRegex = /^aspsessionid[a-z]{8}$/
 
-// A short `sid` selects content, as in `/rss?sid=46551`, and one without a digit is an affiliate
-// label, as CJ's SubID. A value pasted with a second `?` keeps it at the end.
-const sessionIdValueRegex = /^(?=[a-z]*\d)[0-9a-z]{26,}(?:\?|$)/i
+// A short `sid` selects content, as in `/rss?sid=46551`. So does a long one with a capital, such as
+// WordFly's link id or the id of a Yandex map, and few session ids hold one. A value pasted with a
+// second `?` keeps it at the end.
+const sessionIdValueRegex = /^(?=[a-z]*\d)[0-9a-z]{26,}(?:\?|$)/
 
 // An iContact click url signs `cfid` in `vh` and answers 404 without it.
 const exceptCfidHostRegex = /^(?!(?:.+\.)?icptrack\.com$)/
