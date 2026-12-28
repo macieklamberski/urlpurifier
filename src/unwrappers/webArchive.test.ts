@@ -18,7 +18,7 @@ const hostUrls = [
   'https://web.archive.org/20240101120000/https://example.com/page',
 ]
 
-const looseDateUrls = [
+const dateUrls = [
   'https://web.archive.org/web/*/https://example.com/page',
   'https://web.archive.org/web/1/https://example.com/page',
   'https://web.archive.org/web/2024/https://example.com/page',
@@ -228,7 +228,7 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(value)).toBe(expected)
   })
 
-  it.each(looseDateUrls)('should extract the target from %s', (value) => {
+  it.each(dateUrls)('should extract the target from %s', (value) => {
     const expected = 'https://example.com/page'
 
     expect(unwrapWebArchive(new URL(value))).toBe(expected)
