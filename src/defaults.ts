@@ -192,6 +192,7 @@ import { unwrapGmailImage } from './unwrappers/gmailImage.js'
 import { unwrapGodcaster } from './unwrappers/godcaster.js'
 import { unwrapGoogle } from './unwrappers/google.js'
 import { unwrapGoogleAds } from './unwrappers/googleAds.js'
+import { unwrapGoogleAffiliateNetwork } from './unwrappers/googleAffiliateNetwork.js'
 import { unwrapGoogleAmpViewer } from './unwrappers/googleAmpViewer.js'
 import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
@@ -399,6 +400,7 @@ import { unwrapSquarespaceEmail } from './unwrappers/squarespaceEmail.js'
 import { unwrapSspai } from './unwrappers/sspai.js'
 import { unwrapStay22 } from './unwrappers/stay22.js'
 import { unwrapSteamLinkfilter } from './unwrappers/steamLinkfilter.js'
+import { unwrapStitcher } from './unwrappers/stitcher.js'
 import { unwrapStorify } from './unwrappers/storify.js'
 import { unwrapStreak } from './unwrappers/streak.js'
 import { unwrapStreamsend } from './unwrappers/streamsend.js'
@@ -677,6 +679,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapFeedsportal,
   unwrapFirebaseDynamicLinks,
   unwrapFlattrSubmit,
+  unwrapGoogleAffiliateNetwork,
   unwrapGoogleBookmarks,
   unwrapGoogleBuzz,
   unwrapGoogleCache,
@@ -689,6 +692,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapOrkut,
   unwrapPageflakes,
   unwrapPocketSave,
+  unwrapStitcher,
   unwrapStorify,
   unwrapTeacup,
   unwrapVisibli,

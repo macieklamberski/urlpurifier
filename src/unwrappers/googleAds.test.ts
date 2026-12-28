@@ -141,6 +141,25 @@ describe('unwrapGoogleAds', () => {
     })
   })
 
+  describe('clickserve.dartsearch.net/link/click', () => {
+    it('should extract a raw target followed by the click params', () => {
+      const value = new URL(
+        'http://clickserve.dartsearch.net/link/click?lid=43700040143392842&ds_s_kwgid=58700004731348029&&ds_e_adid=266416780540&ds_e_matchtype=search&ds_e_device=c&ds_e_network=g&&ds_url_v=2&ds_dest_url=https://www.example.com/US/lipcare/?gclsrc=aw.ds&&gclid=EAIaIQobChMI',
+      )
+      const expected = 'https://www.example.com/US/lipcare/?gclsrc=aw.ds'
+
+      expect(unwrapGoogleAds(value)).toBe(expected)
+    })
+
+    it('should return undefined for another path on the host', () => {
+      const value = new URL(
+        'http://clickserve.dartsearch.net/link/view?lid=43700040143392842&ds_dest_url=https://www.example.com/',
+      )
+
+      expect(unwrapGoogleAds(value)).toBeUndefined()
+    })
+  })
+
   describe('false friends', () => {
     it('should return undefined for an ad request whose url is the host page', () => {
       const value = new URL(
