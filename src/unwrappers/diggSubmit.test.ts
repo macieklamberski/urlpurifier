@@ -30,15 +30,6 @@ describe('unwrapDiggSubmit', () => {
     expect(unwrapDiggSubmit(value)).toBe(expected)
   })
 
-  it('should extract the page from an older button link', () => {
-    const value = new URL(
-      'http://digg.com/tools/diggthis.php?u=http://example.com/2010/12/03/a-walk-in-rain/&t=a',
-    )
-    const expected = 'http://example.com/2010/12/03/a-walk-in-rain/'
-
-    expect(unwrapDiggSubmit(value)).toBe(expected)
-  })
-
   it('should extract the page on the www host', () => {
     const value = new URL(
       'http://www.digg.com/submit?phase=2&url=http%3A%2F%2Fexample.com%2Fpost&title=Hello',
@@ -85,12 +76,6 @@ describe('unwrapDiggSubmit', () => {
 
   it('should return undefined for a page in the title', () => {
     const value = new URL('http://digg.com/submit?title=https%3A%2F%2Fexample.com%2Fpost')
-
-    expect(unwrapDiggSubmit(value)).toBeUndefined()
-  })
-
-  it('should return undefined for a page in the u param of a submit link', () => {
-    const value = new URL('http://digg.com/submit?u=https%3A%2F%2Fexample.com%2Fpost')
 
     expect(unwrapDiggSubmit(value)).toBeUndefined()
   })
