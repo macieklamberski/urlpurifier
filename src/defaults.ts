@@ -268,6 +268,7 @@ import { unwrapLinkedinShare } from './unwrappers/linkedinShare.js'
 import { unwrapLinksynergy } from './unwrappers/linksynergy.js'
 import { unwrapLinktrust } from './unwrappers/linktrust.js'
 import { unwrapLinkwise } from './unwrappers/linkwise.js'
+import { unwrapListingsToLeads } from './unwrappers/listingsToLeads.js'
 import { unwrapLivedoorReader } from './unwrappers/livedoorReader.js'
 import { unwrapLivejournal } from './unwrappers/livejournal.js'
 import { unwrapLnkam } from './unwrappers/lnkam.js'
@@ -305,6 +306,7 @@ import { unwrapMozillaOutgoing } from './unwrappers/mozillaOutgoing.js'
 import { unwrapMyAolFeeds } from './unwrappers/myAolFeeds.js'
 import { unwrapMyNewsletterBuilder } from './unwrappers/myNewsletterBuilder.js'
 import { unwrapNarrativ } from './unwrappers/narrativ.js'
+import { unwrapNativo } from './unwrappers/nativo.js'
 import { unwrapNatlibNz } from './unwrappers/natlibNz.js'
 import { unwrapNaverOutgoing } from './unwrappers/naverOutgoing.js'
 import { unwrapNcls } from './unwrappers/ncls.js'
@@ -324,6 +326,7 @@ import { unwrapNytimesAds } from './unwrappers/nytimesAds.js'
 import { unwrapOkRu } from './unwrappers/okRu.js'
 import { unwrapOkShare } from './unwrappers/okShare.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
+import { unwrapOpenAthens } from './unwrappers/openAthens.js'
 import { unwrapOrkut } from './unwrappers/orkut.js'
 import { unwrapOschina } from './unwrappers/oschina.js'
 import { unwrapOsnova } from './unwrappers/osnova.js'
@@ -388,6 +391,7 @@ import { unwrapSaleshandy } from './unwrappers/saleshandy.js'
 import { unwrapSalsa } from './unwrappers/salsa.js'
 import { unwrapSapHelp } from './unwrappers/sapHelp.js'
 import { unwrapSbsAd } from './unwrappers/sbsAd.js'
+import { unwrapSeesaaDownload } from './unwrappers/seesaaDownload.js'
 import { unwrapSegmentfault } from './unwrappers/segmentfault.js'
 import { unwrapSerendipity } from './unwrappers/serendipity.js'
 import { unwrapShareaholic } from './unwrappers/shareaholic.js'
@@ -736,10 +740,11 @@ export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
   unwrapValuePress,
 ]
 
-// Link shims that answer only behind a sign-in: unwrapping removes nothing.
+// Link shims that need a sign-in: unwrapping removes nothing, or a library's sign-in to the target.
 export const signInShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapAxigen,
   unwrapMailRuLink,
+  unwrapOpenAthens,
   unwrapOutlookWebAccess,
 ]
 
@@ -948,6 +953,7 @@ export const advertisingUnwrappers: Array<UrlUnwrapper> = [
   unwrapEulerian,
   unwrapFederatedMedia,
   unwrapGoogleAds,
+  unwrapNativo,
   unwrapRecruitics,
   unwrapReviveAdserver,
   unwrapSmartAdserver,
@@ -963,6 +969,7 @@ export const clickCounterUnwrappers: Array<UrlUnwrapper> = [
   unwrapFeedStatistics,
   unwrapFinalsite,
   unwrapIndexHu,
+  unwrapListingsToLeads,
   unwrapNiftyClink,
   unwrapSerendipity,
   unwrapTheRegister,
@@ -1000,6 +1007,7 @@ export const downloadMeasurementUnwrappers: Array<UrlUnwrapper> = [
   unwrapPodsights,
   unwrapPodtrac,
   unwrapPodup,
+  unwrapSeesaaDownload,
   unwrapSoundOn,
   unwrapSoundstack,
   unwrapSwap,
