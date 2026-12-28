@@ -5,9 +5,9 @@ import { unwrapGmailImage } from './gmailImage.js'
 describe('unwrapGmailImage', () => {
   it('should extract the source of a proxy url', () => {
     const value = new URL(
-      'https://ci4.googleusercontent.com/proxy/S-dHl8yok1VyfHcOyxzznAg3aNqHFvTA8KX4ah1-x__CZS5VHYsR1LTXedSkKb44fIvJHYc_m52Ufr5HBOjT8e5UdHLZ2D6SkXbGG87Z--8=s0-d-e1-ft#https://kase2.jp/wp-content/uploads/2019/11/THMN-1024x581.png',
+      'https://ci4.googleusercontent.com/proxy/S-dHl8yok1VyfHcOyxzznAg3aNqHFvTA8KX4ah1-x__CZS5VHYsR1LTXedSkKb44fIvJHYc_m52Ufr5HBOjT8e5UdHLZ2D6SkXbGG87Z--8=s0-d-e1-ft#https://example.com/wp-content/uploads/2019/11/THMN-1024x581.png',
     )
-    const expected = 'https://kase2.jp/wp-content/uploads/2019/11/THMN-1024x581.png'
+    const expected = 'https://example.com/wp-content/uploads/2019/11/THMN-1024x581.png'
 
     expect(unwrapGmailImage(value)).toBe(expected)
   })

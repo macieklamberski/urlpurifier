@@ -2,11 +2,10 @@ import { getSubdomain } from 'trousse'
 import { createQueryUnwrapper, createUnwrapper } from '../utils/factories.js'
 
 // turbopages.org answers 404 as of 2026-09-27, so only archived feeds carry its links.
-const turbopagesPathRegex = /^\/[^/]+\/s\/(?<path>.+)$/i
+const turbopagesPathRegex = /^\/(?<host>[^/]+)\/s\/(?<path>.+)$/i
 const hostInPathRegex = /^\/turbo\/(?<host>[^/]+)\/s\/(?<path>.+)$/i
 const yandexSlashSFirstRegex = /^\/turbo\/s\/(?<host>[^/]+)\/(?<path>.*)$/i
-const turbopagesSlashSFirstRegex = /^\/s\/(?<host>[^/]+)\/(?<path>.*)$/i
-const dashRegex = /-/g
+const turbopagesSlashSFirstRegex = /^(?:\/turbo)?\/s\/(?<host>[^/]+)\/(?<path>.*)$/i
 
 const extractTurboTarget = createQueryUnwrapper({
   brands: 'yandex',
@@ -15,11 +14,11 @@ const extractTurboTarget = createQueryUnwrapper({
 })
 
 // Yandex Turbo cached page (<source-host-with-dashes>.turbopages.org/<host>/s/<path>).
-// The subdomain encodes the original host, replacing `.` with `-`; the path
-// after `/s/` is the original path. Also the same page with the host in the path
+// The host in the path is the original host, which the subdomain repeats with `-` for `.` and `--`
+// for `-`; the path after `/s/` is the original path. Also the same page with the host in the path
 // (yandex.<tld>/turbo/<host>/s/<path> and <dashed-host>.turbopages.org/turbo/<host>/s/<path>), with
 // `/s/` before the host (yandex.<tld>/turbo/s/<host>/<path> and
-// <dashed-host>.turbopages.org/s/<host>/<path>), and
+// <dashed-host>.turbopages.org/[turbo/]s/<host>/<path>), and
 // the Turbo view on Yandex (yandex.<tld>/turbo?text=<target>, also on www.yandex.<tld>).
 // Opt-in: unwrapping returns the live page, not the copy. Opt in by passing a custom unwrappers
 // array.
@@ -65,8 +64,6 @@ export const unwrapYandexTurbo = createUnwrapper({
       return
     }
 
-    const sourceHost = turbopagesSubdomain.replace(dashRegex, '.')
-
-    return `https://${sourceHost}/${match.groups.path}`
+    return `https://${match.groups.host}/${match.groups.path}`
   },
 })

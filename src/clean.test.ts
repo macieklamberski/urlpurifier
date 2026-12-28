@@ -521,16 +521,16 @@ describe('unwrapUrl', () => {
 
   it('should drop a prefixed scheme and the space before the scheme of the target', () => {
     const value =
-      'https://redirect.example.com/?target=http%3A%2F%2F+https%3A%2F%2Fgive.sams-usa.org%2F'
+      'https://redirect.example.com/?target=http%3A%2F%2F+https%3A%2F%2Fgive.example.org%2F'
 
-    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://give.sams-usa.org/')
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://give.example.org/')
   })
 
   it('should drop a no-break space after a prefixed scheme', () => {
     const value =
-      'https://redirect.example.com/?target=http%3A%2F%2F%C2%A0https%3A%2F%2Fwww.theclairco.com%2F'
+      'https://redirect.example.com/?target=http%3A%2F%2F%C2%A0https%3A%2F%2Fwww.example.com%2F'
 
-    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://www.theclairco.com/')
+    expect(unwrapUrl(value, [exampleUnwrapper])).toBe('https://www.example.com/')
   })
 
   it('should repair a scheme typo in the target before the http check', () => {
@@ -793,20 +793,6 @@ describe('stripTrackingParams', () => {
     expect(stripTrackingParams(value, [...defaultTrackingParams, ...campaignParams])).toBe(expected)
   })
 
-  it('should strip an internal campaign tag no literal names', () => {
-    const value = 'https://example.com/post?int_position=sidebar&id=42'
-    const expected = 'https://example.com/post?id=42'
-
-    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
-  })
-
-  it('should keep the interest of a Dreamwidth directory search', () => {
-    const value =
-      'https://www.dreamwidth.org/directorysearch?int_like=cats&opt_format=pics&opt_pagesize=100&start_search=1'
-
-    expect(stripTrackingParams(value, campaignParams)).toBe(value)
-  })
-
   it('should keep cid, which carries functional IDs', () => {
     const value = 'https://www.google.com/maps?cid=1234567890'
 
@@ -955,7 +941,7 @@ describe('purifyUrl', () => {
   // Zhihu wraps every outbound link in a post body, not just cards, so the redirector
   // reaches feeds on ordinary anchors.
   it('should unwrap a link.zhihu.com redirect', () => {
-    const target = 'https://finagle.github.io/'
+    const target = 'https://example.com/'
     const value = `https://link.zhihu.com/?target=${encodeURIComponent(target)}`
 
     expect(purifyUrl(value)).toBe(target)
@@ -1394,9 +1380,11 @@ describe('purifyUrl with a malformed target', () => {
   })
 
   it('should unwrap a target whose host has a php label before its last', () => {
-    const value = 'https://redirect.example.com/?target=https://www.php.net/manual/'
+    const value = 'https://redirect.example.com/?target=https://www.php.example/manual/'
 
-    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe('https://www.php.net/manual/')
+    expect(purifyUrl(value, { unwrappers: [exampleUnwrapper] })).toBe(
+      'https://www.php.example/manual/',
+    )
   })
 
   it('should unwrap a target on an IPv4 address', () => {
@@ -2094,6 +2082,7 @@ describe('self-referential ref param', () => {
 })
 
 const visitorIdPairs = [
+  'at_recipient_id=726375-1445943273-3b9dcb0c',
   '_bta_tid=3.GcU.CCc_fg.GE4b.AifzCw..AowKqQ.b..l.Ai8k.a.VThB3A.VThWaA.eTer8Q',
   '_cldee=yvVVtw4brY4e4DJnJ8Gm9wrMt06-3_pekXklmtKBi3D4N-JUrXCEzyZ7rIlKPgEH',
   'adobe_mc=MCMID%3D85381836487430279414202976658903519127%7CTS%3D1593575585',
@@ -2311,6 +2300,68 @@ describe('click id params', () => {
     const expected = 'https://example.com/?p=42'
 
     expect(purifyUrl(value)).toBe(expected)
+  })
+})
+
+const campaignPairs = [
+  'pk_kwd=jandirkvanderburg',
+  'pk_cpn=-ex-talkp-pc',
+  'itm_term=Subs',
+  'int_cmp=INS-intDLR',
+  'at_link_origin=bbcbrasil',
+  'at_custom1=%5Bpost+type%5D',
+  'at_custom_var5=marque',
+  'at_recipient_list=newsletter',
+  'at_pos=0',
+]
+
+// Each param picks the page or the feed, and the page without it is another one or none.
+const contentPairs = [
+  'pk_no=1277435',
+  'itm_seq_1=2',
+  'int_artID=2080579',
+  'at_code=295920',
+  'at_uri=at%3A%2F%2Fdid%3Aplc%3Abtxrwcaeyodrap5m',
+]
+
+describe('campaign param names', () => {
+  it.each(campaignPairs)('should strip %s', (pair) => {
+    const value = `https://example.com/article?id=42&${pair}`
+    const expected = 'https://example.com/article?id=42'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
+  })
+
+  it.each(contentPairs)('should keep %s', (pair) => {
+    const value = `https://example.com/article?id=42&${pair}`
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(value)
+  })
+
+  it('should strip ncid with a letter in its value', () => {
+    const value = 'https://example.com/article?ncid=tweetlnkushpmg00000067'
+    const expected = 'https://example.com/article'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
+  })
+
+  it('should keep ncid with digits only', () => {
+    const value = 'https://example.com/components/rssfeed.php?ncid=3'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(value)
+  })
+
+  it('should strip pk_vid with a letter in its value', () => {
+    const value = 'https://example.com/article?pk_vid=7eb2df1fb11b8b291754474989f8e654'
+    const expected = 'https://example.com/article'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
+  })
+
+  it('should keep pk_vid with digits only', () => {
+    const value = 'https://example.com/media/view_video.php?pk_vid=0000014434'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(value)
   })
 })
 
@@ -3176,6 +3227,26 @@ describe('session ids', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should keep a WordFly link id as sid', () => {
+    const value =
+      'https://e.wordfly.com/click?sid=MTYxNV8xMjgyXzEyOTg5XzcxMjk&l=35c0be22-8f19-f111-a844-0050569d715d'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep the map id of a Yandex map as sid', () => {
+    const value =
+      'https://api-maps.yandex.ru/services/constructor/1.0/js/?sid=NXO6Wc2eRtU7sAnaJ5lLE3ibD62rfnGl&width=600&height=450'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep a sid of capital hex', () => {
+    const value = 'https://example.com/dirmod.asp?sid=0477683E4046471488BD7BAC8DCFB004&tier=3'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should keep a sid of 25 characters', () => {
     const value = 'https://example.com/rss?sid=46a3f0c2e8b1d4f6a9c3e5b7d'
 
@@ -3184,6 +3255,25 @@ describe('session ids', () => {
 })
 
 describe('cache busters', () => {
+  it('should strip a millisecond timestamp', () => {
+    const value = 'https://example.com/feed?id=7&timestamp=1699999999999'
+    const expected = 'https://example.com/feed?id=7'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep a timestamp in whole seconds of a video', () => {
+    const value = 'https://fathom.video/share/abc123?timestamp=137'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep a timestamp in seconds with a fraction', () => {
+    const value = 'https://open.substack.com/pub/example/p/episode?timestamp=2493.0'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should strip a timestamp ts', () => {
     const value = 'https://example.com/feed?id=7&ts=1746842972'
     const expected = 'https://example.com/feed?id=7'

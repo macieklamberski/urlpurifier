@@ -104,10 +104,8 @@ describe('unwrapGooglePodcasts', () => {
   })
 
   it('should decode a feed from the show page path with a trailing encoded space', () => {
-    const value = new URL(
-      'https://podcasts.google.com/feed/aHR0cHM6Ly9tYW5hZ2Uyd2luLmxpYnN5bi5jb20vcnNz%20',
-    )
-    const expected = 'https://manage2win.libsyn.com/rss'
+    const value = new URL('https://podcasts.google.com/feed/aHR0cHM6Ly9leGFtcGxlLmNvbS9mZWVk%20')
+    const expected = 'https://example.com/feed'
 
     expect(unwrapGooglePodcasts(value)).toBe(expected)
   })

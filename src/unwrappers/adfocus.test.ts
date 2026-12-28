@@ -4,20 +4,20 @@ import { unwrapAdfocus } from './adfocus.js'
 describe('unwrapAdfocus', () => {
   it('should extract target from url param', () => {
     const value = new URL(
-      'https://adfoc.us/serve/sitelinks/?id=271228&url=https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.2-40.2.21/forge-1.18.2-40.2.21-installer.jar',
+      'https://adfoc.us/serve/sitelinks/?id=271228&url=https://maven.example.net/net/minecraftforge/forge/1.18.2-40.2.21/forge-1.18.2-40.2.21-installer.jar',
     )
     const expected =
-      'https://maven.minecraftforge.net/net/minecraftforge/forge/1.18.2-40.2.21/forge-1.18.2-40.2.21-installer.jar'
+      'https://maven.example.net/net/minecraftforge/forge/1.18.2-40.2.21/forge-1.18.2-40.2.21-installer.jar'
 
     expect(unwrapAdfocus(value)).toBe(expected)
   })
 
   it('should extract target from url param on an http link', () => {
     const value = new URL(
-      'http://adfoc.us/serve/sitelinks/?id=271228&url=http://files.minecraftforge.net/maven/net/minecraftforge/forge/1.8-11.14.4.1563/forge-1.8-11.14.4.1563-installer.jar',
+      'http://adfoc.us/serve/sitelinks/?id=271228&url=http://files.example.net/maven/net/minecraftforge/forge/1.8-11.14.4.1563/forge-1.8-11.14.4.1563-installer.jar',
     )
     const expected =
-      'http://files.minecraftforge.net/maven/net/minecraftforge/forge/1.8-11.14.4.1563/forge-1.8-11.14.4.1563-installer.jar'
+      'http://files.example.net/maven/net/minecraftforge/forge/1.8-11.14.4.1563/forge-1.8-11.14.4.1563-installer.jar'
 
     expect(unwrapAdfocus(value)).toBe(expected)
   })
@@ -43,9 +43,9 @@ describe('unwrapAdfocus', () => {
 
   it('should decode a target with an encoded scheme', () => {
     const value = new URL(
-      'https://adfoc.us/serve/sitelinks/?id=271228&url=https%3A%2F%2Fmaven.minecraftforge.net%2F',
+      'https://adfoc.us/serve/sitelinks/?id=271228&url=https%3A%2F%2Fmaven.example.net%2F',
     )
-    const expected = 'https://maven.minecraftforge.net/'
+    const expected = 'https://maven.example.net/'
 
     expect(unwrapAdfocus(value)).toBe(expected)
   })
@@ -74,7 +74,7 @@ describe('unwrapAdfocus', () => {
 
   it('should return undefined for other hosts', () => {
     const value = new URL(
-      'https://example.com/serve/sitelinks/?id=271228&url=https://maven.minecraftforge.net/',
+      'https://example.com/serve/sitelinks/?id=271228&url=https://maven.example.net/',
     )
 
     expect(unwrapAdfocus(value)).toBeUndefined()

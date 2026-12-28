@@ -7,6 +7,7 @@ export {
   campaignParams,
   clickAttributionParams,
   clickCounterUnwrappers,
+  closedServiceUnwrappers,
   defaultTrackingParams,
   defaultTrackingPaths,
   defaultUnwrappers,
@@ -231,6 +232,7 @@ export { unwrapFlattrSubmit } from '../unwrappers/flattrSubmit.js'
 export { unwrapFlexoffers } from '../unwrappers/flexoffers.js'
 export { unwrapFlipboard } from '../unwrappers/flipboard.js'
 export { unwrapFlipboardShare } from '../unwrappers/flipboardShare.js'
+export { unwrapForocoches } from '../unwrappers/forocoches.js'
 export { unwrapFortimail } from '../unwrappers/fortimail.js'
 export { unwrapFriendFeed } from '../unwrappers/friendFeed.js'
 export { unwrapFtc } from '../unwrappers/ftc.js'
@@ -250,6 +252,7 @@ export { unwrapGoogleAds } from '../unwrappers/googleAds.js'
 export { unwrapGoogleAmpViewer } from '../unwrappers/googleAmpViewer.js'
 export { unwrapGoogleBookmarks } from '../unwrappers/googleBookmarks.js'
 export { unwrapGoogleBuzz } from '../unwrappers/googleBuzz.js'
+export { unwrapGoogleCache } from '../unwrappers/googleCache.js'
 export { unwrapGoogleNews } from '../unwrappers/googleNews.js'
 export { unwrapGoogleNewsModern } from '../unwrappers/googleNewsModern.js'
 export { unwrapGooglePlusShare } from '../unwrappers/googlePlusShare.js'
@@ -542,6 +545,7 @@ export { unwrapXiaoyuzhou } from '../unwrappers/xiaoyuzhou.js'
 export { unwrapXimalaya } from '../unwrappers/ximalaya.js'
 export { unwrapXingShare } from '../unwrappers/xingShare.js'
 export { unwrapYahooBookmarks } from '../unwrappers/yahooBookmarks.js'
+export { unwrapYahooClickRedirect } from '../unwrappers/yahooClickRedirect.js'
 export { unwrapYahooImage } from '../unwrappers/yahooImage.js'
 export { unwrapYahooJapan } from '../unwrappers/yahooJapan.js'
 export { unwrapYahooJapanAmpViewer } from '../unwrappers/yahooJapanAmpViewer.js'

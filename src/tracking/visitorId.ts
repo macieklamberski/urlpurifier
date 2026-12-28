@@ -45,6 +45,7 @@ export const visitorIdParams: Array<TrackingParam> = [
   'mkt_tok', // Marketo email tracking token.
   '_bta_tid', // Bronto email tracking ID.
   '_cldee', // ClickDimensions recipient token.
+  'at_recipient_id', // AT Internet recipient ID.
   'bbeml', // Blackbaud recipient token.
   'dm_i', // Dotdigital recipient tag.
   { name: 'elq', hosts: exceptEloquaHostRegex }, // Oracle Eloqua recipient ID.
