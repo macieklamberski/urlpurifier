@@ -29,9 +29,27 @@ describe('unwrapNativo', () => {
     expect(unwrapNativo(value)).toBe(expected)
   })
 
-  it('should return undefined for a click with no target', () => {
+  it('should extract the target of a link in a sponsored article', () => {
     const value = new URL(
-      'https://jadserve.postrelease.com/trk?ntv_at=4&ntv_a=zfgHAAV5ZAlqkRA&prx_r=https%3A%2F%2Fwww.example.com%2F',
+      'https://jadserve.postrelease.com/trk?ntv_at=4&ntv_a=EtAHA2npXAiWMRA&ntv_ht=IJmPYwA&prx_r=https://www.example.org/oprd/',
+    )
+    const expected = 'https://www.example.org/oprd/'
+
+    expect(unwrapNativo(value)).toBe(expected)
+  })
+
+  it('should prefer the link in a sponsored article to the advertiser site', () => {
+    const value = new URL(
+      'https://jadserve.postrelease.com/trk?ntv_at=4&ntv_a=kMYBAAAAAA0gwRA&ntv_r=https%3A%2F%2Fwww.example.com%2F%3Futm_source%3DNBC&prx_r=https://www.example.org/',
+    )
+    const expected = 'https://www.example.org/'
+
+    expect(unwrapNativo(value)).toBe(expected)
+  })
+
+  it('should return undefined without a target', () => {
+    const value = new URL(
+      'https://jadserve.postrelease.com/trk?ntv_at=4&ntv_a=zfgHAAV5ZAlqkRA&ntv_ht=UGRhYwA',
     )
 
     expect(unwrapNativo(value)).toBeUndefined()
