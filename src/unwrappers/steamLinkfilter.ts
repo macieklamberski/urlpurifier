@@ -14,8 +14,8 @@ const extractPath = createPathUnwrapper({
   prefix: pathPrefixRegex,
 })
 
-// Steam outbound link filter (steamcommunity.com/linkfilter/?url=<target> or ?u=<target>, and the
-// older /linkfilter/<target>).
+// Steam outbound link filter (steamcommunity.com/linkfilter/?url=<target> or ?u=<target>, also
+// /linkfilter/<target>).
 export const unwrapSteamLinkfilter = createUnwrapper({
   hosts,
   unwrap: (url, options) => {
