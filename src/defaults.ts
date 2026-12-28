@@ -308,6 +308,7 @@ import { unwrapNetaffiliation } from './unwrappers/netaffiliation.js'
 import { unwrapNetcentrum } from './unwrappers/netcentrum.js'
 import { unwrapNetvibes } from './unwrappers/netvibes.js'
 import { unwrapNewsGator } from './unwrappers/newsGator.js'
+import { unwrapNewsvine } from './unwrappers/newsvine.js'
 import { unwrapNewswire } from './unwrappers/newswire.js'
 import { unwrapNextImage } from './unwrappers/nextImage.js'
 import { unwrapNicoMs } from './unwrappers/nicoMs.js'
@@ -699,6 +700,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapGoogleWebLight,
   unwrapLivedoorReader,
   unwrapMyAolFeeds,
+  unwrapNewsvine,
   unwrapNytimesAds,
   unwrapOrkut,
   unwrapPageflakes,
