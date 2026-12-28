@@ -21,6 +21,7 @@ const getNames = (unwrappers: Array<unknown>): Array<string> => {
 const categories = [
   urlpurifier.searchClickUnwrappers,
   urlpurifier.linkShimUnwrappers,
+  urlpurifier.closedServiceUnwrappers,
   urlpurifier.pressReleaseUnwrappers,
   urlpurifier.signInShimUnwrappers,
   urlpurifier.securityGatewayUnwrappers,
@@ -108,6 +109,7 @@ describe('defaultUnwrappers', () => {
       'unwrapGitee',
       'unwrapGoogle',
       'unwrapGoogleAmpViewer',
+      'unwrapGoogleCache',
       'unwrapGoogleNews',
       'unwrapGoogleNewsModern',
       'unwrapGoogleScholar',

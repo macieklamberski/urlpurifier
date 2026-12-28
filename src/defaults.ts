@@ -195,6 +195,7 @@ import { unwrapGoogleAds } from './unwrappers/googleAds.js'
 import { unwrapGoogleAmpViewer } from './unwrappers/googleAmpViewer.js'
 import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
+import { unwrapGoogleCache } from './unwrappers/googleCache.js'
 import { unwrapGoogleNews } from './unwrappers/googleNews.js'
 import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
@@ -674,6 +675,9 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapZhihu,
 ]
 
+// Services that have shut down: unwrapping loses nothing.
+export const closedServiceUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleCache]
+
 // Press release wire click trackers: unwrapping removes the wire's click stats.
 export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
   unwrapBusinessWire,
@@ -1137,4 +1141,5 @@ export const genericCarrierUnwrappers: Array<UrlUnwrapper> = [
 export const defaultUnwrappers: Array<UrlUnwrapper> = [
   ...searchClickUnwrappers,
   ...linkShimUnwrappers,
+  ...closedServiceUnwrappers,
 ]
