@@ -16,7 +16,7 @@ const hosts = [
   'ulist-man.com',
   'umail62.com',
   'usndr.com',
-  /^us\d+\.besteml\.com$/,
+  /^(?:www\.)?us\d+\.besteml\.com$/,
   /^(?:www\.)?us\d+-usndr\.com$/,
 ]
 

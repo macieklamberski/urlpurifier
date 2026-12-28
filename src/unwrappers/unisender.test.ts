@@ -215,4 +215,13 @@ describe('unwrapUnisender', () => {
 
     expect(unwrapUnisender(value)).toBeUndefined()
   })
+
+  it('should extract target on the www. form of a numbered host', () => {
+    const value = new URL(
+      'https://www.us21.besteml.com/ru/mail_link_tracker?hash=68kdgpowswrq7it1mheb7tmhpcrg1jn48en&url=https%3A%2F%2Fexample.org%2F',
+    )
+    const expected = 'https://example.org/'
+
+    expect(unwrapUnisender(value)).toBe(expected)
+  })
 })
