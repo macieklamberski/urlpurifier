@@ -345,6 +345,7 @@ import { unwrapNiftyClink } from './unwrappers/niftyClink.js'
 import { unwrapNimble } from './unwrappers/nimble.js'
 import { unwrapNlaWebarchive } from './unwrappers/nlaWebarchive.js'
 import { unwrapNodeseek } from './unwrappers/nodeseek.js'
+import { unwrapNotionImage } from './unwrappers/notionImage.js'
 import { unwrapNytimesAds } from './unwrappers/nytimesAds.js'
 import { unwrapOkRu } from './unwrappers/okRu.js'
 import { unwrapOkShare } from './unwrappers/okShare.js'
@@ -1142,6 +1143,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapLinkAImage,
   unwrapMicroBlogImage,
   unwrapNextImage,
+  unwrapNotionImage,
   unwrapOptimole,
   unwrapPocketImage,
   unwrapPodigee,
