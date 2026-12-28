@@ -102,6 +102,7 @@ describe('defaultUnwrappers', () => {
       'unwrap4pda',
       'unwrap5chJump',
       'unwrapAboutCom',
+      'unwrapAffilinet',
       'unwrapAliyun',
       'unwrapAllblog',
       'unwrapAmpCache',
@@ -129,6 +130,7 @@ describe('defaultUnwrappers', () => {
       'unwrapDiggReader',
       'unwrapDisqus',
       'unwrapDouban',
+      'unwrapDpgConsent',
       'unwrapDropbox',
       'unwrapDuckduckgo',
       'unwrapDzen',
@@ -215,6 +217,7 @@ describe('defaultUnwrappers', () => {
       'unwrapRediffmail',
       'unwrapResearchgate',
       'unwrapSapHelp',
+      'unwrapSeesaaAffiliate',
       'unwrapSegmentfault',
       'unwrapSkyrock',
       'unwrapSlack',
@@ -228,6 +231,7 @@ describe('defaultUnwrappers', () => {
       'unwrapStumbleupon',
       'unwrapTapatalk',
       'unwrapTaringa',
+      'unwrapTaringaImage',
       'unwrapTeacup',
       'unwrapThreads',
       'unwrapTiktok',
@@ -245,6 +249,7 @@ describe('defaultUnwrappers', () => {
       'unwrapWikidot',
       'unwrapWindowsLiveShare',
       'unwrapWpPoczta',
+      'unwrapXenforoLinkProxy',
       'unwrapXengentr',
       'unwrapYahooBookmarks',
       'unwrapYahooClickRedirect',
@@ -284,6 +289,7 @@ const fragmentOwners: Array<unknown> = [
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
+  urlpurifier.unwrapTaringaImage,
   urlpurifier.unwrapWikiwix, // #federation=
   urlpurifier.unwrapYahooJapanAmpViewer,
 ]

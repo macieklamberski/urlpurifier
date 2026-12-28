@@ -148,6 +148,7 @@ export const clickAttributionParams: Array<TrackingParam> = [
 
   // Misc tracking.
   'click_sum', // Click aggregation.
+  'dl_branch', // Flag the Spotify app adds to shared links.
   'fref', // Facebook legacy referral (predecessor to fb_source).
   'gs_l', // Google Search internal logging.
   'rb_clickid', // Unknown click ID.
