@@ -89,6 +89,7 @@ import { unwrapBytedance } from './unwrappers/bytedance.js'
 import { unwrapCake } from './unwrappers/cake.js'
 import { unwrapCaLegislature } from './unwrappers/caLegislature.js'
 import { unwrapCalendly } from './unwrappers/calendly.js'
+import { unwrapCamo } from './unwrappers/camo.js'
 import { unwrapCanva } from './unwrappers/canva.js'
 import { unwrapCastPlus } from './unwrappers/castPlus.js'
 import { unwrapCcbill } from './unwrappers/ccbill.js'
@@ -1109,6 +1110,7 @@ export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapAolImage,
   unwrapBloggerImageProxy,
   unwrapBrightspot,
+  unwrapCamo,
   unwrapCloudflareImages,
   unwrapCloudimg,
   unwrapCloudinaryFetch,
