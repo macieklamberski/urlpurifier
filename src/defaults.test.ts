@@ -219,6 +219,7 @@ describe('defaultUnwrappers', () => {
       'unwrapWeibo',
       'unwrapWikidot',
       'unwrapWpPoczta',
+      'unwrapXenforoLinkProxy',
       'unwrapXengentr',
       'unwrapYahooBookmarks',
       'unwrapYahooClickRedirect',
