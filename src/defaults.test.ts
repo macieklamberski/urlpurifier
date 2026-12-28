@@ -32,6 +32,7 @@ const categories = [
   urlpurifier.clickCounterUnwrappers,
   urlpurifier.downloadMeasurementUnwrappers,
   urlpurifier.archiveProxyUnwrappers,
+  urlpurifier.documentViewerUnwrappers,
   urlpurifier.imageProxyUnwrappers,
   urlpurifier.embedProxyUnwrappers,
   urlpurifier.embedApiUnwrappers,
@@ -272,6 +273,7 @@ describe('defaultUnwrappers', () => {
       'unwrapYahooJapanAmpViewer',
       'unwrapYahooSearch',
       'unwrapYandexCache',
+      'unwrapYandexDocviewer',
       'unwrapYandexMail',
       'unwrapYelp',
       'unwrapYoutube',
@@ -301,6 +303,7 @@ describe('unwrapper categories', () => {
 
 // A link whose fragment the wrapper's own page reads, or an image, where a fragment means nothing.
 const fragmentOwners: Array<unknown> = [
+  ...urlpurifier.documentViewerUnwrappers, // The viewer's own page position
   ...urlpurifier.imageProxyUnwrappers,
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
   urlpurifier.unwrapBaiduImage,
