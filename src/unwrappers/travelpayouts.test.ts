@@ -144,4 +144,21 @@ describe('unwrapTravelpayouts', () => {
   it('should register its hosts so the host index skips it on other hosts', () => {
     expect(unwrapperHosts.has(unwrapTravelpayouts)).toBe(true)
   })
+
+  it('should extract the target from the u param on the /re path', () => {
+    const value = new URL(
+      'https://emrldtp.com/re?campaign_id=108&marker=1&p=3965&trs=1&u=https%3A%2F%2Fwww.example.com%2F',
+    )
+    const expected = 'https://www.example.com/'
+
+    expect(unwrapTravelpayouts(value)).toBe(expected)
+  })
+
+  it('should return undefined for a sibling path on a /re host', () => {
+    const value = new URL(
+      'https://emrldtp.com/api?campaign_id=108&u=https%3A%2F%2Fwww.example.com%2F',
+    )
+
+    expect(unwrapTravelpayouts(value)).toBeUndefined()
+  })
 })

@@ -793,6 +793,12 @@ describe('stripTrackingParams', () => {
     expect(stripTrackingParams(value, [...defaultTrackingParams, ...campaignParams])).toBe(expected)
   })
 
+  it('should keep campaign_id when campaignParams is added, which picks an ad or a donation page', () => {
+    const value = 'https://net2503.go2cloud.org/aff_ad?campaign_id=701&aff_id=1019&format=iframe'
+
+    expect(stripTrackingParams(value, [...defaultTrackingParams, ...campaignParams])).toBe(value)
+  })
+
   it('should keep cid, which carries functional IDs', () => {
     const value = 'https://www.google.com/maps?cid=1234567890'
 
@@ -3661,6 +3667,15 @@ describe('host-scoped click attribution', () => {
       'https://www.xiaohongshu.com/discovery/item/68ac166a000000001d012571?source=webshare&xhsshare=pc_web&xsec_token=CBxtz16cD7hBeyge2T9Q3r5OWhHWYeqpxRhRb2uIoNKxk=&xsec_source=pc_share'
     const expected =
       'https://www.xiaohongshu.com/discovery/item/68ac166a000000001d012571?xsec_token=CBxtz16cD7hBeyge2T9Q3r5OWhHWYeqpxRhRb2uIoNKxk='
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep only the search term on a Xiaohongshu search page', () => {
+    const value =
+      'https://www.xiaohongshu.com/search_result?keyword=%E6%8A%BD%E8%B1%A1%E6%96%87%E6%A1%88&source=web_explore_feed'
+    const expected =
+      'https://www.xiaohongshu.com/search_result?keyword=%E6%8A%BD%E8%B1%A1%E6%96%87%E6%A1%88'
 
     expect(purifyUrl(value)).toBe(expected)
   })

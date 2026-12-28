@@ -9,6 +9,7 @@ import { visitorIdParams } from './tracking/visitorId.js'
 import type { TrackingParam, TrackingPath, UrlUnwrapper } from './types.js'
 import { unwrap2performant } from './unwrappers/2performant.js'
 import { unwrap4pda } from './unwrappers/4pda.js'
+import { unwrap5chJump } from './unwrappers/5chJump.js'
 import { unwrap12ft } from './unwrappers/12ft.js'
 import { unwrapA8Net } from './unwrappers/a8Net.js'
 import { unwrapAboutCom } from './unwrappers/aboutCom.js'
@@ -60,6 +61,7 @@ import { unwrapBacLacWebArchive } from './unwrappers/bacLacWebArchive.js'
 import { unwrapBale } from './unwrappers/bale.js'
 import { unwrapBananatag } from './unwrappers/bananatag.js'
 import { unwrapBarracudaLinkProtect } from './unwrappers/barracudaLinkProtect.js'
+import { unwrapBeforeItsNews } from './unwrappers/beforeItsNews.js'
 import { unwrapBig5Gate } from './unwrappers/big5Gate.js'
 import { unwrapBing } from './unwrappers/bing.js'
 import { unwrapBingAds } from './unwrappers/bingAds.js'
@@ -192,6 +194,7 @@ import { unwrapGmailImage } from './unwrappers/gmailImage.js'
 import { unwrapGodcaster } from './unwrappers/godcaster.js'
 import { unwrapGoogle } from './unwrappers/google.js'
 import { unwrapGoogleAds } from './unwrappers/googleAds.js'
+import { unwrapGoogleAffiliateNetwork } from './unwrappers/googleAffiliateNetwork.js'
 import { unwrapGoogleAmpViewer } from './unwrappers/googleAmpViewer.js'
 import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
@@ -203,6 +206,7 @@ import { unwrapGooglePodcasts } from './unwrappers/googlePodcasts.js'
 import { unwrapGoogleReader } from './unwrappers/googleReader.js'
 import { unwrapGoogleScholar } from './unwrappers/googleScholar.js'
 import { unwrapGoogleTranslate } from './unwrappers/googleTranslate.js'
+import { unwrapGoogleTranslateFrame } from './unwrappers/googleTranslateFrame.js'
 import { unwrapGoogleWebLight } from './unwrappers/googleWebLight.js'
 import { unwrapGovdelivery } from './unwrappers/govdelivery.js'
 import { unwrapGroupMail } from './unwrappers/groupMail.js'
@@ -246,6 +250,7 @@ import { unwrapJianshuGo } from './unwrappers/jianshuGo.js'
 import { unwrapJive } from './unwrappers/jive.js'
 import { unwrapJuejin } from './unwrappers/juejin.js'
 import { unwrapJustwatch } from './unwrappers/justwatch.js'
+import { unwrapKlix } from './unwrappers/klix.js'
 import { unwrapKlook } from './unwrappers/klook.js'
 import { unwrapLazada } from './unwrappers/lazada.js'
 import { unwrapLd246 } from './unwrappers/ld246.js'
@@ -310,6 +315,7 @@ import { unwrapNicoMs } from './unwrappers/nicoMs.js'
 import { unwrapNimble } from './unwrappers/nimble.js'
 import { unwrapNlaWebarchive } from './unwrappers/nlaWebarchive.js'
 import { unwrapNodeseek } from './unwrappers/nodeseek.js'
+import { unwrapNytimesAds } from './unwrappers/nytimesAds.js'
 import { unwrapOkRu } from './unwrappers/okRu.js'
 import { unwrapOkShare } from './unwrappers/okShare.js'
 import { unwrapOp3 } from './unwrappers/op3.js'
@@ -400,6 +406,7 @@ import { unwrapSquarespaceEmail } from './unwrappers/squarespaceEmail.js'
 import { unwrapSspai } from './unwrappers/sspai.js'
 import { unwrapStay22 } from './unwrappers/stay22.js'
 import { unwrapSteamLinkfilter } from './unwrappers/steamLinkfilter.js'
+import { unwrapStitcher } from './unwrappers/stitcher.js'
 import { unwrapStorify } from './unwrappers/storify.js'
 import { unwrapStreak } from './unwrappers/streak.js'
 import { unwrapStreamsend } from './unwrappers/streamsend.js'
@@ -414,6 +421,7 @@ import { unwrapSurugaya } from './unwrappers/surugaya.js'
 import { unwrapSwap } from './unwrappers/swap.js'
 import { unwrapSymantecClicktime } from './unwrappers/symantecClicktime.js'
 import { unwrapSymplicity } from './unwrappers/symplicity.js'
+import { unwrapTapatalk } from './unwrappers/tapatalk.js'
 import { unwrapTargetCircle } from './unwrappers/targetCircle.js'
 import { unwrapTeacup } from './unwrappers/teacup.js'
 import { unwrapTechnoratiFaves } from './unwrappers/technoratiFaves.js'
@@ -578,11 +586,13 @@ export const searchClickUnwrappers: Array<UrlUnwrapper> = [
 // Link shims and leaving pages: unwrapping removes at most a platform's click count.
 export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrap4pda,
+  unwrap5chJump,
   unwrapAliyun,
   unwrapAmpCache,
   unwrapArxiv,
   unwrapBabyblog,
   unwrapBale,
+  unwrapBeforeItsNews,
   unwrapBridgyFed,
   unwrapBsky,
   unwrapBytedance,
@@ -615,6 +625,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapJianshuGo,
   unwrapJive,
   unwrapJuejin,
+  unwrapKlix,
   unwrapLd246,
   unwrapLinkedin,
   unwrapLivejournal,
@@ -647,6 +658,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapSspai,
   unwrapSteamLinkfilter,
   unwrapStumbleupon,
+  unwrapTapatalk,
   unwrapThreads,
   unwrapTiktok,
   unwrapTumblr,
@@ -678,6 +690,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapFeedsportal,
   unwrapFirebaseDynamicLinks,
   unwrapFlattrSubmit,
+  unwrapGoogleAffiliateNetwork,
   unwrapGoogleBookmarks,
   unwrapGoogleBuzz,
   unwrapGoogleCache,
@@ -687,9 +700,11 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapGoogleWebLight,
   unwrapLivedoorReader,
   unwrapMyAolFeeds,
+  unwrapNytimesAds,
   unwrapOrkut,
   unwrapPageflakes,
   unwrapPocketSave,
+  unwrapStitcher,
   unwrapStorify,
   unwrapTeacup,
   unwrapVisibli,
@@ -993,6 +1008,7 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapBig5Gate,
   unwrapExciteTranslate,
   unwrapGoogleTranslate,
+  unwrapGoogleTranslateFrame,
   unwrapHanweb,
   unwrapLocWebArchive,
   unwrapMegalodon,
