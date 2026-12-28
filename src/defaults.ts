@@ -487,6 +487,7 @@ import { unwrapXiaoyuzhou } from './unwrappers/xiaoyuzhou.js'
 import { unwrapXimalaya } from './unwrappers/ximalaya.js'
 import { unwrapXingShare } from './unwrappers/xingShare.js'
 import { unwrapYahooBookmarks } from './unwrappers/yahooBookmarks.js'
+import { unwrapYahooClickRedirect } from './unwrappers/yahooClickRedirect.js'
 import { unwrapYahooImage } from './unwrappers/yahooImage.js'
 import { unwrapYahooJapan } from './unwrappers/yahooJapan.js'
 import { unwrapYahooJapanAmpViewer } from './unwrappers/yahooJapanAmpViewer.js'
@@ -664,6 +665,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapWikidot,
   unwrapWpPoczta,
   unwrapXengentr,
+  unwrapYahooClickRedirect,
   unwrapYahooJapanAmpViewer,
   unwrapYandexMail,
   unwrapYelp,

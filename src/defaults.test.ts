@@ -173,6 +173,7 @@ describe('defaultUnwrappers', () => {
       'unwrapWikidot',
       'unwrapWpPoczta',
       'unwrapXengentr',
+      'unwrapYahooClickRedirect',
       'unwrapYahooJapan',
       'unwrapYahooJapanAmpViewer',
       'unwrapYahooSearch',
