@@ -139,6 +139,30 @@ describe('unwrapYandexTurbo', () => {
     expect(unwrapYandexTurbo(value)).toBe(expected)
   })
 
+  it('should extract the target of a turbopages.org page with /turbo/s/ before the host', () => {
+    const value = new URL(
+      'https://example-com.turbopages.org/turbo/s/example.com/article/053551fc?parent-reqid=1652314211633181',
+    )
+    const expected = 'https://example.com/article/053551fc'
+
+    expect(unwrapYandexTurbo(value)).toBe(expected)
+  })
+
+  it('should extract the home page of a turbopages.org page with /turbo/s/ before the host', () => {
+    const value = new URL('https://example-com.turbopages.org/turbo/s/example.com/')
+    const expected = 'https://example.com/'
+
+    expect(unwrapYandexTurbo(value)).toBe(expected)
+  })
+
+  it('should return undefined for /turbo/s/ under another path on turbopages.org', () => {
+    const value = new URL(
+      'https://example-com.turbopages.org/news/turbo/s/example.com/1106993.html',
+    )
+
+    expect(unwrapYandexTurbo(value)).toBeUndefined()
+  })
+
   it('should return undefined for /s/ before the host on Yandex without /turbo', () => {
     const value = new URL('https://yandex.ru/news/s/example.com/1106993.html')
 
