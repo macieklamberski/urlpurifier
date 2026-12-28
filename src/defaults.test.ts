@@ -100,6 +100,7 @@ describe('defaultUnwrappers', () => {
       'unwrapAsk',
       'unwrapBabyblog',
       'unwrapBale',
+      'unwrapBbcGo',
       'unwrapBeforeItsNews',
       'unwrapBing',
       'unwrapBridgyFed',
