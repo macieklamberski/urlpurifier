@@ -18,18 +18,20 @@ const hosts = [
 
 const replayHosts = ['web.archive.org', 'replay.web.archive.org', 'replay.waybackmachine.org']
 
-// A 14-digit timestamp, then the wildcard or a replay modifier, such as `id_` for the original
-// bytes or `im_`, `js_` and `cs_` for an archived image, script or stylesheet.
-const snapshot = String.raw`\d{14}(?:\*|(?:id|if|mp|fw|oe|im|js|cs)_)?`
-// What Wayback takes in place of a snapshot: `*` for the calendar, or a date cut short, such as a
-// year, for the snapshot closest to it, with `*` for the calendar of that time.
-const looseDate = String.raw`(?:\*|\d{1,13}\*?)`
+// What follows a timestamp: the wildcard for its calendar, or a replay modifier, such as `id_` for
+// the original bytes or `im_`, `js_` and `cs_` for an archived image, script or stylesheet.
+const suffix = String.raw`(?:\*|(?:id|if|mp|fw|oe|im|js|cs)_)?`
+const snapshot = String.raw`\d{14}${suffix}`
+// Behind `/web/`, Wayback also takes `*` alone for the calendar, and a date cut short, such as a
+// year, for the snapshot closest to it.
+const date = String.raw`(?:\*|\d{1,14}${suffix})`
 // An Archive-It collection id, an organization id or `all`.
 const collection = String.raw`(?:\d+|org-\d+|all)`
 
 // With no timestamp, the target follows `/web/` directly and Wayback serves its latest snapshot.
-const pathRegex = new RegExp(`^/web/(?:(?:${looseDate}|${snapshot})/)?(?<target>.+)$`, 'i')
-const replayPathRegex = new RegExp(`^/(?:\\*|${snapshot})/(?<target>.+)$`, 'i')
+const pathRegex = new RegExp(`^/web/(?:${date}/)?(?<target>.+)$`, 'i')
+// Without `/web/`, Wayback answers 404 to a year alone, such as `/2012/<target>`.
+const replayPathRegex = new RegExp(`^/(?:\\d{0,13}\\*|${snapshot})/(?<target>.+)$`, 'i')
 // Wayback reads a target with no date only behind a scheme with both its slashes.
 const rootPathRegex = new RegExp(`^/(?<target>${encodedSchemePattern}(?:/|%(?:25)?2f){2}.+)$`, 'i')
 const archiveItPathRegex = new RegExp(`^/${collection}/${snapshot}/(?<target>.+)$`, 'i')
@@ -47,8 +49,8 @@ const schemelessRegex = /^(?![^/]*\.(?:jsp|php|jpg)(?:\/|$))[^/]*\./i
 // from wayback, web-beta, web-wp, web-old and classic-web.archive.org, from archive.org itself and
 // from the old www and webcf.waybackmachine.org domain, the latest snapshot
 // (web.archive.org/web/<target> or web.archive.org/<target>), the snapshot closest to a partial
-// date (web.archive.org/web/<date>/<target>), the capture calendar
-// (web.archive.org/web/[<date>]*/<target> or web.archive.org/*/<target>), the replay path
+// date (web.archive.org/web/<date>[<modifier>]/<target>), the capture calendar
+// (web.archive.org/[web/][<date>]*/<target>), the replay path
 // (replay.web.archive.org/<timestamp>/<target>, also on web.archive.org and
 // replay.waybackmachine.org), the Save Page Now link (web.archive.org/save/[_embed/]<target>),
 // which redirects to a new snapshot, Archive-It collections

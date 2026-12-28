@@ -18,7 +18,7 @@ const hostUrls = [
   'https://web.archive.org/20240101120000/https://example.com/page',
 ]
 
-const looseDateUrls = [
+const dateUrls = [
   'https://web.archive.org/web/*/https://example.com/page',
   'https://web.archive.org/web/1/https://example.com/page',
   'https://web.archive.org/web/2024/https://example.com/page',
@@ -26,6 +26,17 @@ const looseDateUrls = [
   'https://web.archive.org/web/2024*/https://example.com/page',
   'https://web.archive.org/web/2024010112000/https://example.com/page',
   'https://web.archive.org/*/https://example.com/page',
+  'https://web.archive.org/2012*/https://example.com/page',
+  'https://web.archive.org/web/1if_/https://example.com/page',
+  'https://web.archive.org/web/2012id_/https://example.com/page',
+  'https://web.archive.org/web/20240101id_/https%3A%2F%2Fexample.com%2Fpage',
+]
+
+const wrappedUrls = [
+  'https://web.archive.org/2012*/',
+  'https://web.archive.org/2012/https://example.com/page', // Wayback answers 404
+  'https://web.archive.org/web/20240101id_/',
+  'https://web.archive.org/web/20240101xx_/https://example.com/page',
 ]
 
 const rootUrls = [
@@ -40,6 +51,7 @@ const prefixListUrls = [
   'https://web.archive.org/web/*/example.com/files*',
   'https://web.archive.org/web/*/https://example.com/files?id=*',
   'https://web.archive.org/*/https://example.com/files/*',
+  'https://web.archive.org/2012*/https://example.com/files/*',
   'https://web.archive.org/web/*/example.com/files/*?utm_source=example.com',
 ]
 
@@ -55,6 +67,7 @@ const prefixedUrls = [
   'https://replay.web.archive.org/x/20240101120000/https://example.com/page',
   'https://wayback.archive-it.org/x/23504/20240101120000/https://example.com/page',
   'https://web.archive.org/x/https://example.com/page',
+  'https://web.archive.org/x/2012*/https://example.com/page',
 ]
 
 describe('unwrapWebArchive', () => {
@@ -215,7 +228,7 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(value)).toBe(expected)
   })
 
-  it.each(looseDateUrls)('should extract the target from %s', (value) => {
+  it.each(dateUrls)('should extract the target from %s', (value) => {
     const expected = 'https://example.com/page'
 
     expect(unwrapWebArchive(new URL(value))).toBe(expected)
@@ -272,9 +285,14 @@ describe('unwrapWebArchive', () => {
     expect(unwrapWebArchive(value)).toBeUndefined()
   })
 
-  it('should keep the wrapper for a partial timestamp with a modifier', () => {
-    const value = 'https://web.archive.org/web/20240101id_/https://example.com/page'
+  it('should add the http scheme to a target behind a partial date with a modifier', () => {
+    const value = new URL('https://web.archive.org/web/2012id_/www.example.com/news/')
+    const expected = 'http://www.example.com/news/'
 
+    expect(unwrapWebArchive(value)).toBe(expected)
+  })
+
+  it.each(wrappedUrls)('should keep the wrapper for %s', (value) => {
     expect(purifyUrl(value, { unwrappers: [unwrapWebArchive] })).toBe(value)
   })
 
