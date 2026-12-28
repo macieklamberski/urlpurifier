@@ -1,15 +1,11 @@
 import { startsWithAnyOf } from 'trousse'
-import {
-  encodedSchemePattern,
-  thumborOptionsPattern,
-  thumborSignaturePattern,
-  thumborSourcePattern,
-} from '../constants.js'
+import { encodedSchemePattern } from '../constants.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { isHttpTarget, readPathTarget } from '../utils/targets.js'
+import { thumborOptionsRegex, thumborSignatureRegex, thumborSourceRegex } from './thumbor.js'
 
 const sourcePrefixRegex = new RegExp(
-  `^/(?:new-)?resizer/(?:v2/+(?=${encodedSchemePattern})|(?:v2/+)?${thumborSignaturePattern}/${thumborOptionsPattern}(?=${thumborSourcePattern}))`,
+  `^/(?:new-)?resizer/(?:v2/+(?=${encodedSchemePattern})|(?:v2/+)?${thumborSignatureRegex.source}/${thumborOptionsRegex.source}(?=${thumborSourceRegex.source}))`,
   'i',
 )
 // Tribune Publishing's older image host, which answers 502.
