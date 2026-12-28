@@ -105,6 +105,7 @@ describe('defaultUnwrappers', () => {
       'unwrapBytedance',
       'unwrapCalendly',
       'unwrapCanva',
+      'unwrapChimpfeedr',
       'unwrapChitika',
       'unwrapCsdn',
       'unwrapDatalifeEngine',
@@ -242,6 +243,7 @@ describe('unwrapper categories', () => {
 const fragmentOwners: Array<unknown> = [
   ...urlpurifier.imageProxyUnwrappers,
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
+  urlpurifier.unwrapChimpfeedr, // An image
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
   urlpurifier.unwrapWikiwix, // #federation=

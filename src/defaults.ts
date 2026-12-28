@@ -63,6 +63,7 @@ import { unwrapBarracudaLinkProtect } from './unwrappers/barracudaLinkProtect.js
 import { unwrapBig5Gate } from './unwrappers/big5Gate.js'
 import { unwrapBing } from './unwrappers/bing.js'
 import { unwrapBingAds } from './unwrappers/bingAds.js'
+import { unwrapBingImage } from './unwrappers/bingImage.js'
 import { unwrapBitrix } from './unwrappers/bitrix.js'
 import { unwrapBitrixBanner } from './unwrappers/bitrixBanner.js'
 import { unwrapBizrate } from './unwrappers/bizrate.js'
@@ -90,6 +91,7 @@ import { unwrapCastPlus } from './unwrappers/castPlus.js'
 import { unwrapCcbill } from './unwrappers/ccbill.js'
 import { unwrapChartable } from './unwrappers/chartable.js'
 import { unwrapCheckPointHarmony } from './unwrappers/checkPointHarmony.js'
+import { unwrapChimpfeedr } from './unwrappers/chimpfeedr.js'
 import { unwrapChitika } from './unwrappers/chitika.js'
 import { unwrapCiscoSecureWeb } from './unwrappers/ciscoSecureWeb.js'
 import { unwrapCjNetwork } from './unwrappers/cjNetwork.js'
@@ -104,6 +106,7 @@ import { unwrapCohst } from './unwrappers/cohst.js'
 import { unwrapCommissionFactory } from './unwrappers/commissionFactory.js'
 import { unwrapCommunicationads } from './unwrappers/communicationads.js'
 import { unwrapConstantContact } from './unwrappers/constantContact.js'
+import { unwrapConstantContactImage } from './unwrappers/constantContactImage.js'
 import { unwrapContactMonkey } from './unwrappers/contactMonkey.js'
 import { unwrapConvertiser } from './unwrappers/convertiser.js'
 import { unwrapCsdn } from './unwrappers/csdn.js'
@@ -111,6 +114,7 @@ import { unwrapCse360 } from './unwrappers/cse360.js'
 import { unwrapCuelinks } from './unwrappers/cuelinks.js'
 import { unwrapDasBlog } from './unwrappers/dasBlog.js'
 import { unwrapDatalifeEngine } from './unwrappers/datalifeEngine.js'
+import { unwrapDaumImage } from './unwrappers/daumImage.js'
 import { unwrapDelicious } from './unwrappers/delicious.js'
 import { unwrapDeployer } from './unwrappers/deployer.js'
 import { unwrapDerefMail } from './unwrappers/derefMail.js'
@@ -154,6 +158,7 @@ import { unwrapEvernoteClip } from './unwrappers/evernoteClip.js'
 import { unwrapExciteTranslate } from './unwrappers/exciteTranslate.js'
 import { unwrapExpediaAffiliate } from './unwrappers/expediaAffiliate.js'
 import { unwrapFacebook } from './unwrappers/facebook.js'
+import { unwrapFacebookImage } from './unwrappers/facebookImage.js'
 import { unwrapFacebookShare } from './unwrappers/facebookShare.js'
 import { unwrapFanbridge } from './unwrappers/fanbridge.js'
 import { unwrapFederatedMedia } from './unwrappers/federatedMedia.js'
@@ -248,6 +253,7 @@ import { unwrapJustwatch } from './unwrappers/justwatch.js'
 import { unwrapKlook } from './unwrappers/klook.js'
 import { unwrapLazada } from './unwrappers/lazada.js'
 import { unwrapLd246 } from './unwrappers/ld246.js'
+import { unwrapLemmyImageProxy } from './unwrappers/lemmyImageProxy.js'
 import { unwrapLetscast } from './unwrappers/letscast.js'
 import { unwrapLeverAnalytics } from './unwrappers/leverAnalytics.js'
 import { unwrapLineShare } from './unwrappers/lineShare.js'
@@ -358,9 +364,11 @@ import { unwrapQqSupport } from './unwrappers/qqSupport.js'
 import { unwrapQualityClick } from './unwrappers/qualityClick.js'
 import { unwrapQzoneShare } from './unwrappers/qzoneShare.js'
 import { unwrapRakutenAffiliate } from './unwrappers/rakutenAffiliate.js'
+import { unwrapRakutenBanner } from './unwrappers/rakutenBanner.js'
 import { unwrapRamblerMail } from './unwrappers/ramblerMail.js'
 import { unwrapRebelmouse } from './unwrappers/rebelmouse.js'
 import { unwrapRecruitics } from './unwrappers/recruitics.js'
+import { unwrapRedditMedia } from './unwrappers/redditMedia.js'
 import { unwrapRedditOut } from './unwrappers/redditOut.js'
 import { unwrapRedditSubmit } from './unwrappers/redditSubmit.js'
 import { unwrapRediffmail } from './unwrappers/rediffmail.js'
@@ -422,7 +430,9 @@ import { unwrapTheRegister } from './unwrappers/theRegister.js'
 import { unwrapThreads } from './unwrappers/threads.js'
 import { unwrapThreadsIntent } from './unwrappers/threadsIntent.js'
 import { unwrapTiktok } from './unwrappers/tiktok.js'
+import { unwrapTimeIncImage } from './unwrappers/timeIncImage.js'
 import { unwrapTitanhqLinklock } from './unwrappers/titanhqLinklock.js'
+import { unwrapTmgrupImage } from './unwrappers/tmgrupImage.js'
 import { unwrapTopsec } from './unwrappers/topsec.js'
 import { unwrapToucharcade } from './unwrappers/toucharcade.js'
 import { unwrapTracdelight } from './unwrappers/tracdelight.js'
@@ -463,6 +473,7 @@ import { unwrapVoxnest } from './unwrappers/voxnest.js'
 import { unwrapVpixl } from './unwrappers/vpixl.js'
 import { unwrapVuture } from './unwrappers/vuture.js'
 import { unwrapW3cFeedValidator } from './unwrappers/w3cFeedValidator.js'
+import { unwrapWashingtonPostImage } from './unwrappers/washingtonPostImage.js'
 import { unwrapWebArchive } from './unwrappers/webArchive.js'
 import { unwrapWebcitation } from './unwrappers/webcitation.js'
 import { unwrapWebgains } from './unwrappers/webgains.js'
@@ -672,6 +683,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
 export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapAboutCom,
   unwrapAnonymTo,
+  unwrapChimpfeedr,
   unwrapChitika,
   unwrapEbuzzing,
   unwrapFeedsportal,
@@ -1019,23 +1031,33 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
 export const imageProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapAmpCacheImage,
   unwrapAolImage,
+  unwrapBingImage,
   unwrapBloggerImageProxy,
   unwrapBrightspot,
   unwrapCloudflareImages,
   unwrapCloudinaryFetch,
+  unwrapConstantContactImage,
+  unwrapDaumImage,
   unwrapDevToImage,
   unwrapDisqusImage,
   unwrapDuckduckgoImage,
   unwrapEmbedlyImage,
+  unwrapFacebookImage,
   unwrapGmailImage,
   unwrapHatenaImage,
   unwrapImagekit,
   unwrapImgix,
   unwrapInvisionImageProxy,
   unwrapJetpack,
+  unwrapLemmyImageProxy,
   unwrapLinkAImage,
   unwrapNextImage,
   unwrapPodigee,
+  unwrapRakutenBanner,
+  unwrapRedditMedia,
+  unwrapTimeIncImage,
+  unwrapTmgrupImage,
+  unwrapWashingtonPostImage,
   unwrapWeserv,
   unwrapYahooImage,
   unwrapYahooMailImage,
