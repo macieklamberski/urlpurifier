@@ -95,4 +95,31 @@ describe('unwrapYahooClickRedirect', () => {
 
     expect(unwrapYahooClickRedirect(value)).toBeUndefined()
   })
+
+  it('should extract target on an unlisted country redirect host', () => {
+    const value = new URL('http://de.rd.yahoo.com/SIG=11j7e02qi/*http%3A//www.example.com/news')
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapYahooClickRedirect(value)).toBe(expected)
+  })
+
+  it('should extract target on an unlisted search host', () => {
+    const value = new URL('http://de.search.yahoo.com/SIG=11j7e02qi/*http%3A//www.example.com/news')
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapYahooClickRedirect(value)).toBe(expected)
+  })
+
+  it('should extract target on the redirect host of search', () => {
+    const value = new URL('http://r.search.yahoo.com/SIG=11j7e02qi/*http%3A//www.example.com/news')
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapYahooClickRedirect(value)).toBe(expected)
+  })
+
+  it('should return undefined on a portal host', () => {
+    const value = new URL('http://it.yahoo.com/SIG=11j7e02qi/*http%3A//www.example.com/news')
+
+    expect(unwrapYahooClickRedirect(value)).toBeUndefined()
+  })
 })

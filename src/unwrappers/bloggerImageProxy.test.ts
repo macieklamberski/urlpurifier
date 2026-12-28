@@ -134,4 +134,13 @@ describe('unwrapBloggerImageProxy', () => {
 
     expect(unwrapBloggerImageProxy(value)).toBe(expected)
   })
+
+  it('should extract the source on another named gadget host', () => {
+    const value = new URL(
+      'https://images-docs-opensocial.googleusercontent.com/gadgets/proxy?container=docs&url=http%3A%2F%2Fcdn.example.com%2Fphoto.jpg',
+    )
+    const expected = 'http://cdn.example.com/photo.jpg'
+
+    expect(unwrapBloggerImageProxy(value)).toBe(expected)
+  })
 })

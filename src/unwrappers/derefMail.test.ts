@@ -316,4 +316,22 @@ describe('unwrapDerefMail', () => {
   it('should register its hosts so the host index skips it on other hosts', () => {
     expect(unwrapperHosts.has(unwrapDerefMail)).toBe(true)
   })
+
+  it('should extract target on a client host of another data center', () => {
+    const value = new URL(
+      'https://3c-bs.web.de/mail/client/dereferrer?redirectUrl=https%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'https://www.example.com/news'
+
+    expect(unwrapDerefMail(value)).toBe(expected)
+  })
+
+  it('should extract target on a mobile mailer host', () => {
+    const value = new URL(
+      'https://mobilemailer-bap.gmx.net/12XJ9x8ZdSA/deref/?redirectUrl=https%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'https://www.example.com/news'
+
+    expect(unwrapDerefMail(value)).toBe(expected)
+  })
 })
