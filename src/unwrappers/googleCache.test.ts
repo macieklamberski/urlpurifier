@@ -48,6 +48,14 @@ describe('unwrapGoogleCache', () => {
     expect(unwrapGoogleCache(value)).toBe(expected)
   })
 
+  it('should keep an escaped space in the target', () => {
+    const value =
+      'http://webcache.googleusercontent.com/search?q=cache:w05FlpXEw-4J:www.example.com/files/%2524FILE/SRO%20CONTRACT.doc+&cd=3&hl=en&ct=clnk'
+    const expected = 'http://www.example.com/files/%24FILE/SRO%20CONTRACT.doc'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
   it('should extract an encoded target', () => {
     const value = new URL(
       'https://webcache.googleusercontent.com:443/search?q=cache%3Ahttps%3A%2F%2Fwww.example.com%2F20240403223541&oq=cache%3Ahttps%3A%2F%2Fwww.example.com%2F20240403223541',
