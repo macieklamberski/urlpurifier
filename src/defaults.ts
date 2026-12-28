@@ -204,6 +204,7 @@ import { unwrapGooglePodcasts } from './unwrappers/googlePodcasts.js'
 import { unwrapGoogleReader } from './unwrappers/googleReader.js'
 import { unwrapGoogleScholar } from './unwrappers/googleScholar.js'
 import { unwrapGoogleTranslate } from './unwrappers/googleTranslate.js'
+import { unwrapGoogleTranslateFrame } from './unwrappers/googleTranslateFrame.js'
 import { unwrapGoogleWebLight } from './unwrappers/googleWebLight.js'
 import { unwrapGovdelivery } from './unwrappers/govdelivery.js'
 import { unwrapGroupMail } from './unwrappers/groupMail.js'
@@ -996,6 +997,7 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapBig5Gate,
   unwrapExciteTranslate,
   unwrapGoogleTranslate,
+  unwrapGoogleTranslateFrame,
   unwrapHanweb,
   unwrapLocWebArchive,
   unwrapMegalodon,
