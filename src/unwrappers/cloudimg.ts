@@ -15,14 +15,14 @@ export const unwrapCloudimg = createUnwrapper({
   subdomains: 'cloudimg.io',
   ignoreLinkFragment: true,
   unwrap: (url, options) => {
+    if (!queryOptionsPrefixRegex.test(url.pathname)) {
+      return readPathTarget(url, pathOptionsPrefixRegex, options)
+    }
+
     if (hasQueryParam(url, 'wat')) {
       return
     }
 
-    if (queryOptionsPrefixRegex.test(url.pathname)) {
-      return readPathTarget(url, queryOptionsPrefixRegex, { ...options, suffix: '' })
-    }
-
-    return readPathTarget(url, pathOptionsPrefixRegex, options)
+    return readPathTarget(url, queryOptionsPrefixRegex, { ...options, suffix: '' })
   },
 })
