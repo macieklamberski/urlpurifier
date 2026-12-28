@@ -174,6 +174,7 @@ describe('defaultUnwrappers', () => {
       'unwrapGoogleScholar',
       'unwrapGoogleTranscoder',
       'unwrapGoogleWebLight',
+      'unwrapGophoto',
       'unwrapHackerone',
       'unwrapHashnode',
       'unwrapHearthis',
@@ -311,6 +312,7 @@ const fragmentOwners: Array<unknown> = [
   urlpurifier.unwrapForbesWelcome, // A stamp of the visit, #586e38b4567f
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
+  urlpurifier.unwrapGophoto,
   urlpurifier.unwrapNaverMatomeImage,
   urlpurifier.unwrapTaringaImage,
   urlpurifier.unwrapWikiwix, // #federation=
