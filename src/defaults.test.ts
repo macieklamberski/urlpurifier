@@ -32,6 +32,7 @@ const categories = [
   urlpurifier.clickCounterUnwrappers,
   urlpurifier.downloadMeasurementUnwrappers,
   urlpurifier.archiveProxyUnwrappers,
+  urlpurifier.documentViewerUnwrappers,
   urlpurifier.imageProxyUnwrappers,
   urlpurifier.embedProxyUnwrappers,
   urlpurifier.embedApiUnwrappers,
@@ -110,6 +111,7 @@ describe('defaultUnwrappers', () => {
       'unwrapArxiv',
       'unwrapAsk',
       'unwrapBabyblog',
+      'unwrapBaiduImage',
       'unwrapBale',
       'unwrapBbcGo',
       'unwrapBeforeItsNews',
@@ -173,6 +175,7 @@ describe('defaultUnwrappers', () => {
       'unwrapGoogleScholar',
       'unwrapGoogleTranscoder',
       'unwrapGoogleWebLight',
+      'unwrapGophoto',
       'unwrapHackerone',
       'unwrapHashnode',
       'unwrapHearthis',
@@ -199,12 +202,14 @@ describe('defaultUnwrappers', () => {
       'unwrapMailRu',
       'unwrapMedium',
       'unwrapMicrosoftDownloads',
+      'unwrapMicrosoftTranslator',
       'unwrapMintFeeder',
       'unwrapMixx',
       'unwrapMoapi',
       'unwrapMozillaOutgoing',
       'unwrapMyAolFeeds',
       'unwrapMyspaceShare',
+      'unwrapNaverMatomeImage',
       'unwrapNaverOutgoing',
       'unwrapNetcentrum',
       'unwrapNewsvine',
@@ -274,6 +279,7 @@ describe('defaultUnwrappers', () => {
       'unwrapYahooJapanAmpViewer',
       'unwrapYahooSearch',
       'unwrapYandexCache',
+      'unwrapYandexDocviewer',
       'unwrapYandexMail',
       'unwrapYelp',
       'unwrapYoutube',
@@ -303,12 +309,16 @@ describe('unwrapper categories', () => {
 
 // A link whose fragment the wrapper's own page reads, or an image, where a fragment means nothing.
 const fragmentOwners: Array<unknown> = [
+  ...urlpurifier.documentViewerUnwrappers, // The viewer's own page position
   ...urlpurifier.imageProxyUnwrappers,
   urlpurifier.unwrapAmpCache, // The /v/ viewer's init params
+  urlpurifier.unwrapBaiduImage,
   urlpurifier.unwrapChimpfeedr, // An image
   urlpurifier.unwrapForbesWelcome, // A stamp of the visit, #586e38b4567f
   urlpurifier.unwrapGoogleAmpViewer,
   urlpurifier.unwrapGoogle, // The /imgres page's own #imgrc=
+  urlpurifier.unwrapGophoto,
+  urlpurifier.unwrapNaverMatomeImage,
   urlpurifier.unwrapTaringaImage,
   urlpurifier.unwrapWikiwix, // #federation=
   urlpurifier.unwrapYahooJapanAmpViewer,

@@ -11,7 +11,7 @@ const clickPrefixRegex = new RegExp(
 // <school>-csm.symplicity.com/track/<32 hex>/<n>/realurl=<target>).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapSymplicity = createPathUnwrapper({
-  hosts: ['ct.symplicity.com', 'law-pacific-csm.symplicity.com', 'umd-csm.symplicity.com'],
+  subdomains: 'symplicity.com',
   targets: { encoded: true },
   prefix: clickPrefixRegex,
 })

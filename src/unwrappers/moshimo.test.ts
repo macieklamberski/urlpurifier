@@ -59,4 +59,13 @@ describe('unwrapMoshimo', () => {
 
     expect(unwrapMoshimo(value)).toBeUndefined()
   })
+
+  it('should extract target on the bare domain', () => {
+    const value = new URL(
+      'https://moshimo.com/af/c/click?a_id=1234567&p_id=170&url=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapMoshimo(value)).toBe(expected)
+  })
 })

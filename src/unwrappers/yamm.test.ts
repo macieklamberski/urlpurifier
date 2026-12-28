@@ -108,4 +108,13 @@ describe('unwrapYamm', () => {
   it('should register its hosts so the host index skips it on other hosts', () => {
     expect(unwrapperHosts.has(unwrapYamm)).toBe(true)
   })
+
+  it('should extract target on the older app host', () => {
+    const value = new URL(
+      'https://subtle-breaker-720.appspot.com/Redirect?link=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapYamm(value)).toBe(expected)
+  })
 })

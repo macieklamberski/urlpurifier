@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // (afiliadoscasadellibro.uinterbox.com/tracking/clk?act=<id>&pub=<id>&url=<target>).
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapUinterbox = createQueryUnwrapper({
-  hosts: 'afiliadoscasadellibro.uinterbox.com',
+  subdomains: 'uinterbox.com',
   path: '/tracking/clk',
   params: ['url'],
 })

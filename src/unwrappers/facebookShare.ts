@@ -1,6 +1,12 @@
 import { createQueryUnwrapper } from '../utils/factories.js'
 
-const hosts = ['facebook.com', 'm.facebook.com', 'pt-br.facebook.com', 'de.facebook.com']
+const hosts = [
+  'facebook.com',
+  'm.facebook.com',
+  'web.facebook.com',
+  'pt-br.facebook.com',
+  'de.facebook.com',
+]
 
 const sharerPathRegex = /^\/(?:sharer(?:\/sharer)?(?:\.php)?|share\.php)\/?$/i
 const hrefPrefixRegex = /^href=(?=https?:)/i
@@ -12,7 +18,7 @@ const stripHrefPrefix = (value: string): string => {
 
 // Facebook share (facebook.com/sharer/sharer.php?u=<target>, /sharer.php, /share.php, /sharer,
 // p[url]=, /dialog/share?href=, /dialog/feed and /dialog/send ?link=, never redirect_uri, on www.,
-// bare, m., pt-br. and de.facebook.com).
+// bare, m., web., pt-br. and de.facebook.com).
 // Opt-in: unwrapping returns the shared page, not the form that shares it.
 export const unwrapFacebookShare = createQueryUnwrapper({
   ignoreLinkFragment: true,

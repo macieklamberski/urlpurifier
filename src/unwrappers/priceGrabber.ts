@@ -4,7 +4,7 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // signs the click, not the target. Captures from 2016 show the click forwarding to the merchant.
 // Opt-in: unwrapping drops the publisher's commission.
 export const unwrapPriceGrabber = createQueryUnwrapper({
-  hosts: 'viglink.pgpartner.com',
+  subdomains: 'pgpartner.com',
   path: '/rd.php',
   params: ['url'],
 })

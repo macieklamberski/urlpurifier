@@ -75,4 +75,11 @@ describe('unwrapBeforeItsNews', () => {
 
     expect(unwrapBeforeItsNews(value)).toBeUndefined()
   })
+
+  it('should extract the target on img.beforeitsnews.com', () => {
+    const value = new URL('http://img.beforeitsnews.com/r2/?url=http://www.example.com/news')
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapBeforeItsNews(value)).toBe(expected)
+  })
 })

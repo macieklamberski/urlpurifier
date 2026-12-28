@@ -1,8 +1,9 @@
 import { createQueryUnwrapper } from '../utils/factories.js'
 
-// Rambler Mail link redirect (mail.rambler.ru/m/redirect?url=<target>&hash=<signature>).
+// Rambler Mail link redirect (mail.rambler.ru/m/redirect?url=<target>&hash=<signature>, also on
+// email.rambler.ru).
 export const unwrapRamblerMail = createQueryUnwrapper({
-  hosts: 'mail.rambler.ru',
+  hosts: ['mail.rambler.ru', 'email.rambler.ru'],
   path: '/m/redirect',
   params: ['url'],
 })

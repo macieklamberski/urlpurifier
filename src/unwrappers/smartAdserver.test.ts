@@ -21,6 +21,15 @@ describe('unwrapSmartAdserver', () => {
     expect(unwrapSmartAdserver(value)).toBe(expected)
   })
 
+  it('should extract target from go param on a tracking API host', () => {
+    const value = new URL(
+      'https://tracking-api-use1.smartadserver.com/click?imgid=1&insid=2&pgid=3&go=https%3A%2F%2Fexample.com%2Fpost',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapSmartAdserver(value)).toBe(expected)
+  })
+
   it('should return undefined when go param is missing', () => {
     const value = new URL('https://www5.smartadserver.com/click?imgid=23364246&insid=8515221')
 
@@ -51,17 +60,9 @@ describe('unwrapSmartAdserver', () => {
     expect(unwrapSmartAdserver(value)).toBeUndefined()
   })
 
-  it('should return undefined for a host that only starts with a numbered prefix', () => {
+  it('should return undefined for a host that only ends with the domain', () => {
     const value = new URL(
-      'https://www5x.smartadserver.com/click?go=https%3a%2f%2fwww.example.org%2f',
-    )
-
-    expect(unwrapSmartAdserver(value)).toBeUndefined()
-  })
-
-  it('should return undefined for a host that only ends with a numbered prefix', () => {
-    const value = new URL(
-      'https://xwww5.smartadserver.com/click?go=https%3a%2f%2fwww.example.org%2f',
+      'https://examplesmartadserver.com/click?go=https%3a%2f%2fwww.example.org%2f',
     )
 
     expect(unwrapSmartAdserver(value)).toBeUndefined()

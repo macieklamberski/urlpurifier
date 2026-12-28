@@ -20,6 +20,15 @@ describe('unwrapUinterbox', () => {
     expect(unwrapUinterbox(value)).toBe(expected)
   })
 
+  it('should extract the target on the host of another merchant', () => {
+    const value = new URL(
+      'https://wink.uinterbox.com/tracking/clk?act=1&pub=2&url=https%3A%2F%2Fexample.com%2Fpost',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapUinterbox(value)).toBe(expected)
+  })
+
   it('should return undefined when url param is missing', () => {
     const value = new URL(
       'https://afiliadoscasadellibro.uinterbox.com/tracking/clk?act=573&pub=1636',

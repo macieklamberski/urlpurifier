@@ -5,11 +5,11 @@ import { hasHttpScheme, readQueryTail } from '../utils/targets.js'
 const pathRegex = /^\/(?:v3\/)?r2\/?$/i
 const carrierRegex = /^\?url=/i
 
-// Before It's News leaving page (beforeitsnews.com/r2/?url=<target>, also under /v3/r2/). The page
-// forwards to everything after `url=`, so a raw target keeps its own `&` params, or
-// to that text decoded when it is base64.
+// Before It's News leaving page (beforeitsnews.com/r2/?url=<target>, also under /v3/r2/ and on
+// img.beforeitsnews.com). The page forwards to everything after `url=`, so a raw target keeps its
+// own `&` params, or to that text decoded when it is base64.
 export const unwrapBeforeItsNews = createUnwrapper({
-  hosts: 'beforeitsnews.com',
+  hosts: ['beforeitsnews.com', 'img.beforeitsnews.com'],
   unwrap: (url, options) => {
     if (!pathRegex.test(url.pathname)) {
       return

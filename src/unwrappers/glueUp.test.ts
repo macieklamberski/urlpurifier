@@ -11,6 +11,15 @@ describe('unwrapGlueUp', () => {
     expect(unwrapGlueUp(value)).toBe(expected)
   })
 
+  it('should extract target on the host of another organization', () => {
+    const value = new URL(
+      'https://watereurope.glueup.com/track/rd?type=1&lid=2&tracking_id=3&redirect_url=https%3A%2F%2Fexample.com%2Fpost&ts=4&ps=5',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapGlueUp(value)).toBe(expected)
+  })
+
   it('should return undefined when redirect_url param is missing', () => {
     const value = new URL(
       'https://satsa.glueup.com/track/rd?type=campaign&lid=1&tracking_id=2430:520142:6990f331-e381-47f8-8485-01be473fdb63',

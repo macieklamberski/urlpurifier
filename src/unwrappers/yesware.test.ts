@@ -115,4 +115,13 @@ describe('unwrapYesware', () => {
 
     expect(unwrapYesware(value)).toBeUndefined()
   })
+
+  it('should extract a target from ytl on app.yesware.com', () => {
+    const value = new URL(
+      'https://app.yesware.com/tl/cc4aab7ab5585b4f64d82ec15e4f4fe0f25b6e3d/a46491027919e3faf1bdee545ec1da8d/d3d018e9172577e0213cd571b7b2df8e?ytl=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapYesware(value)).toBe(expected)
+  })
 })

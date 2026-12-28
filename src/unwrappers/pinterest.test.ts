@@ -11,6 +11,15 @@ describe('unwrapPinterest', () => {
     expect(unwrapPinterest(value)).toBe(expected)
   })
 
+  it('should extract the target on a country host', () => {
+    const value = new URL(
+      'https://uk.pinterest.com/offsite/?token=1&url=https%3A%2F%2Fexample.com%2Fpost&pin=2',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapPinterest(value)).toBe(expected)
+  })
+
   it('should return undefined when the url param is missing', () => {
     const value = new URL('https://www.pinterest.com/offsite/?token=123-123')
 

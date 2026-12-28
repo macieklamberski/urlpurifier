@@ -45,4 +45,13 @@ describe('unwrapRamblerMail', () => {
 
     expect(unwrapRamblerMail(value)).toBeUndefined()
   })
+
+  it('should extract target on email.rambler.ru', () => {
+    const value = new URL(
+      'https://email.rambler.ru/m/redirect?url=http%3A%2F%2Fwww.example.com%2Fnews&hash=0a1b2c3d4e5f6071',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapRamblerMail(value)).toBe(expected)
+  })
 })

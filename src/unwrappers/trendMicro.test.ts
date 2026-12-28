@@ -29,6 +29,15 @@ describe('unwrapTrendMicro', () => {
     expect(unwrapTrendMicro(value)).toBe(expected)
   })
 
+  it('should extract target on the host of another product', () => {
+    const value = new URL(
+      'https://ddei3-0-ctp.trendmicro.com/wis/clicktime/v1/query?url=https%3A%2F%2Fexample.com%2Fpost&umid=1&auth=2',
+    )
+    const expected = 'https://example.com/post'
+
+    expect(unwrapTrendMicro(value)).toBe(expected)
+  })
+
   it('should keep the query of the target', () => {
     const value = new URL(
       'https://smex-ctp.trendmicro.com/wis/clicktime/v1/query?url=https%3a%2f%2fexample.com%2fstarthere.jsp%3fei%3d1652015%26tp%5fkey%3dabc&umid=582fc2ef-1111-2222-3333-444455556666&auth=f1e2',

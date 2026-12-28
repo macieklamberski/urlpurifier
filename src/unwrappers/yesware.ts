@@ -8,7 +8,7 @@ const trackPathRegex = new RegExp(
 )
 const linkPathRegex = new RegExp(String.raw`^/tl/[\da-f]{40}/${hexIdPattern}/${hexIdPattern}$`, 'i')
 
-const hosts = 't.yesware.com'
+const hosts = ['t.yesware.com', 'app.yesware.com']
 
 const extractLinkTarget = createQueryUnwrapper({
   hosts,
@@ -16,7 +16,7 @@ const extractLinkTarget = createQueryUnwrapper({
 })
 
 // Yesware email click tracker (t.yesware.com/tt/<ids>/<target>, with the target's scheme dropped,
-// also t.yesware.com/tl/<ids>?ytl=<target>).
+// also t.yesware.com/tl/<ids>?ytl=<target>, and both on app.yesware.com).
 // Opt-in: unwrapping removes the sender's click count.
 export const unwrapYesware = createUnwrapper({
   hosts,
