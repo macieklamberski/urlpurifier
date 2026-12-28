@@ -138,4 +138,13 @@ describe('unwrapFeedValidator', () => {
       expect(unwrapFeedValidator(value)).toBeUndefined()
     })
   })
+
+  it('should extract a feed on beta.feedvalidator.org', () => {
+    const value = new URL(
+      'http://beta.feedvalidator.org/check.cgi?url=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapFeedValidator(value)).toBe(expected)
+  })
 })

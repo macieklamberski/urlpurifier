@@ -201,4 +201,13 @@ describe('unwrapFacebookShare', () => {
 
     expect(unwrapFacebookShare(value)).toBeUndefined()
   })
+
+  it('should extract the target from sharer.php on web.facebook.com', () => {
+    const value = new URL(
+      'https://web.facebook.com/sharer/sharer.php?u=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapFacebookShare(value)).toBe(expected)
+  })
 })

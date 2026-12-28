@@ -229,4 +229,22 @@ describe('unwrapAdjust', () => {
   it('should register its hosts so the host index skips it on other hosts', () => {
     expect(unwrapperHosts.has(unwrapAdjust)).toBe(true)
   })
+
+  it('should extract target on the EU host', () => {
+    const value = new URL(
+      'https://app.eu.adjust.com/abc123?redirect=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapAdjust(value)).toBe(expected)
+  })
+
+  it('should extract target on the Turkish host', () => {
+    const value = new URL(
+      'https://app.tr.adjust.com/abc123?redirect=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapAdjust(value)).toBe(expected)
+  })
 })

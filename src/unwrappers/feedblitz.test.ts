@@ -97,4 +97,11 @@ describe('unwrapFeedblitz', () => {
 
     expect(unwrapFeedblitz(value)).toBeUndefined()
   })
+
+  it('should extract target on feed.feedblitz.com', () => {
+    const value = new URL('https://feed.feedblitz.com/~/t/0/0/example/~http://www.example.com/news')
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapFeedblitz(value)).toBe(expected)
+  })
 })

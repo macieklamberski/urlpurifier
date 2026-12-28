@@ -63,4 +63,13 @@ describe('unwrapNetvibes', () => {
 
     expect(unwrapNetvibes(value)).toBeUndefined()
   })
+
+  it('should extract the feed on eco.netvibes.com', () => {
+    const value = new URL(
+      'http://eco.netvibes.com/subscribe.php?url=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapNetvibes(value)).toBe(expected)
+  })
 })

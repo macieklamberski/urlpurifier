@@ -89,13 +89,14 @@ describe('unwrapViglink', () => {
     })
   })
 
-  describe('i.viglink.com impression beacon', () => {
-    it('should return undefined', () => {
+  describe('i.viglink.com', () => {
+    it('should extract target from out param', () => {
       const value = new URL(
-        'http://i.viglink.com/?key=5a5b5c5d5e5f60616263646566676869&insertId=642c8c8665a86101&type=L&libId=jlhxc9do0102ar6c000DAgty440f5s89f&loc=https%3A%2F%2Fexample.org%2F%3Fp%3D8277&v=1&out=https%3A%2F%2Fexample.com',
+        'http://i.viglink.com/?key=5a5b5c5d5e5f60616263646566676869&insertId=642c8c8665a86101&type=L&libId=jlhxc9do0102ar6c000DAgty440f5s89f&loc=https%3A%2F%2Fexample.org%2F%3Fp%3D8277&v=1&out=https%3A%2F%2Fexample.com%2Fsale',
       )
+      const expected = 'https://example.com/sale'
 
-      expect(unwrapViglink(value)).toBeUndefined()
+      expect(unwrapViglink(value)).toBe(expected)
     })
   })
 

@@ -45,4 +45,13 @@ describe('unwrapMixx', () => {
 
     expect(unwrapMixx(value)).toBeUndefined()
   })
+
+  it('should extract the page on mini.mixx.com', () => {
+    const value = new URL(
+      'http://mini.mixx.com/submit?page_url=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapMixx(value)).toBe(expected)
+  })
 })

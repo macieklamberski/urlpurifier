@@ -39,4 +39,13 @@ describe('unwrapMailRuLink', () => {
 
     expect(unwrapMailRuLink(value)).toBeUndefined()
   })
+
+  it('should extract the target on touch.mail.ru', () => {
+    const value = new URL(
+      'https://touch.mail.ru/cgi-bin/link?check=1&url=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapMailRuLink(value)).toBe(expected)
+  })
 })
