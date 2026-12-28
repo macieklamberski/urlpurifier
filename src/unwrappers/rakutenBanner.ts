@@ -5,7 +5,7 @@ import { createQueryUnwrapper } from '../utils/factories.js'
 // Opt-in: unwrapping drops the count of who saw the banner.
 export const unwrapRakutenBanner = createQueryUnwrapper({
   hosts: 'hbb.afl.rakuten.co.jp',
-  path: /^\/hgb\/[\da-f.]*\/?$/i,
+  path: /^\/hgb\/[\da-z.]*\/?$/i,
   params: 'pc',
   ignoreLinkFragment: true,
 })

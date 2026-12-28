@@ -22,6 +22,16 @@ describe('unwrapRakutenBanner', () => {
     expect(unwrapRakutenBanner(value)).toBe(expected)
   })
 
+  it('should extract the image on a link whose ids are not hex', () => {
+    const value = new URL(
+      'https://hbb.afl.rakuten.co.jp/hgb/g00rm0u3.2bo11c45.g00rm0u3.2bo12179/?pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fbook%2Fcabinet%2F2374%2F9784478102374.jpg%3F_ex%3D240x240',
+    )
+    const expected =
+      'https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/2374/9784478102374.jpg?_ex=240x240'
+
+    expect(unwrapRakutenBanner(value)).toBe(expected)
+  })
+
   it('should return undefined for the click link of the same ad', () => {
     const value = new URL(
       'https://hb.afl.rakuten.co.jp/hgc/289e9f9e.7343d86d.289e9f9f.a21ac719/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F15716829%2F',
