@@ -20,6 +20,15 @@ describe('unwrapNewsvine', () => {
     expect(unwrapNewsvine(value)).toBe(expected)
   })
 
+  it('should extract the page after a space before the param', () => {
+    const value = new URL(
+      'http://www.newsvine.com/_tools/seed&save?%20u=http://www.example.com/2010/09/hyundai-comes-up-big/',
+    )
+    const expected = 'http://www.example.com/2010/09/hyundai-comes-up-big/'
+
+    expect(unwrapNewsvine(value)).toBe(expected)
+  })
+
   it('should drop the title written into the url param', () => {
     const value = new URL(
       'http://www.newsvine.com/_tools/seed&save?url=https://example.com/2011/06/30/a-tale-of-two-africas/;title=Kofi',
