@@ -793,6 +793,12 @@ describe('stripTrackingParams', () => {
     expect(stripTrackingParams(value, [...defaultTrackingParams, ...campaignParams])).toBe(expected)
   })
 
+  it('should keep campaign_id when campaignParams is added, which picks an ad or a donation page', () => {
+    const value = 'https://net2503.go2cloud.org/aff_ad?campaign_id=701&aff_id=1019&format=iframe'
+
+    expect(stripTrackingParams(value, [...defaultTrackingParams, ...campaignParams])).toBe(value)
+  })
+
   it('should keep cid, which carries functional IDs', () => {
     const value = 'https://www.google.com/maps?cid=1234567890'
 
