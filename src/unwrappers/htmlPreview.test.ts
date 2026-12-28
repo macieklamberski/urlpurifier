@@ -11,6 +11,15 @@ describe('unwrapHtmlPreview', () => {
     expect(unwrapHtmlPreview(value)).toBe(expected)
   })
 
+  it('should extract the target from the url param', () => {
+    const value = new URL(
+      'https://html-preview.github.io/?url=https://github.com/example/project/blob/main/docs/manual.html',
+    )
+    const expected = 'https://github.com/example/project/blob/main/docs/manual.html'
+
+    expect(unwrapHtmlPreview(value)).toBe(expected)
+  })
+
   it('should keep the fragment of the target', () => {
     const value = new URL(
       'https://htmlpreview.github.io/?https://github.com/example/project/blob/main/docs/manual.html#usage',

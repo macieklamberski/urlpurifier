@@ -74,9 +74,9 @@ describe('unwrapFacebookImage', () => {
     expect(unwrapFacebookImage(value)).toBe(expected)
   })
 
-  it('should extract the source of a newer link preview on an internet provider host', () => {
+  it('should extract the source of a newer link preview on another subdomain', () => {
     const value = new URL(
-      'https://external.fath5-1.fna.fbcdn.net/emg1/v/t13/5542758026396085373?url=https%3A%2F%2Fexample.com%2Fphoto.jpg&fb_obo=1',
+      'https://external.xx.fbcdn.net/emg1/v/t13/5542758026396085373?url=https%3A%2F%2Fexample.com%2Fphoto.jpg&fb_obo=1',
     )
     const expected = 'https://example.com/photo.jpg'
 
@@ -127,7 +127,7 @@ describe('unwrapFacebookImage', () => {
 
   it('should return undefined for a newer link preview path on another host', () => {
     const value = new URL(
-      'https://scontent-lga3-1.xx.fbcdn.net/emg1/v/t13/10444195709783470748?url=https%3A%2F%2Fexample.com%2Fphoto.jpg&fb_obo=1&utld=example.com&stp=c0.5000x0.5000f_dst-jpg_flffffff_p1000x522_q75&ccb=13-1',
+      'https://external-lga3-1.xx.fbcdn.net.example.com/emg1/v/t13/10444195709783470748?url=https%3A%2F%2Fexample.com%2Fphoto.jpg&fb_obo=1&utld=example.com&stp=c0.5000x0.5000f_dst-jpg_flffffff_p1000x522_q75&ccb=13-1',
     )
 
     expect(unwrapFacebookImage(value)).toBeUndefined()

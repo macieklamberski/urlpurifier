@@ -38,6 +38,15 @@ describe('unwrapBingImage', () => {
     expect(unwrapBingImage(value)).toBe(expected)
   })
 
+  it('should extract the image of an image page on a subdomain', () => {
+    const value = new URL(
+      'https://cn.bing.com/images/search?view=detailV2&ccid=y88ni8HD&id=A95845AA5926D374124CA788CF12AB4ABA8E341B&mediaurl=https%3a%2f%2fexample.com%2fphoto.png',
+    )
+    const expected = 'https://example.com/photo.png'
+
+    expect(unwrapBingImage(value)).toBe(expected)
+  })
+
   it('should extract the source of an old thumbnail', () => {
     const value = new URL(
       'http://ts2.mm.bing.net/images/thumbnail.aspx?q=562187284413&id=17f334e31757c33cd53cb99d8eefca60&url=http%3a%2f%2fexample.com%2fphoto.jpg',
