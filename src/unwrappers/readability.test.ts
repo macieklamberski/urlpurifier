@@ -11,6 +11,15 @@ describe('unwrapReadability', () => {
     expect(unwrapReadability(value)).toBe(expected)
   })
 
+  it('should extract the page of the mobile view', () => {
+    const value = new URL(
+      'http://www.readability.com/m?url=http://www.example.com/2015/03/09/watch-battery-details/',
+    )
+    const expected = 'http://www.example.com/2015/03/09/watch-battery-details/'
+
+    expect(unwrapReadability(value)).toBe(expected)
+  })
+
   it('should return undefined for a link without a page', () => {
     const value = new URL('https://www.readability.com/read')
 
