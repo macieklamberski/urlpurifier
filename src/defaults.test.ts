@@ -44,6 +44,7 @@ const categories = [
 // The share and subscribe links among the services that have shut down.
 const closedIntentUnwrappers = [
   urlpurifier.unwrapDiggReader,
+  urlpurifier.unwrapFeedburnerEmailFlare,
   urlpurifier.unwrapFlattrSubmit,
   urlpurifier.unwrapFurl,
   urlpurifier.unwrapGoogleBookmarks,
@@ -55,6 +56,7 @@ const closedIntentUnwrappers = [
   urlpurifier.unwrapLivedoorReader,
   urlpurifier.unwrapMixx,
   urlpurifier.unwrapMyAolFeeds,
+  urlpurifier.unwrapMyspaceShare,
   urlpurifier.unwrapNewsvine,
   urlpurifier.unwrapPageflakes,
   urlpurifier.unwrapPingFm,
@@ -133,6 +135,7 @@ describe('defaultUnwrappers', () => {
       'unwrapEbuzzing',
       'unwrapEvernote',
       'unwrapFacebook',
+      'unwrapFeedburnerEmailFlare',
       'unwrapFeedburnerScript',
       'unwrapFeedsportal',
       'unwrapFeishu',
@@ -187,6 +190,7 @@ describe('defaultUnwrappers', () => {
       'unwrapMoapi',
       'unwrapMozillaOutgoing',
       'unwrapMyAolFeeds',
+      'unwrapMyspaceShare',
       'unwrapNaverOutgoing',
       'unwrapNetcentrum',
       'unwrapNewsvine',

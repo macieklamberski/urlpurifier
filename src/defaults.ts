@@ -166,6 +166,7 @@ import { unwrapFanbridge } from './unwrappers/fanbridge.js'
 import { unwrapFederatedMedia } from './unwrappers/federatedMedia.js'
 import { unwrapFeed2js } from './unwrappers/feed2js.js'
 import { unwrapFeedblitz } from './unwrappers/feedblitz.js'
+import { unwrapFeedburnerEmailFlare } from './unwrappers/feedburnerEmailFlare.js'
 import { unwrapFeedburnerScript } from './unwrappers/feedburnerScript.js'
 import { unwrapFeedland } from './unwrappers/feedland.js'
 import { unwrapFeedly } from './unwrappers/feedly.js'
@@ -203,6 +204,7 @@ import { unwrapGodcaster } from './unwrappers/godcaster.js'
 import { unwrapGoogle } from './unwrappers/google.js'
 import { unwrapGoogleAds } from './unwrappers/googleAds.js'
 import { unwrapGoogleAffiliateNetwork } from './unwrappers/googleAffiliateNetwork.js'
+import { unwrapGoogleAlertsShare } from './unwrappers/googleAlertsShare.js'
 import { unwrapGoogleAmpViewer } from './unwrappers/googleAmpViewer.js'
 import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
@@ -293,6 +295,7 @@ import { unwrapMailpanion } from './unwrappers/mailpanion.js'
 import { unwrapMailpgn } from './unwrappers/mailpgn.js'
 import { unwrapMailRu } from './unwrappers/mailRu.js'
 import { unwrapMailRuLink } from './unwrappers/mailRuLink.js'
+import { unwrapMailRuShare } from './unwrappers/mailRuShare.js'
 import { unwrapMailstat } from './unwrappers/mailstat.js'
 import { unwrapMailtrack } from './unwrappers/mailtrack.js'
 import { unwrapMandrill } from './unwrappers/mandrill.js'
@@ -306,6 +309,7 @@ import { unwrapMimecast } from './unwrappers/mimecast.js'
 import { unwrapMinistryCloud } from './unwrappers/ministryCloud.js'
 import { unwrapMintDownloads } from './unwrappers/mintDownloads.js'
 import { unwrapMintFeeder } from './unwrappers/mintFeeder.js'
+import { unwrapMixShare } from './unwrappers/mixShare.js'
 import { unwrapMixx } from './unwrappers/mixx.js'
 import { unwrapMoapi } from './unwrappers/moapi.js'
 import { unwrapMohtwize } from './unwrappers/mohtwize.js'
@@ -314,6 +318,7 @@ import { unwrapMoshimo } from './unwrappers/moshimo.js'
 import { unwrapMozillaOutgoing } from './unwrappers/mozillaOutgoing.js'
 import { unwrapMyAolFeeds } from './unwrappers/myAolFeeds.js'
 import { unwrapMyNewsletterBuilder } from './unwrappers/myNewsletterBuilder.js'
+import { unwrapMyspaceShare } from './unwrappers/myspaceShare.js'
 import { unwrapNarrativ } from './unwrappers/narrativ.js'
 import { unwrapNatlibNz } from './unwrappers/natlibNz.js'
 import { unwrapNaverOutgoing } from './unwrappers/naverOutgoing.js'
@@ -716,6 +721,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapClosedDereferer,
   unwrapDiggReader,
   unwrapEbuzzing,
+  unwrapFeedburnerEmailFlare,
   unwrapFeedburnerScript,
   unwrapFeedsportal,
   unwrapFirebaseDynamicLinks,
@@ -734,6 +740,7 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapLivedoorReader,
   unwrapMixx,
   unwrapMyAolFeeds,
+  unwrapMyspaceShare,
   unwrapNewsvine,
   unwrapNytimesAds,
   unwrapOrkut,
@@ -1140,13 +1147,16 @@ export const shareIntentUnwrappers: Array<UrlUnwrapper> = [
   unwrapFriendFeed,
   unwrapGabCompose,
   unwrapGettrShare,
+  unwrapGoogleAlertsShare,
   unwrapHackerNewsSubmit,
   unwrapHatenaBookmark,
   unwrapInstapaperSave,
   unwrapLineShare,
   unwrapLinkedinShare,
+  unwrapMailRuShare,
   unwrapMeneameSubmit,
   unwrapMeweShare,
+  unwrapMixShare,
   unwrapOkShare,
   unwrapPinterestPin,
   unwrapQzoneShare,
