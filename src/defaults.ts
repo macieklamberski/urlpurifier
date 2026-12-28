@@ -200,6 +200,7 @@ import { unwrapGoogleAmpViewer } from './unwrappers/googleAmpViewer.js'
 import { unwrapGoogleBookmarks } from './unwrappers/googleBookmarks.js'
 import { unwrapGoogleBuzz } from './unwrappers/googleBuzz.js'
 import { unwrapGoogleCache } from './unwrappers/googleCache.js'
+import { unwrapGoogleConsent } from './unwrappers/googleConsent.js'
 import { unwrapGoogleNews } from './unwrappers/googleNews.js'
 import { unwrapGoogleNewsModern } from './unwrappers/googleNewsModern.js'
 import { unwrapGooglePlusShare } from './unwrappers/googlePlusShare.js'
@@ -713,6 +714,9 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
   unwrapZemanta,
 ]
 
+// Consent pages in front of a site: unwrapping skips the page where a visitor sets their consent.
+export const consentPageUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleConsent]
+
 // Press release wire click trackers: unwrapping removes the wire's click stats.
 export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
   unwrapBusinessWire,
@@ -1162,4 +1166,5 @@ export const defaultUnwrappers: Array<UrlUnwrapper> = [
   ...searchClickUnwrappers,
   ...linkShimUnwrappers,
   ...closedServiceUnwrappers,
+  ...consentPageUnwrappers,
 ]
