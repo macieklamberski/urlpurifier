@@ -2,27 +2,11 @@ import { describe, expect, it } from 'bun:test'
 import { unwrapClosedDereferer } from './closedDereferer.js'
 
 describe('unwrapClosedDereferer', () => {
-  it('should extract the target', () => {
-    const value = new URL(
-      'http://hiderefer.com/?https://www.example.com/index.php/Testing_for_Brute_Force_(OWASP-AT-004)',
-    )
-    const expected = 'https://www.example.com/index.php/Testing_for_Brute_Force_(OWASP-AT-004)'
-
-    expect(unwrapClosedDereferer(value)).toBe(expected)
-  })
-
-  it('should extract the encoded target on dereferer.org', () => {
+  it('should extract an encoded target', () => {
     const value = new URL(
       'http://www.dereferer.org/?http%3A%2F%2Fwww%2Eexample%2Ecom%2Fpolitik%2Fausland%2Fes%2Dgibt%2Dzwei%2Dprogramme%2D31386484%2Ehtml',
     )
     const expected = 'http://www.example.com/politik/ausland/es-gibt-zwei-programme-31386484.html'
-
-    expect(unwrapClosedDereferer(value)).toBe(expected)
-  })
-
-  it('should extract the target on nullrefer.com', () => {
-    const value = new URL('http://nullrefer.com/?http://www.example.com/2015/05/kursus-online.html')
-    const expected = 'http://www.example.com/2015/05/kursus-online.html'
 
     expect(unwrapClosedDereferer(value)).toBe(expected)
   })
@@ -44,7 +28,7 @@ describe('unwrapClosedDereferer', () => {
   })
 
   it('should keep every param of a raw target', () => {
-    const value = new URL('http://nullrefer.com/?http://www.example.com/product.php?id=3&page=2')
+    const value = new URL('http://anoney.com/?http://www.example.com/product.php?id=3&page=2')
     const expected = 'http://www.example.com/product.php?id=3&page=2'
 
     expect(unwrapClosedDereferer(value)).toBe(expected)

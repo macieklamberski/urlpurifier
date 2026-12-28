@@ -25,6 +25,22 @@ describe('unwrapDereferer', () => {
     expect(unwrapDereferer(value)).toBe(expected)
   })
 
+  it('should extract the target on hiderefer.com', () => {
+    const value = new URL(
+      'http://hiderefer.com/?https://www.example.com/index.php/Testing_for_Brute_Force_(OWASP-AT-004)',
+    )
+    const expected = 'https://www.example.com/index.php/Testing_for_Brute_Force_(OWASP-AT-004)'
+
+    expect(unwrapDereferer(value)).toBe(expected)
+  })
+
+  it('should extract the target on nullrefer.com', () => {
+    const value = new URL('http://nullrefer.com/?http://www.example.com/2015/05/kursus-online.html')
+    const expected = 'http://www.example.com/2015/05/kursus-online.html'
+
+    expect(unwrapDereferer(value)).toBe(expected)
+  })
+
   it('should keep every param of a raw target', () => {
     const value = new URL('https://anon.to/?https://www.example.com/page?a=1&b=2')
     const expected = 'https://www.example.com/page?a=1&b=2'
