@@ -1,18 +1,32 @@
 import { createPathUnwrapper } from '../utils/factories.js'
 
-// `/my/` and `/myyahoo/` lead to Add to My Yahoo, which `unwrapAddToMyYahoo` reads.
-const prefixRegex = /^\/(?!my(?:yahoo)?\/)[^*]*\*-?(?=https?(?::|%3A))/i
+// `/my/` and `/myyahoo/` hold the Add to My Yahoo links, which `unwrapAddToMyYahoo` reads.
+const prefixRegex = /^\/(?!my(?:yahoo)?\/)[^*]*\*{1,2}-?(?=https?(?::|%3A))/i
 
-// Yahoo's click redirect (us.rd.yahoo.com/<section>/.../*<target>, also on its ca, fr and tw hosts
-// and on rd.yahoo.co.jp), with the target raw, its colon encoded as `*http%3A//`, or after a dash
-// as `*-http://`. The hosts no longer resolve.
+// Yahoo's click redirect (rd.yahoo.com/<section>/.../*<target>, also on its country hosts and on
+// the hosts of Yahoo's mail, search, ads, Messenger and Yahoo! JAPAN), with the target raw, its
+// colon encoded as `*http%3A//`, after a dash as `*-http://`, or after two stars.
 export const unwrapYahooClickRedirect = createPathUnwrapper({
   hosts: [
-    'rd.yahoo.co.jp',
+    'rd.yahoo.com',
     'us.rd.yahoo.com',
+    'br.rd.yahoo.com',
     'ca.rd.yahoo.com',
     'fr.rd.yahoo.com',
+    'in.rd.yahoo.com',
+    'kr.rd.yahoo.com',
+    'sg.rd.yahoo.com',
     'tw.rd.yahoo.com',
+    'us.lrd.yahoo.com',
+    'tw.wrs.yahoo.com',
+    'us.ard.yahoo.com',
+    'global.ard.yahoo.com',
+    'red.clientapps.yahoo.com',
+    'rd.yahoo.co.jp',
+    'srd.yahoo.co.jp',
+    'ksrd.yahoo.co.jp',
+    'ord.yahoo.co.jp',
+    'ard.yahoo.co.jp',
   ],
   prefix: prefixRegex,
 })
