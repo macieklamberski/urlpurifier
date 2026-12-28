@@ -45,7 +45,7 @@ There are more than 400 unwrappers, each in its own file in [src/unwrappers](src
 | Closed services | `closedServiceUnwrappers` | Nothing: the service has shut down | ☑️ |
 | Consent pages | `consentPageUnwrappers` | The page where a visitor sets their consent | ☑️ |
 | Press releases | `pressReleaseUnwrappers` | The issuer's click stats from the wire | |
-| Sign-in shims | `signInShimUnwrappers` | Nothing, but the shim's page needs a sign-in | |
+| Sign-in shims | `signInShimUnwrappers` | Nothing, but the shim's page needs a sign-in, or a library's sign-in to the target | |
 | Security gateways | `securityGatewayUnwrappers` | The gateway's click-time check of the target | |
 | Email tracking | `emailTrackingUnwrappers` | The sender's click stats | |
 | Affiliate links | `affiliateUnwrappers` | The publisher's commission | |
