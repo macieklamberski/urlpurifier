@@ -8,8 +8,8 @@ import { restoreScheme } from '../utils/targets.js'
 const cacheRegex = /^cache:(?:[\w-]+:(?!\/))?(?<target>\S+)/i
 
 // Google's cached copy of a page (webcache.googleusercontent.com/search?q=cache:[<id>:]<target>
-// [+<searched words>]), where Google leaves out the scheme of an http target. The copies are gone.
-// Opt-in: unwrapping returns the live page, not the copy.
+// [+<searched words>]), where Google leaves out the scheme of an http target. The copies are gone:
+// the link answers with a results page for its own `cache:` text.
 export const unwrapGoogleCache = createUnwrapper({
   hosts: 'webcache.googleusercontent.com',
   unwrap: (url, options) => {

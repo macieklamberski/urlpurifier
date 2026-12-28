@@ -108,6 +108,7 @@ describe('defaultUnwrappers', () => {
       'unwrapGitee',
       'unwrapGoogle',
       'unwrapGoogleAmpViewer',
+      'unwrapGoogleCache',
       'unwrapGoogleNews',
       'unwrapGoogleNewsModern',
       'unwrapGoogleScholar',
