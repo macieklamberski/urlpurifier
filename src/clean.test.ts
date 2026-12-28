@@ -2302,6 +2302,65 @@ describe('click id params', () => {
   })
 })
 
+const campaignPairs = [
+  'pk_kwd=jandirkvanderburg',
+  'itm_term=Subs',
+  'int_cmp=INS-intDLR',
+  'at_link_origin=bbcbrasil',
+  'at_custom1=%5Bpost+type%5D',
+  'at_custom_var5=marque',
+]
+
+// Each param picks the page or the feed, and the page without it is another one or none.
+const contentPairs = [
+  'pk_no=1277435',
+  'itm_seq_1=2',
+  'int_artID=2080579',
+  'at_code=295920',
+  'at_uri=at%3A%2F%2Fdid%3Aplc%3Abtxrwcaeyodrap5m',
+]
+
+describe('campaign param names', () => {
+  it.each(campaignPairs)('should strip %s', (pair) => {
+    const value = `https://example.com/article?id=42&${pair}`
+    const expected = 'https://example.com/article?id=42'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
+  })
+
+  it.each(contentPairs)('should keep %s', (pair) => {
+    const value = `https://example.com/article?id=42&${pair}`
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(value)
+  })
+
+  it('should strip ncid with a letter in its value', () => {
+    const value = 'https://example.com/article?ncid=tweetlnkushpmg00000067'
+    const expected = 'https://example.com/article'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
+  })
+
+  it('should keep ncid with digits only', () => {
+    const value = 'https://example.com/components/rssfeed.php?ncid=3'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(value)
+  })
+
+  it('should strip pk_vid with a letter in its value', () => {
+    const value = 'https://example.com/article?pk_vid=7eb2df1fb11b8b291754474989f8e654'
+    const expected = 'https://example.com/article'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(expected)
+  })
+
+  it('should keep pk_vid with digits only', () => {
+    const value = 'https://example.com/media/view_video.php?pk_vid=0000014434'
+
+    expect(stripTrackingParams(value, campaignParams)).toBe(value)
+  })
+})
+
 describe('url signed with st', () => {
   it('should keep ts', () => {
     const value =
@@ -3164,6 +3223,26 @@ describe('session ids', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should keep a WordFly link id as sid', () => {
+    const value =
+      'https://e.wordfly.com/click?sid=MTYxNV8xMjgyXzEyOTg5XzcxMjk&l=35c0be22-8f19-f111-a844-0050569d715d'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep the map id of a Yandex map as sid', () => {
+    const value =
+      'https://api-maps.yandex.ru/services/constructor/1.0/js/?sid=NXO6Wc2eRtU7sAnaJ5lLE3ibD62rfnGl&width=600&height=450'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep a sid of capital hex', () => {
+    const value = 'https://example.com/dirmod.asp?sid=0477683E4046471488BD7BAC8DCFB004&tier=3'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should keep a sid of 25 characters', () => {
     const value = 'https://example.com/rss?sid=46a3f0c2e8b1d4f6a9c3e5b7d'
 
@@ -3172,6 +3251,25 @@ describe('session ids', () => {
 })
 
 describe('cache busters', () => {
+  it('should strip a millisecond timestamp', () => {
+    const value = 'https://example.com/feed?id=7&timestamp=1699999999999'
+    const expected = 'https://example.com/feed?id=7'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should keep a timestamp in whole seconds of a video', () => {
+    const value = 'https://fathom.video/share/abc123?timestamp=137'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep a timestamp in seconds with a fraction', () => {
+    const value = 'https://open.substack.com/pub/example/p/episode?timestamp=2493.0'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
   it('should strip a timestamp ts', () => {
     const value = 'https://example.com/feed?id=7&ts=1746842972'
     const expected = 'https://example.com/feed?id=7'
