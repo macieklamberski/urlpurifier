@@ -30,7 +30,7 @@ const decodeFeed = (encoded: string): string | undefined => {
 // Google Podcasts show, episode and app pages (podcasts.google.com/feed/<base64 feed>, with
 // /episode/<id> or under /u/<n>/, and ?feed=<base64 feed> on /, /subscribe-by-rss-feed and
 // google.com/podcasts with or without www).
-// Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
+// The service is closed, and its links open a closing notice.
 export const unwrapGooglePodcasts = createUnwrapper({
   hosts: [...appHosts, ...searchHosts],
   ignoreLinkFragment: true,

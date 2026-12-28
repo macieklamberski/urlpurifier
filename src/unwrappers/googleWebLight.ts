@@ -4,7 +4,7 @@ const hosts = 'googleweblight.com'
 
 // Google Web Light page proxy for slow connections (googleweblight.com/?lite_url=<target>, also
 // /i?u=<target>).
-// Opt-in: unwrapping returns the live page, not the copy.
+// The service is closed, and its links answer 404.
 export const unwrapGoogleWebLight = createQueryUnwrapper({
   shapes: [
     { hosts, path: '/', params: 'lite_url' },

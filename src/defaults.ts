@@ -572,16 +572,13 @@ export const searchClickUnwrappers: Array<UrlUnwrapper> = [
   unwrapSoSearch,
   unwrapYahooJapan,
   unwrapYahooSearch,
-  unwrapZemanta,
 ]
 
 // Link shims and leaving pages: unwrapping removes at most a platform's click count.
 export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrap4pda,
-  unwrapAboutCom,
   unwrapAliyun,
   unwrapAmpCache,
-  unwrapAnonymTo,
   unwrapArxiv,
   unwrapBabyblog,
   unwrapBale,
@@ -600,7 +597,6 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapDzen,
   unwrapEvernote,
   unwrapFacebook,
-  unwrapFeedsportal,
   unwrapFeishu,
   unwrapFtc,
   unwrapGateSc,
@@ -649,9 +645,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapSoundcloud,
   unwrapSspai,
   unwrapSteamLinkfilter,
-  unwrapStorify,
   unwrapStumbleupon,
-  unwrapTeacup,
   unwrapThreads,
   unwrapTiktok,
   unwrapTumblr,
@@ -660,7 +654,6 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapVanilla,
   unwrapVbulletin,
   unwrapVirgool,
-  unwrapVisibli,
   unwrapVkAway,
   unwrapWeibo,
   unwrapWikidot,
@@ -676,7 +669,32 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
 ]
 
 // Services that have shut down: unwrapping loses nothing.
-export const closedServiceUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleCache]
+export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
+  unwrapAboutCom,
+  unwrapAnonymTo,
+  unwrapChitika,
+  unwrapEbuzzing,
+  unwrapFeedsportal,
+  unwrapFirebaseDynamicLinks,
+  unwrapFlattrSubmit,
+  unwrapGoogleBookmarks,
+  unwrapGoogleBuzz,
+  unwrapGoogleCache,
+  unwrapGooglePlusShare,
+  unwrapGooglePodcasts,
+  unwrapGoogleReader,
+  unwrapGoogleWebLight,
+  unwrapLivedoorReader,
+  unwrapMyAolFeeds,
+  unwrapOrkut,
+  unwrapPageflakes,
+  unwrapPocketSave,
+  unwrapStorify,
+  unwrapTeacup,
+  unwrapVisibli,
+  unwrapYahooBookmarks,
+  unwrapZemanta,
+]
 
 // Press release wire click trackers: unwrapping removes the wire's click stats.
 export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
@@ -692,7 +710,6 @@ export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
 export const signInShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapAxigen,
   unwrapMailRuLink,
-  unwrapOrkut,
   unwrapOutlookWebAccess,
 ]
 
@@ -897,12 +914,9 @@ export const advertisingUnwrappers: Array<UrlUnwrapper> = [
   unwrapApptrkr,
   unwrapBingAds,
   unwrapBitrixBanner,
-  unwrapChitika,
   unwrapDuckduckgoAds,
-  unwrapEbuzzing,
   unwrapEulerian,
   unwrapFederatedMedia,
-  unwrapFirebaseDynamicLinks,
   unwrapGoogleAds,
   unwrapRecruitics,
   unwrapReviveAdserver,
@@ -978,7 +992,6 @@ export const archiveProxyUnwrappers: Array<UrlUnwrapper> = [
   unwrapBig5Gate,
   unwrapExciteTranslate,
   unwrapGoogleTranslate,
-  unwrapGoogleWebLight,
   unwrapHanweb,
   unwrapLocWebArchive,
   unwrapMegalodon,
@@ -1055,14 +1068,10 @@ export const shareIntentUnwrappers: Array<UrlUnwrapper> = [
   unwrapDiigoPost,
   unwrapEvernoteClip,
   unwrapFacebookShare,
-  unwrapFlattrSubmit,
   unwrapFlipboardShare,
   unwrapFriendFeed,
   unwrapGabCompose,
   unwrapGettrShare,
-  unwrapGoogleBookmarks,
-  unwrapGoogleBuzz,
-  unwrapGooglePlusShare,
   unwrapHackerNewsSubmit,
   unwrapHatenaBookmark,
   unwrapInstapaperSave,
@@ -1072,7 +1081,6 @@ export const shareIntentUnwrappers: Array<UrlUnwrapper> = [
   unwrapMeweShare,
   unwrapOkShare,
   unwrapPinterestPin,
-  unwrapPocketSave,
   unwrapQzoneShare,
   unwrapRedditSubmit,
   unwrapShareaholic,
@@ -1089,7 +1097,6 @@ export const shareIntentUnwrappers: Array<UrlUnwrapper> = [
   unwrapWindowsLiveFavorites,
   unwrapWykop,
   unwrapXingShare,
-  unwrapYahooBookmarks,
 ]
 
 // Subscribe buttons, and players and app pages carrying a feed: unwrapping returns the feed, not
@@ -1102,14 +1109,9 @@ export const subscribeIntentUnwrappers: Array<UrlUnwrapper> = [
   unwrapBloglines,
   unwrapFeedland,
   unwrapFeedly,
-  unwrapGooglePodcasts,
-  unwrapGoogleReader,
   unwrapInoreader,
-  unwrapLivedoorReader,
-  unwrapMyAolFeeds,
   unwrapNetvibes,
   unwrapNewsGator,
-  unwrapPageflakes,
   unwrapPlayerFm,
   unwrapPodcastAddict,
   unwrapPodcastReady,

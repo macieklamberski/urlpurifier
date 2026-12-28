@@ -13,7 +13,7 @@ const extractRawFeed = createPathUnwrapper({
 
 // Livedoor Reader subscribe link (reader.livedoor.com/subscribe/?url=<feed> and
 // reader.livedoor.com/subscribe/<feed>).
-// Opt-in: unwrapping returns the feed, not the reader's or app's page that adds or plays it.
+// The service is closed, and its host has no address.
 export const unwrapLivedoorReader = createUnwrapper({
   hosts,
   ignoreLinkFragment: true, // A raw feed takes it through `extractRawFeed`
