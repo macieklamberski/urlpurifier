@@ -60,6 +60,7 @@ import { unwrapBacLacWebArchive } from './unwrappers/bacLacWebArchive.js'
 import { unwrapBale } from './unwrappers/bale.js'
 import { unwrapBananatag } from './unwrappers/bananatag.js'
 import { unwrapBarracudaLinkProtect } from './unwrappers/barracudaLinkProtect.js'
+import { unwrapBbcGo } from './unwrappers/bbcGo.js'
 import { unwrapBig5Gate } from './unwrappers/big5Gate.js'
 import { unwrapBing } from './unwrappers/bing.js'
 import { unwrapBingAds } from './unwrappers/bingAds.js'
@@ -582,6 +583,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapArxiv,
   unwrapBabyblog,
   unwrapBale,
+  unwrapBbcGo,
   unwrapBridgyFed,
   unwrapBsky,
   unwrapBytedance,

@@ -99,6 +99,7 @@ describe('defaultUnwrappers', () => {
       'unwrapAsk',
       'unwrapBabyblog',
       'unwrapBale',
+      'unwrapBbcGo',
       'unwrapBing',
       'unwrapBridgyFed',
       'unwrapBsky',
