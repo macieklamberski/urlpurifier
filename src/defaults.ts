@@ -180,6 +180,7 @@ import { unwrapFlattrSubmit } from './unwrappers/flattrSubmit.js'
 import { unwrapFlexoffers } from './unwrappers/flexoffers.js'
 import { unwrapFlipboard } from './unwrappers/flipboard.js'
 import { unwrapFlipboardShare } from './unwrappers/flipboardShare.js'
+import { unwrapForbesConsent } from './unwrappers/forbesConsent.js'
 import { unwrapForocoches } from './unwrappers/forocoches.js'
 import { unwrapFortimail } from './unwrappers/fortimail.js'
 import { unwrapFriendFeed } from './unwrappers/friendFeed.js'
@@ -407,6 +408,7 @@ import { unwrapSoSearch } from './unwrappers/soSearch.js'
 import { unwrapSoundcloud } from './unwrappers/soundcloud.js'
 import { unwrapSoundOn } from './unwrappers/soundOn.js'
 import { unwrapSoundstack } from './unwrappers/soundstack.js'
+import { unwrapSpiegelConsent } from './unwrappers/spiegelConsent.js'
 import { unwrapSquarespaceEmail } from './unwrappers/squarespaceEmail.js'
 import { unwrapSspai } from './unwrappers/sspai.js'
 import { unwrapStay22 } from './unwrappers/stay22.js'
@@ -449,6 +451,7 @@ import { unwrapTriplelift } from './unwrappers/triplelift.js'
 import { unwrapTrustwaveScanmail } from './unwrappers/trustwaveScanmail.js'
 import { unwrapTrxHub } from './unwrappers/trxHub.js'
 import { unwrapTumblr } from './unwrappers/tumblr.js'
+import { unwrapTumblrConsent } from './unwrappers/tumblrConsent.js'
 import { unwrapTumblrShare } from './unwrappers/tumblrShare.js'
 import { unwrapTwitterIntent } from './unwrappers/twitterIntent.js'
 import { unwrapTwitterRedirect } from './unwrappers/twitterRedirect.js'
@@ -478,6 +481,7 @@ import { unwrapVoxnest } from './unwrappers/voxnest.js'
 import { unwrapVpixl } from './unwrappers/vpixl.js'
 import { unwrapVuture } from './unwrappers/vuture.js'
 import { unwrapW3cFeedValidator } from './unwrappers/w3cFeedValidator.js'
+import { unwrapWashingtonPostConsent } from './unwrappers/washingtonPostConsent.js'
 import { unwrapWebArchive } from './unwrappers/webArchive.js'
 import { unwrapWebcitation } from './unwrappers/webcitation.js'
 import { unwrapWebgains } from './unwrappers/webgains.js'
@@ -724,7 +728,13 @@ export const closedServiceUnwrappers: Array<UrlUnwrapper> = [
 ]
 
 // Consent pages in front of a site: unwrapping skips the page where a visitor sets their consent.
-export const consentPageUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleConsent]
+export const consentPageUnwrappers: Array<UrlUnwrapper> = [
+  unwrapForbesConsent,
+  unwrapGoogleConsent,
+  unwrapSpiegelConsent,
+  unwrapTumblrConsent,
+  unwrapWashingtonPostConsent,
+]
 
 // Press release wire click trackers: unwrapping removes the wire's click stats.
 export const pressReleaseUnwrappers: Array<UrlUnwrapper> = [
