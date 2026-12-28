@@ -3,11 +3,11 @@ import { resolvePathTarget } from '../utils/targets.js'
 
 const pathRegex = /^\/~\/t\/0\/[0_]\/[^/]+(?:\/full)?\/~(?<target>.+)$/i
 
-// FeedBlitz feed item click tracker (feeds.feedblitz.com/~/t/0/0/<feed>/~<target>, also /0/_/ and
-// /full/). The target runs to the end of the url.
+// FeedBlitz feed item click tracker (feeds.feedblitz.com/~/t/0/0/<feed>/~<target>, also /0/_/,
+// /full/ and feed.feedblitz.com). The target runs to the end of the url.
 // Opt-in: unwrapping removes the site's count of which links get clicked.
 export const unwrapFeedblitz = createUnwrapper({
-  hosts: 'feeds.feedblitz.com',
+  hosts: ['feeds.feedblitz.com', 'feed.feedblitz.com'],
   unwrap: (url) => {
     const match = pathRegex.exec(url.pathname)
 

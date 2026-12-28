@@ -35,4 +35,13 @@ describe('unwrapYoutube', () => {
 
     expect(unwrapYoutube(value)).toBe(expected)
   })
+
+  it('should extract target on m.youtube.com', () => {
+    const value = new URL(
+      'https://m.youtube.com/redirect?event=video_description&q=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapYoutube(value)).toBe(expected)
+  })
 })

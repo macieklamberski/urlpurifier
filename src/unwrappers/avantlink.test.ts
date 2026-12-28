@@ -61,4 +61,13 @@ describe('unwrapAvantlink', () => {
 
     expect(unwrapAvantlink(value)).toBeUndefined()
   })
+
+  it('should extract target on www-staging.avantlink.com', () => {
+    const value = new URL(
+      'https://www-staging.avantlink.com/click.php?tt=cl&mi=10060&pw=1234&url=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapAvantlink(value)).toBe(expected)
+  })
 })

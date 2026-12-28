@@ -8,15 +8,16 @@ const extractLogExternalLink = createQueryUnwrapper({
 })
 
 const extractOutLinkWarningTarget = createQueryUnwrapper({
-  hosts: ['m.ok.ru', 'm.odnoklassniki.ru'],
+  hosts: ['m.ok.ru', 'mobile.ok.ru', 'm.odnoklassniki.ru'],
   path: '/dk',
   params: ['st.rfn'],
 })
 
 // OK.ru outbound link (ok.ru/dk?cmd=logExternal&st.link=<target>) and its mobile leaving-site
-// page (m.ok.ru/dk?st.cmd=outLinkWarning&st.rfn=<target>), also on odnoklassniki.ru.
+// page (m.ok.ru/dk?st.cmd=outLinkWarning&st.rfn=<target>), also on mobile.ok.ru and
+// odnoklassniki.ru.
 export const unwrapOkRu = createUnwrapper({
-  hosts: ['ok.ru', 'odnoklassniki.ru', 'm.ok.ru', 'm.odnoklassniki.ru'],
+  hosts: ['ok.ru', 'odnoklassniki.ru', 'm.ok.ru', 'mobile.ok.ru', 'm.odnoklassniki.ru'],
   unwrap: (url, options) => {
     // `/dk` serves every OK.ru action, such as the `addShare` share intent, so the command decides.
     if (getQueryParam(url, 'cmd') === 'logExternal') {

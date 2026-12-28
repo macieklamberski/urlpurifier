@@ -42,4 +42,13 @@ describe('unwrapLinkwise', () => {
 
     expect(unwrapLinkwise(value)).toBeUndefined()
   })
+
+  it('should extract target on gr.linkwi.se', () => {
+    const value = new URL(
+      'https://gr.linkwi.se/z/11134-0/CD21/?lnkurl=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapLinkwise(value)).toBe(expected)
+  })
 })

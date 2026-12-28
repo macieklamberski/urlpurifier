@@ -76,4 +76,13 @@ describe('unwrapOkRu', () => {
 
     expect(unwrapOkRu(value)).toBeUndefined()
   })
+
+  it('should extract target from st.rfn on mobile.ok.ru', () => {
+    const value = new URL(
+      'https://mobile.ok.ru/dk?st.cmd=outLinkWarning&st.rfn=http%3A%2F%2Fwww.example.com%2Fnews',
+    )
+    const expected = 'http://www.example.com/news'
+
+    expect(unwrapOkRu(value)).toBe(expected)
+  })
 })
