@@ -99,9 +99,10 @@ describe('unwrapGoogleConsent', () => {
     expect(unwrapGoogleConsent(value)).toBeUndefined()
   })
 
-  it('should keep the consent page by default', () => {
+  it('should unwrap the consent page by default', () => {
     const value = 'https://consent.youtube.com/m?continue=https://www.youtube.com/scouttvnl'
+    const expected = 'https://www.youtube.com/scouttvnl'
 
-    expect(purifyUrl(value)).toBe(value)
+    expect(purifyUrl(value)).toBe(expected)
   })
 })

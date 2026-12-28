@@ -9,7 +9,6 @@ const consentParams = ['cbrd', 'ucbcb']
 
 // Google and YouTube consent page, whose `/m`, `/ml` and `/dl` links a site owner copies from the
 // address bar (consent.youtube.com/m?continue=<target>, consent.google.<TLD>/ml?continue=<target>).
-// Opt-in: `/dl` shows the page where a visitor sets their consent, and unwrapping skips it.
 export const unwrapGoogleConsent = createUnwrapper({
   brands: 'google',
   hosts: 'consent.youtube.com',
