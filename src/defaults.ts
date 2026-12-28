@@ -672,7 +672,7 @@ export const linkShimUnwrappers: Array<UrlUnwrapper> = [
   unwrapZhihu,
 ]
 
-// Services that have shut down: unwrapping loses nothing, since the service no longer answers.
+// Services that have shut down: unwrapping loses nothing.
 export const closedServiceUnwrappers: Array<UrlUnwrapper> = [unwrapGoogleCache]
 
 // Press release wire click trackers: unwrapping removes the wire's click stats.

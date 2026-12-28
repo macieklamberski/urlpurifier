@@ -42,7 +42,7 @@ There are more than 400 unwrappers, each in its own file in [src/unwrappers](src
 | --- | --- | --- | :---: |
 | Search clicks | `searchClickUnwrappers` | The search engine's or aggregator's click logging | ☑️ |
 | Link shims | `linkShimUnwrappers` | Nothing, or a platform's click count | ☑️ |
-| Closed services | `closedServiceUnwrappers` | Nothing: the service has shut down and no longer answers | ☑️ |
+| Closed services | `closedServiceUnwrappers` | Nothing: the service has shut down | ☑️ |
 | Press releases | `pressReleaseUnwrappers` | The issuer's click stats from the wire | |
 | Sign-in shims | `signInShimUnwrappers` | Nothing, but the shim's page needs a sign-in | |
 | Security gateways | `securityGatewayUnwrappers` | The gateway's click-time check of the target | |
@@ -60,7 +60,7 @@ There are more than 400 unwrappers, each in its own file in [src/unwrappers](src
 | Feed tools | `feedToolUnwrappers` | The validator's or proxy's view: you get the feed it was given | |
 | Generic carriers | `genericCarrierUnwrappers` | The page of any site carrying a url in a `url`, `feedurl`, `moduleurl`, `feed.url`, `.url`, `link`, `redirect`, `to`, `go`, `goto` or `out` param, or glued into its path as `<host>//<url>`, whether it redirects there or takes the url as an argument | |
 
-`defaultUnwrappers` combines the first two. Most of the others cost somebody something or change the page: a feed click counter tells a blog which posts get read, an affiliate link may pay for a small blog, and an archive link points at a copy on purpose.
+`defaultUnwrappers` combines the first three. Most of the others cost somebody something or change the page: a feed click counter tells a blog which posts get read, an affiliate link may pay for a small blog, and an archive link points at a copy on purpose.
 
 The intent categories, `shareIntentUnwrappers`, `subscribeIntentUnwrappers` and `feedToolUnwrappers`, hold links that never redirect to what they carry, so unwrapping one changes what a reader would open. They suit a caller collecting feeds or shared pages, not one cleaning links for a reader.
 
