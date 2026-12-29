@@ -3294,6 +3294,13 @@ describe('cache busters', () => {
     expect(stripTrackingParams(value)).toBe(value)
   })
 
+  it('should strip a random fraction in ts', () => {
+    const value = 'https://example.com/photo.jpg?id=7&ts=0.9009707564409746'
+    const expected = 'https://example.com/photo.jpg?id=7'
+
+    expect(stripTrackingParams(value)).toBe(expected)
+  })
+
   it('should strip a fractional timestamp ts', () => {
     const value = 'https://example.com/feed?id=7&ts=1782597425.17810722'
     const expected = 'https://example.com/feed?id=7'
