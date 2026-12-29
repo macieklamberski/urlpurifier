@@ -14,8 +14,10 @@ const hexValueRegex = /^[a-f]*\d[0-9a-f]*$/i
 // is hex letters only, and `cb=googleTranslateElementInit` names a JSONP callback.
 const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 
-// A `timestamp` of up to six digits, as `timestamp=2493.0`, is the second a video starts at.
+// A `timestamp` or `ts` of up to six digits, as `timestamp=2493.0`, is the second a recording
+// starts at.
 const timestampValueRegex = /^(?!\d{1,6}(?:\.\d+)?$)/
+const tsValueRegex = new RegExp(`${timestampValueRegex.source}${cacheBusterValueRegex.source}`, 'i')
 
 // `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it,
 // and a Zara image url and a Glue Up click url, which signs it in `ps`, 404.
@@ -62,7 +64,7 @@ export const housekeepingParams: Array<TrackingParam> = [
   // Cache busters.
   { name: '_', value: cacheBusterValueRegex }, // jQuery/generic timestamp cache buster.
   { name: 'timestamp', value: timestampValueRegex }, // Generic timestamp.
-  { name: 'ts', value: cacheBusterValueRegex, hosts: exceptTsHostRegex }, // Timestamp shorthand.
+  { name: 'ts', value: tsValueRegex, hosts: exceptTsHostRegex }, // Timestamp shorthand.
   { name: 'cb', value: cacheBusterValueRegex }, // Cache buster shorthand.
   { name: 'cb', hosts: ['prod.cdn.everyaction.com'] }, // EveryAction email archive, base64 epoch ms.
   'cachebuster', // Generic cache buster.
