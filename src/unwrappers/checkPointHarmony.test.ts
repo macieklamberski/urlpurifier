@@ -118,6 +118,14 @@ describe('unwrapCheckPointHarmony', () => {
     expect(purifyUrl(value, { unwrappers: [unwrapCheckPointHarmony] })).toBe(expected)
   })
 
+  it('should return undefined for a v2 link another gateway wrapped', () => {
+    const value = new URL(
+      'https://protect.checkpoint.com/v2/r01/___https:/*2026.alaannual.org/___.YzJ1OndlY29tbXVuaWNhdGlvbnM6YzpvOmFhZTE1NjBhNDllNGFkZjI;Lw!!G92We9drHetJ8EofZw',
+    )
+
+    expect(unwrapCheckPointHarmony(value)).toBeUndefined()
+  })
+
   it('should return undefined for a v2 link without the signature', () => {
     const value = new URL('https://protect.checkpoint.com/v2/r01/___https://example.org/page___')
 
