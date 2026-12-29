@@ -110,6 +110,14 @@ describe('unwrapCheckPointHarmony', () => {
     expect(unwrapCheckPointHarmony(value)).toBe(expected)
   })
 
+  it('should extract a v2 target from a link with params after the signature', () => {
+    const value =
+      'https://protect.checkpoint.com/v2/r01/___https:/www.example.org/?id=1___.YzJ1OndlY29tbXVuaWNhdGlvbnM6YzpvOmFhZTE1NjBhNDllNGFkZjI&fbclid=IwAR0abc'
+    const expected = 'https://www.example.org/?id=1'
+
+    expect(purifyUrl(value, { unwrappers: [unwrapCheckPointHarmony] })).toBe(expected)
+  })
+
   it('should return undefined for a v2 link without the signature', () => {
     const value = new URL('https://protect.checkpoint.com/v2/r01/___https://example.org/page___')
 
