@@ -11,7 +11,7 @@ import {
   stripWww,
 } from 'trousse'
 import { sessionIdParams } from '../tracking/session.js'
-import { signatureParams } from '../tracking/signature.js'
+import { signatureParams, signedTargetRegexes } from '../tracking/signature.js'
 import type { TrackingEntry, TrackingParam, TrackingPath } from '../types.js'
 import { normalizeHost } from './hosts.js'
 
@@ -189,8 +189,18 @@ export const isTrackedPair = (
   return matcher.entries.some((entry) => matchesEntry(entry, name, value, pairHost))
 }
 
-// Names match in any case but are never trimmed: a server reads ` sig` as a name of its own.
-const hasSignatureParam = (url: URL): boolean => {
+const hasSignedTarget = (url: URL): boolean => {
+  const target = `${url.pathname}${url.search}`
+
+  return signedTargetRegexes.some((regex) => regex.test(target))
+}
+
+// Param names match in any case but are never trimmed: a server reads ` sig` as a name of its own.
+const isSignedUrl = (url: URL): boolean => {
+  if (hasSignedTarget(url)) {
+    return true
+  }
+
   const matcher = getTrackingMatcher(signatureParams)
   const pairHost = getPairHost(url)
 
@@ -223,7 +233,7 @@ export const deleteSessionPathParams = (url: URL): void => {
     return
   }
 
-  if (hasSignatureParam(url)) {
+  if (isSignedUrl(url)) {
     return
   }
 
@@ -232,12 +242,12 @@ export const deleteSessionPathParams = (url: URL): void => {
 
 // Delete tracking params in place, from the query, and the session ids among them from
 // `;name=value` path params. Literal names match case-insensitively, and patterns are tested
-// against the lowercased name. A url whose query carries a signature param is kept whole.
+// against the lowercased name. A signed url is kept whole.
 export const deleteTrackingParams = (
   url: URL,
   trackingParams: ReadonlyArray<TrackingParam>,
 ): void => {
-  if (hasSignatureParam(url)) {
+  if (isSignedUrl(url)) {
     return
   }
 
@@ -296,8 +306,7 @@ const isOnPathHost = (pairHost: PairHost, rule: TrackingPath): boolean => {
   return isPairHostOf(pairHost, hosts)
 }
 
-// Cut what each rule on the url's host matches in the path, in place. A url whose query carries a
-// signature param is kept whole.
+// Cut what each rule on the url's host matches in the path, in place. A signed url is kept whole.
 export const deleteTrackingPaths = (url: URL, trackingPaths: ReadonlyArray<TrackingPath>): void => {
   const pairHost = getPairHost(url)
 
@@ -308,7 +317,7 @@ export const deleteTrackingPaths = (url: URL, trackingPaths: ReadonlyArray<Track
 
     const pathname = url.pathname.replace(rule.path, '')
 
-    if (pathname !== url.pathname && !hasSignatureParam(url)) {
+    if (pathname !== url.pathname && !isSignedUrl(url)) {
       url.pathname = pathname
     }
   }

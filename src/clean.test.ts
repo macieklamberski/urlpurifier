@@ -2229,6 +2229,53 @@ describe('signed query', () => {
     expect(stripTrackingParams(value)).toBe(value)
   })
 
+  it('should keep the query of a target Proofpoint v3 signs', () => {
+    const value =
+      'https://urldefense.com/v3/__https://www.example.org/donate?id=7&srsltid=AfmBOoq2__;!!HYjtAOY1tjP_!JfAKKh62FK0z3GA5t8dSjneRy9ML6qg3Y4aQOrUt$'
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
+  it('should keep the query of a target Proofpoint v3 signs with its delimiters escaped', () => {
+    const value =
+      'https://urldefense.com/v3/__https://www.example.org/donate?fbclid=IwAR2F__%3B%21%21HYjtAOY1tjP_%21JfAKKh62FK0z3GA5t8dSjneRy9ML6qg3Y4aQOrUt%24'
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
+  it('should keep the query of a target Check Point v2 signs', () => {
+    const value =
+      'https://protect.checkpoint.com/v2/r01/___https:/www.example.org/?srsltid=AfmBOoq2___.YzJ1OndlY29tbXVuaWNhdGlvbnM6YzpvOmFhZTE1NjBhNDllNGFkZjI'
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
+  it('should keep the query of a target Check Point v2 signs beside params added to the link', () => {
+    const value =
+      'https://url.avanan.click/v2/___https:/www.example.org/?igsh=MzRlODBi___.YzJ1OndlY29tbXVuaWNhdGlvbnM6YzpvOmFhZTE1NjBhNDllNGFkZjI&source=gmail&ust=1696557563244000'
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
+  it('should strip tracking from a path that only starts as a signed target does', () => {
+    const value = 'https://example.com/v3/__init__?fbclid=abc'
+    const expected = 'https://example.com/v3/__init__'
+
+    expect(stripTrackingParams(value)).toBe(expected)
+  })
+
+  it('should read a long path of signed target delimiters', () => {
+    const value = `https://example.com/v3/__${'__;'.repeat(100_000)}?id=1`
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
+  it('should read a long path of underscores', () => {
+    const value = `https://example.com/v2/${'_'.repeat(300_000)}?id=1`
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
   it('should strip tracking beside a param whose name is sig after a space', () => {
     const value = 'https://example.com/?fbclid=1&+sig=x'
     const expected = 'https://example.com/?+sig=x'
