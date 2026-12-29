@@ -1,10 +1,13 @@
-import { isHostOf, parseResolvedUrl, toRawUrl } from 'trousse'
+import { isHostOf, parseResolvedUrl, startsWithAnyOf, toRawUrl } from 'trousse'
 import type { UrlUnwrapperOptions } from '../types.js'
 import { createUnwrapper } from '../utils/factories.js'
 import { readPathTarget, repairTarget } from '../utils/targets.js'
 
 const hostRegex = /\.imgix\.net$|^img\.evbuc\.com$/
 const sourcePrefixRegex = /^\/(?=https?(?:%(?:25)?3a|:)%(?:25)?2f)/i
+
+// Nikkei's picture store, which answers 403 to everyone but imgix.
+const closedSource = 'https://imgix-proxy.n8s.jp/'
 
 // The parameters that draw text, a second image or a prompted object, and imgix's short names for
 // them. Each also comes in Base64, as `txt64`, and per layer, as `txt[1]` or `txt64[1]`.
@@ -68,6 +71,12 @@ export const unwrapImgix = createUnwrapper({
       return
     }
 
-    return readSource(url, options)
+    const source = readSource(url, options)
+
+    if (startsWithAnyOf(source, closedSource)) {
+      return
+    }
+
+    return source
   },
 })

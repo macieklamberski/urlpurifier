@@ -52,6 +52,14 @@ describe('unwrapImgix', () => {
     expect(unwrapImgix(value)).toBe(pictureSource)
   })
 
+  it('should return undefined for a source on a host that is closed', () => {
+    const value = new URL(
+      'https://article-image-ix.imgix.net/https%3A%2F%2Fimgix-proxy.n8s.jp%2FDSXZZO2625961029012018000000-PN1-2.jpg?ixlib=js-3.8.0&w=350&h=525',
+    )
+
+    expect(unwrapImgix(value)).toBeUndefined()
+  })
+
   it('should keep the query encoded inside the source', () => {
     const value = new URL(
       'https://qiita-organization-images.imgix.net/https%3A%2F%2Fs3-ap-northeast-1.amazonaws.com%2Fqiita-organization-image%2Fbae6d3a0828c019ff259cdb47a8988c98636389f%2Foriginal.jpg%3F1583721865?ixlib=rb-4.1.1&auto=compress%2Cformat&s=0825ac0b4923eea2ccd6fe62a645441b',
