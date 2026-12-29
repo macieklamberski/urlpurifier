@@ -3329,6 +3329,32 @@ describe('cache busters', () => {
     expect(purifyUrl(value)).toBe(value)
   })
 
+  it('should keep a ts in whole seconds of a recording', () => {
+    const value = 'https://www.rev.com/app/transcript/abc123/o/def456?ts=145'
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
+  it('should keep a ts in seconds with a fraction', () => {
+    const value = 'https://www.rev.com/app/transcript/abc123/o/def456?ts=1454.45'
+
+    expect(stripTrackingParams(value)).toBe(value)
+  })
+
+  it('should strip a random fraction in ts', () => {
+    const value = 'https://example.com/photo.jpg?id=7&ts=0.9009707564409746'
+    const expected = 'https://example.com/photo.jpg?id=7'
+
+    expect(stripTrackingParams(value)).toBe(expected)
+  })
+
+  it('should strip a fractional timestamp ts', () => {
+    const value = 'https://example.com/feed?id=7&ts=1782597425.17810722'
+    const expected = 'https://example.com/feed?id=7'
+
+    expect(stripTrackingParams(value)).toBe(expected)
+  })
+
   it('should strip a timestamp ts', () => {
     const value = 'https://example.com/feed?id=7&ts=1746842972'
     const expected = 'https://example.com/feed?id=7'
