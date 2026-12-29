@@ -13,7 +13,7 @@ const hosts = [
 const pathRegex = /^\/v1\/(?:r\d+\/)?url$/i
 const v2Regex = /^\/v2\/(?:r\d+\/)?___(?<target>.+)___\.(?<signature>[\w+/=-]+)(?:[&?]|$)/i
 // The signature holds 11 fields split by colons, and a last one of `T` means that the path of the
-// target is enciphered, as `/hnC-fyqd` for `/cix-atly`.
+// target is enciphered, as `/htsyfhy` for `/contact`.
 const encipheredSignatureRegex = /^(?:[^:]*:){10}T$/
 const starEscapeRegex = /\*(?<hex>[0-9a-f]{2})/gi
 

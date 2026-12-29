@@ -120,15 +120,24 @@ describe('unwrapCheckPointHarmony', () => {
 
   it('should return undefined for a v2 target with an enciphered path', () => {
     const value = new URL(
-      'https://protect.checkpoint.com/v2/r01/___https:/www.example.org/hnC-fyqd___.YzJ1OmV4YW1wbGU6YzpvOjdlZThlYTBmOjc6NWNjODo0N2NiYTJkMTpwOkY6VA',
+      'https://protect.checkpoint.com/v2/r01/___https:/www.example.org/htsyfhy___.YzJ1OmV4YW1wbGU6YzpvOjFhMmIzYzRkOjc6YWIxMjo1ZTZmN2E4YjpwOkY6VA',
     )
 
     expect(unwrapCheckPointHarmony(value)).toBeUndefined()
   })
 
+  it('should extract a v2 target whose signature ends in another field', () => {
+    const value = new URL(
+      'https://protect.checkpoint.com/v2/r01/___https:/www.example.org/contact___.YzJ1OmV4YW1wbGU6YzpvOjNjNGQ1ZTZmOjc6ZWY1Njo3YThiOWMwZDpwOlQ6Rg',
+    )
+    const expected = 'https:/www.example.org/contact'
+
+    expect(unwrapCheckPointHarmony(value)).toBe(expected)
+  })
+
   it('should extract a v2 target whose signature has ten fields', () => {
     const value = new URL(
-      'https://protect.checkpoint.com/v2/___https:/www.example.org/contact-us___.YXBzMTpleGFtcGxlOmM6bzo1ZjlkZmQwMTo2OmJiNzI6MWM5NWI0YWE6cDpU',
+      'https://protect.checkpoint.com/v2/___https:/www.example.org/contact-us___.YXBzMTpleGFtcGxlOmM6bzoyYjNjNGQ1ZTo2OmNkMzQ6OWE4YjdjNmQ6cDpU',
     )
     const expected = 'https:/www.example.org/contact-us'
 
