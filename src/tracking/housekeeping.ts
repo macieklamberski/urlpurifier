@@ -17,7 +17,7 @@ const cacheBusterValueRegex = /^(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 // A `timestamp` or `ts` of up to six digits, as `timestamp=2493.0`, is the second a recording
 // starts at.
 const timestampValueRegex = /^(?!\d{1,6}(?:\.\d+)?$)/
-const tsValueRegex = new RegExp(`${timestampValueRegex.source}${cacheBusterValueRegex.source}`, 'i')
+const tsValueRegex = /^(?!\d{1,6}(?:\.\d+)?$)(?:[a-f]*\d[0-9a-f]*|\d+\.\d+)?$/i
 
 // `ts` is no cache buster on these hosts: an Alibaba DirectMail click url answers 400 without it,
 // and a Zara image url and a Glue Up click url, which signs it in `ps`, 404.
