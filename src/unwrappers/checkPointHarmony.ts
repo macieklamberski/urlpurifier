@@ -1,3 +1,4 @@
+import { decodeBase64Url } from 'trousse'
 import { createUnwrapper } from '../utils/factories.js'
 import { isFoldedHostOf } from '../utils/hosts.js'
 import { readParamTarget } from '../utils/targets.js'
@@ -10,7 +11,10 @@ const hosts = [
 
 // A region segment, such as /r01/.
 const pathRegex = /^\/v1\/(?:r\d+\/)?url$/i
-const v2Regex = /^\/v2\/(?:r\d+\/)?___(?<target>.+)___\.[\w+/=-]+(?:[&?]|$)/i
+const v2Regex = /^\/v2\/(?:r\d+\/)?___(?<target>.+)___\.(?<signature>[\w+/=-]+)(?:[&?]|$)/i
+// The signature holds 11 fields split by colons, and a last one of `T` means that the path of the
+// target is enciphered, as `/htsyfhy` for `/contact`.
+const encipheredSignatureRegex = /^(?:[^:]*:){10}T$/
 const starEscapeRegex = /\*(?<hex>[0-9a-f]{2})/gi
 
 // Check Point Harmony Email link protection (checkpoint.url-protection.com/v1/url?o=<target>, and
@@ -22,7 +26,13 @@ export const unwrapCheckPointHarmony = createUnwrapper({
     if (isFoldedHostOf(url, 'protect.checkpoint.com')) {
       // The v2 format writes a percent escape in the target's path as `*`, such as `*2F` for `%2F`.
       const pathname = url.pathname.replace(starEscapeRegex, '%$<hex>')
-      return v2Regex.exec(`${pathname}${url.search}`)?.groups?.target
+      const { target, signature } = v2Regex.exec(`${pathname}${url.search}`)?.groups ?? {}
+
+      if (!signature || encipheredSignatureRegex.test(decodeBase64Url(signature) ?? '')) {
+        return
+      }
+
+      return target
     }
 
     if (!pathRegex.test(url.pathname)) {
