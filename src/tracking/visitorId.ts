@@ -63,6 +63,7 @@ export const visitorIdParams: Array<TrackingParam> = [
   // Instagram.
   'igshid', // Instagram share ID for tracking shared content.
   'igsh', // Instagram share ID (successor to igshid).
+  'bqrl', // Instagram share ID.
 
   // Sites that add an id to the links people share.
   { name: /^(?:extid|rdid)$/, hosts: facebookHostRegex }, // Facebook
