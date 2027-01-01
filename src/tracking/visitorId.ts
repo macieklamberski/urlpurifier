@@ -64,6 +64,29 @@ export const visitorIdParams: Array<TrackingParam> = [
   'igshid', // Instagram share ID for tracking shared content.
   'igsh', // Instagram share ID (successor to igshid).
 
+  // Instagram share ID, under the other names Instagram gives it.
+  'avpt',
+  'cnvx',
+  'cplk',
+  'dlrf',
+  'dmpr',
+  'evlk',
+  'exln',
+  'fqnt',
+  'gwpx',
+  'hvrq',
+  'igsi',
+  'jplx',
+  'knvt',
+  'lqvp',
+  'mdxt',
+  'obrf',
+  'psln',
+  'rpxt',
+  'srtk',
+  'vrfl',
+  'xtok',
+
   // Sites that add an id to the links people share.
   { name: /^(?:extid|rdid)$/, hosts: facebookHostRegex }, // Facebook
   { name: 'ig_rid', hosts: ['instagram.com'] }, // Instagram
