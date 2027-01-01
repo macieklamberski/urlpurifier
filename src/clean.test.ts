@@ -3248,6 +3248,14 @@ describe('session ids', () => {
     expect(purifyUrl(value)).toBe(expected)
   })
 
+  it('should strip corrid from an OpenTable link', () => {
+    const value =
+      'https://www.opentable.com/r/open-palette-dallas?corrid=0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d'
+    const expected = 'https://www.opentable.com/r/open-palette-dallas'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
   it('should strip a session-shaped sid', () => {
     const value = 'https://example.com/search?sid=46a3f0c2e8b1d4f6a9c3e5b7d1f2a4c6&city=7'
     const expected = 'https://example.com/search?city=7'
