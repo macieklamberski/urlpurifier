@@ -2579,6 +2579,14 @@ const socialSiteLinks: Array<[string, string]> = [
     'https://www.instagram.com/sarahjruthless/',
   ],
   [
+    'https://www.instagram.com/reel/DaBcDeFgHiJ/?avpt=MWFiY2RlZjJnaGlqaw==',
+    'https://www.instagram.com/reel/DaBcDeFgHiJ/',
+  ],
+  [
+    'https://www.instagram.com/p/DaBcDeFgHiJ/?lqvp=MWFiY2RlZjJnaGlq',
+    'https://www.instagram.com/p/DaBcDeFgHiJ/',
+  ],
+  [
     'https://open.spotify.com/episode/2FenFDzrN4i4nnbEjX8kal?si=gBcQpLyqTo2GklLU_Q5tog&context=spotify%3Ashow%3A6zJHB6NsCIY9ZJo1gd9YvS',
     'https://open.spotify.com/episode/2FenFDzrN4i4nnbEjX8kal?context=spotify%3Ashow%3A6zJHB6NsCIY9ZJo1gd9YvS',
   ],
@@ -2638,6 +2646,7 @@ const socialSiteForeignLinks = [
   'https://example.com/watch?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile&original_referer=news',
   'https://example.com/watch?trkEmail=eml-email_notification',
   'https://example.com/watch?ig_rid=7f8e5e78-1f5b-431e-93c6-2bcd49ade584',
+  'https://example.com/watch?avpt=MWFiY2RlZjJnaGlqaw==',
   'https://example.com/watch?sp_cid=091bbb746af460397ac453129e61ac77&dlsi=56ac35edbc8c4504',
   'https://example.com/watch?trackingId=pP54SWgfGwdK0hKKmIS4qQ%3D%3D&refId=pP54SWgfGwdK0hKKmIS4qQ%3D%3D',
   'https://example.com/watch?trackId=13752289&trkid=13752289',
@@ -2671,6 +2680,12 @@ describe('social and streaming site params', () => {
 
   it('should keep t on X when it is no share id', () => {
     const value = 'https://x.com/WhiteHouse/status/2032821840633077851?t=27s'
+
+    expect(purifyUrl(value)).toBe(value)
+  })
+
+  it('should keep a four-letter param on Instagram when it is no share id', () => {
+    const value = 'https://www.instagram.com/accounts/login/?next=/p/DaBcDeFgHiJ/'
 
     expect(purifyUrl(value)).toBe(value)
   })
