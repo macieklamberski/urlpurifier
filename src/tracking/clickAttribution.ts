@@ -52,6 +52,7 @@ export const clickAttributionParams: Array<TrackingParam> = [
 
   // Google Search Results.
   'srsltid', // Merchant Center auto-tagging for shopping results.
+  'stkn', // Shop ID on Google Shopping links, and a share ID on Instagram.
   'googsrc', // Google's AI answers in the UK, always `ai-uk`.
 
   // Meta / Facebook.
