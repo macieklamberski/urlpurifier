@@ -22,6 +22,9 @@ const exceptEloquaHostRegex =
 // An address hashed to hex. A form can carry a plain address under the same name.
 const hexHashRegex = /^[0-9a-f]{32,}$/i
 
+// The share ID of Instagram, base64 of 10 to 13 letters and digits.
+const instagramShareIdRegex = /^[a-z\d]{14,18}={0,2}$/i
+
 // Ids of one person: a visitor, a session, a browser or an email recipient.
 export const visitorIdParams: Array<TrackingParam> = [
   // Google Analytics / UTM.
@@ -64,32 +67,11 @@ export const visitorIdParams: Array<TrackingParam> = [
   'igshid', // Instagram share ID for tracking shared content.
   'igsh', // Instagram share ID (successor to igshid).
 
-  // Instagram share ID, under the other names Instagram gives it.
-  'avpt',
-  'cnvx',
-  'cplk',
-  'dlrf',
-  'dmpr',
-  'evlk',
-  'exln',
-  'fqnt',
-  'gwpx',
-  'hvrq',
-  'igsi',
-  'jplx',
-  'knvt',
-  'lqvp',
-  'mdxt',
-  'obrf',
-  'psln',
-  'rpxt',
-  'srtk',
-  'vrfl',
-  'xtok',
-
   // Sites that add an id to the links people share.
   { name: /^(?:extid|rdid)$/, hosts: facebookHostRegex }, // Facebook
   { name: 'ig_rid', hosts: ['instagram.com'] }, // Instagram
+  // Instagram gives its share ID a new name from time to time, as `avpt` or `lqvp`.
+  { name: /^[a-z]{4}$/, value: instagramShareIdRegex, hosts: ['instagram.com'] },
   { name: 'trkEmail', hosts: linkedinHostRegex }, // LinkedIn, the recipient of an email
   { name: /^(?:correlation_id|share_id)$/, hosts: redditHosts }, // Reddit
   { name: /^(?:dlsi|si|sp_cid)$/, hosts: /(?:^|\.)spotify\.com$/ }, // Spotify
