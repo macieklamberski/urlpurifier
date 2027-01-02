@@ -2350,6 +2350,7 @@ const clickIdPairs = [
   'li_fat_id=dfca5668-0b3e-4a74-abcd-83e813db6628',
   'mt_click_id=mt-au81g1-1630667346-2225611561',
   'rdt_cid=4451609530094436111',
+  'stkn=3f9a1c7be204',
   'syclid=cira8a6f216gn4qi16u0',
   'sznclid=CP1LgYAP1LgYAD3ACCENAiEsAP',
   'tgclid=06010027-0044-4b58-ba00-0d136453b7f8',
@@ -3265,6 +3266,14 @@ describe('session ids', () => {
   it('should strip CFID and CFTOKEN', () => {
     const value = 'https://example.com/doc.pdf?key1=1281671&CFID=11714&CFTOKEN=34558592'
     const expected = 'https://example.com/doc.pdf?key1=1281671'
+
+    expect(purifyUrl(value)).toBe(expected)
+  })
+
+  it('should strip corrid from an OpenTable link', () => {
+    const value =
+      'https://www.opentable.com/r/open-palette-dallas?corrid=0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d'
+    const expected = 'https://www.opentable.com/r/open-palette-dallas'
 
     expect(purifyUrl(value)).toBe(expected)
   })
