@@ -19,4 +19,5 @@ export const sessionIdParams: Array<TrackingParam> = [
   { name: 'cfid', hosts: exceptCfidHostRegex }, // ColdFusion
   'cftoken', // ColdFusion
   { name: 'sid', value: sessionIdValueRegex }, // Generic session id
+  'corrid', // OpenTable and Microsoft Office
 ]
